@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block main %}<h1>{{ title }}</h1><p role="alert">{{ message }}</p>
+{% if login %}<p><a class="link" href="{{ url_for('login_page') }}">Log in</a></p>
+{% else %}{% if again %}<p><a class="link" href="{{ again }}">Try again</a></p>{% endif %}
+<p><a class="link" href="{{ url_for('home') }}">All car parks</a></p>{% endif %}{% endblock %}

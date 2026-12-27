@@ -1,0 +1,134 @@
+# Manual
+
+Task 073 • 2026-12-27 • setup is in the [README](../README.md)
+
+## 1. Operator
+
+![Operator page](images/operator.png)
+
+|To do|How|
+|---|---|
+|Log in|Open `/operator`. The session ends after 30 minutes without use|
+|Move the replay|**Next snapshot**. Simulated time moves 5 minutes|
+|Start the replay again|Type RESET. Results and bookings are deleted; photos stay|
+|Add a photo or clip|Choose the file, its type and the **real time it was taken**, then **Check**|
+|Close a bay|**Close A01**. It is not offered until you reopen it|
+|End a stay|Write a reason, then **End A01**. This is recorded|
+|Delete a file|**Delete**. It also goes from the backups. Results stay|
+
+A clip time is when the clip **started**. The last moment of the clip is checked.
+
+**If a photo is older than the newest one, it is saved as history only.** It does not change the count.
+
+## 2. Visitor
+
+1. Read the sign: number of spaces, then the zone and arrow. **No phone is needed.**
+2. When safely stopped, scan the QR or type the address.
+3. Follow the zone and take the first empty bay. Or hold one bay for 5 minutes.
+4. After parking, press **I have parked**. When you go, press **Leave now**.
+
+|Word|Meaning|
+|---|---|
+|Available|The last photo shows it empty, and nobody holds it|
+|Held|Kept in the app for 5 minutes. **Another car can still park there**|
+|In use, Ending soon, Overdue|A visitor's own planned time. Orange starts 10 minutes before the end|
+|Occupied|The photo shows a car|
+|Waiting for new image|Someone left. A newer photo must show it empty|
+|Uncertain|The program could not tell. It is not offered|
+|Availability unknown|The last photo is too old (7 minutes), or there is none|
+
+**Planning ahead:** "Plan a visit" sends a request. It is not a reservation. Write down the private code if you will use another phone.
+
+## 3. A new car park
+
+1. Film or photograph from one fixed, high place. See [recording.md](recording.md).
+2. Write a layout file like `layouts\demo-lot.json`: bays, corners in the photo, lanes and lengths. The rules are in [layout.md](layout.md), section 6.
+3. Draw it on the photo and check every outline by eye:
+
+   ```powershell
+   .venv\Scripts\python.exe -m parking show-layout layouts\mine.json mine reference.jpg check.jpg
+   ```
+
+4. Write a small file of at least three fixed objects in the photo, such as a pole or a painted sign. Give each one as left, top, width and height in pixels. The program uses them to notice a moved camera. Copy the form of `layouts\demo-lot.patches.json`.
+5. Label photos from at least three days, then calibrate and measure. **Use other days for the final test, once.**
+
+   ```powershell
+   .venv\Scripts\python.exe -m parking calibrate media layouts\mine.json reference.jpg layouts\mine.vision.json layouts\mine.patches.json
+   ```
+
+6. Load it with `import-layout`. The demo settings do not fit another camera view.
+
+## 4. Problems
+
+|Message or sign|What to do|
+|---|---|
+|Settings file not found|Run `init-config`|
+|The database does not exist, or needs an update|Run `migrate`|
+|Another worker is running, or was just closed|Wait up to a minute. If it still stops, close the other one|
+|Image checks: stopped|Start with `scripts\start.ps1`|
+|Failed, the camera view moved|Put the camera back. If the new place is right, make a new layout|
+|Failed, the picture is too dark, too bright or blurred|Take a new photo|
+|Failed, this car park has no detection settings|Load the layout with `--vision`|
+|Connection lost|Check the hotspot. Old advice hides by itself|
+|This page is out of date|Reload it|
+|No QR on the sign|Set `public_base_url`. See [phone-setup.md](phone-setup.md)|
+|This address is not allowed|Add the host name to `allowed_hosts`|
+|This database belongs to another mode|Put `mode` back, or run `migrate` for the new mode|
+|The laptop clock moved backwards|Correct the Windows clock|
+|This folder path is too long|Move the project to a short path|
+
+Details are in `data\<mode>\logs`. Give the request number from the error, not a screenshot of private pages.
+
+## 5. Backup, update and going back
+
+|Command|What it does|
+|---|---|
+|`python -m parking backup`|Full copy while the program runs. Keeps the last 3|
+|`python -m parking restore FOLDER`|Copies a backup into a **new, empty** `data_dir`. Never overwrites|
+|`python -m parking export FOLDER`|Results as CSV, without private fields|
+|`python -m parking clean`|Deletes old data now. The worker does this every hour|
+
+**To update:** make a backup, unpack the new version in another folder, copy `config.toml` there, then `restore` and `migrate`. **To go back,** stop the new version and start the old folder again. Its data was not touched, but later changes are not in it.
+
+Changes after the last backup are lost if the laptop fails. Copy one backup to another device before the viva.
+
+**To make a new package:** give a short output folder, because Windows has trouble with long paths. `--wheels` adds the Python packages and needs the internet once.
+
+```powershell
+.venv\Scripts\python.exe scripts\package.py C:\b7out --wheels
+```
+
+## 6. Data
+
+|Table|Holds|
+|---|---|
+|facility, bay, layout, bay_shape, node, lane|The car park, its outlines and routes|
+|media|Photo or clip: real time, source, fingerprint, deleted or not|
+|batch|One check: photo, start and end, published or failed, reason|
+|observation|One bay in one check: vacant, occupied or uncertain, with a score|
+|bay_state|Closed bays, and bays that need a newer photo|
+|allocation|Hold or stay: bay, planned time, status|
+|advance_request|Plan to visit: 30-minute window, status|
+|visitor|Hash of the browser's private value. Removed after 24 hours|
+|audit|What the operator did|
+
+All times are UTC in milliseconds. Screens show Indian time. Full definitions are in [schema.md](schema.md), and addresses are in [api.md](api.md).
+
+## 7. Limits
+
+- **Dark cars in low sun or deep shadow can look like an empty bay.**
+- Information is up to 7 minutes old. Bays can fill in that time.
+- The camera sees a car, not whose car. A planned end time does not empty a bay.
+- One laptop, one site plan of 10 bays, one fixed view. Distances are schematic.
+- Everyone on the hotspot could read the traffic. Do not reuse a passphrase.
+- A visitor who deletes cookies can avoid the hold limit.
+- Photos are deleted after 7 days in live mode only. After the final assessment, delete your own footage by hand within 30 days.
+
+## 8. Changes
+
+|Date|Change|
+|---|---|
+|2026-12-26|Design R1 approved. Foundation built|
+|2026-12-27|Detection, checks, replay, screens, QR, holds, stays and requests|
+|2026-12-27|Results on unseen days. Guidance without a hold now names a zone (D-013)|
+|2026-12-27|Retention, backup, restore, export, package and start script|

@@ -1,0 +1,54 @@
+{
+ "computer": "Intel64 Family 6 Model 140 Stepping 2, GenuineIntel",
+ "windows": "10.0.26300",
+ "python": "3.12.10",
+ "still_s": {
+  "count": 20,
+  "median": 0.03,
+  "p95": 0.04,
+  "max": 0.07,
+  "target_p95": 20,
+  "met": true
+ },
+ "clip_s": {
+  "count": 20,
+  "median": 0.21,
+  "p95": 0.25,
+  "max": 0.27,
+  "target_p95": 60,
+  "met": true
+ },
+ "clip_result_same_as_photo": "20 of 20",
+ "hold_ms": {
+  "count": 100,
+  "median": 78.76,
+  "p95": 193.03,
+  "max": 237.09,
+  "target_p95": 500,
+  "met": true
+ },
+ "hold_answers": {
+  "201": 44,
+  "409": 56
+ },
+ "holds_won": 44,
+ "most_owners_of_one_bay": 1,
+ "sign_ms": {
+  "count": 100,
+  "median": 85.54,
+  "p95": 100.88,
+  "max": 152.91,
+  "target_p95": 1000,
+  "met": true
+ },
+ "phone_ms": {
+  "count": 100,
+  "median": 111.36,
+  "p95": 133.22,
+  "max": 145.43,
+  "target_p95": 1000,
+  "met": true
+ },
+ "service_peak_mb": 60.0,
+ "worker_peak_mb": 117.5
+}

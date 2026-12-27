@@ -1,0 +1,296 @@
+{
+ "set": "unseen",
+ "method": "opencv-edges-1",
+ "roi": "e841de893bb5",
+ "pictures": 420,
+ "rejected": {},
+ "unusable_labels": 0,
+ "counts": {
+  "occupied_seen_as_occupied": 2547,
+  "occupied_seen_as_uncertain": 217,
+  "occupied_seen_as_vacant": 44,
+  "vacant_seen_as_occupied": 7,
+  "vacant_seen_as_uncertain": 48,
+  "vacant_seen_as_vacant": 1337
+ },
+ "rates": {
+  "vacant_precision": 0.9681390296886314,
+  "wrongly_offered": 0.01566951566951567,
+  "coverage": 0.9369047619047619,
+  "vacant_found": 0.9604885057471264
+ },
+ "targets_met": true,
+ "sessions": {
+  "ufpr05-cloudy-2013-03-15": {
+   "counts": {
+    "occupied_seen_as_occupied": 1249,
+    "occupied_seen_as_uncertain": 27,
+    "occupied_seen_as_vacant": 2,
+    "vacant_seen_as_uncertain": 7,
+    "vacant_seen_as_vacant": 165
+   },
+   "rates": {
+    "vacant_precision": 0.9880239520958084,
+    "wrongly_offered": 0.001564945226917058,
+    "coverage": 0.976551724137931,
+    "vacant_found": 0.9593023255813954
+   }
+  },
+  "ufpr05-rainy-2013-04-13": {
+   "counts": {
+    "occupied_seen_as_occupied": 265,
+    "occupied_seen_as_uncertain": 63,
+    "vacant_seen_as_uncertain": 23,
+    "vacant_seen_as_vacant": 1019
+   },
+   "rates": {
+    "vacant_precision": 1.0,
+    "wrongly_offered": 0.0,
+    "coverage": 0.9372262773722628,
+    "vacant_found": 0.9779270633397313
+   }
+  },
+  "ufpr05-sunny-2013-04-15": {
+   "counts": {
+    "occupied_seen_as_occupied": 1033,
+    "occupied_seen_as_uncertain": 127,
+    "occupied_seen_as_vacant": 42,
+    "vacant_seen_as_occupied": 7,
+    "vacant_seen_as_uncertain": 18,
+    "vacant_seen_as_vacant": 153
+   },
+   "rates": {
+    "vacant_precision": 0.7846153846153846,
+    "wrongly_offered": 0.03494176372712146,
+    "coverage": 0.894927536231884,
+    "vacant_found": 0.8595505617977528
+   }
+  }
+ },
+ "false_offers": [
+  {
+   "file": "unseen/2013-03-15_09_40_04.jpg",
+   "bay": "A02",
+   "score": 0.166
+  },
+  {
+   "file": "unseen/2013-03-15_13_10_08.jpg",
+   "bay": "A02",
+   "score": 0.151
+  },
+  {
+   "file": "unseen/2013-04-15_07_00_01.jpg",
+   "bay": "A01",
+   "score": 0.108
+  },
+  {
+   "file": "unseen/2013-04-15_07_05_01.jpg",
+   "bay": "A01",
+   "score": 0.036
+  },
+  {
+   "file": "unseen/2013-04-15_07_10_01.jpg",
+   "bay": "A01",
+   "score": 0.037
+  },
+  {
+   "file": "unseen/2013-04-15_07_15_01.jpg",
+   "bay": "A01",
+   "score": 0.073
+  },
+  {
+   "file": "unseen/2013-04-15_07_20_01.jpg",
+   "bay": "A01",
+   "score": -0.002
+  },
+  {
+   "file": "unseen/2013-04-15_07_20_01.jpg",
+   "bay": "A03",
+   "score": 0.132
+  },
+  {
+   "file": "unseen/2013-04-15_07_25_01.jpg",
+   "bay": "A01",
+   "score": -0.147
+  },
+  {
+   "file": "unseen/2013-04-15_07_25_01.jpg",
+   "bay": "A03",
+   "score": -0.031
+  },
+  {
+   "file": "unseen/2013-04-15_07_30_01.jpg",
+   "bay": "A01",
+   "score": -0.059
+  },
+  {
+   "file": "unseen/2013-04-15_07_30_01.jpg",
+   "bay": "A03",
+   "score": 0.166
+  },
+  {
+   "file": "unseen/2013-04-15_07_35_01.jpg",
+   "bay": "A01",
+   "score": 0.134
+  },
+  {
+   "file": "unseen/2013-04-15_07_35_01.jpg",
+   "bay": "A03",
+   "score": -0.013
+  },
+  {
+   "file": "unseen/2013-04-15_07_40_02.jpg",
+   "bay": "A01",
+   "score": 0.169
+  },
+  {
+   "file": "unseen/2013-04-15_07_40_02.jpg",
+   "bay": "A03",
+   "score": 0.055
+  },
+  {
+   "file": "unseen/2013-04-15_07_45_02.jpg",
+   "bay": "A01",
+   "score": 0.158
+  },
+  {
+   "file": "unseen/2013-04-15_07_45_02.jpg",
+   "bay": "A03",
+   "score": 0.104
+  },
+  {
+   "file": "unseen/2013-04-15_07_50_02.jpg",
+   "bay": "A01",
+   "score": 0.177
+  },
+  {
+   "file": "unseen/2013-04-15_07_50_02.jpg",
+   "bay": "A03",
+   "score": 0.197
+  },
+  {
+   "file": "unseen/2013-04-15_07_55_02.jpg",
+   "bay": "A01",
+   "score": 0.151
+  },
+  {
+   "file": "unseen/2013-04-15_07_55_02.jpg",
+   "bay": "A03",
+   "score": 0.19
+  },
+  {
+   "file": "unseen/2013-04-15_08_00_02.jpg",
+   "bay": "A01",
+   "score": 0.14
+  },
+  {
+   "file": "unseen/2013-04-15_08_00_02.jpg",
+   "bay": "A03",
+   "score": 0.183
+  },
+  {
+   "file": "unseen/2013-04-15_08_05_02.jpg",
+   "bay": "A01",
+   "score": 0.112
+  },
+  {
+   "file": "unseen/2013-04-15_08_05_02.jpg",
+   "bay": "A03",
+   "score": 0.153
+  },
+  {
+   "file": "unseen/2013-04-15_08_10_02.jpg",
+   "bay": "A01",
+   "score": 0.184
+  },
+  {
+   "file": "unseen/2013-04-15_08_10_02.jpg",
+   "bay": "A03",
+   "score": 0.201
+  },
+  {
+   "file": "unseen/2013-04-15_08_15_02.jpg",
+   "bay": "A03",
+   "score": 0.201
+  },
+  {
+   "file": "unseen/2013-04-15_08_20_02.jpg",
+   "bay": "A03",
+   "score": 0.156
+  },
+  {
+   "file": "unseen/2013-04-15_08_25_02.jpg",
+   "bay": "A03",
+   "score": 0.214
+  },
+  {
+   "file": "unseen/2013-04-15_08_35_02.jpg",
+   "bay": "A03",
+   "score": 0.172
+  },
+  {
+   "file": "unseen/2013-04-15_08_40_03.jpg",
+   "bay": "A03",
+   "score": 0.205
+  },
+  {
+   "file": "unseen/2013-04-15_08_45_03.jpg",
+   "bay": "A01",
+   "score": 0.205
+  },
+  {
+   "file": "unseen/2013-04-15_08_45_03.jpg",
+   "bay": "A03",
+   "score": 0.186
+  },
+  {
+   "file": "unseen/2013-04-15_08_55_03.jpg",
+   "bay": "A01",
+   "score": 0.21
+  },
+  {
+   "file": "unseen/2013-04-15_09_05_03.jpg",
+   "bay": "A01",
+   "score": 0.167
+  },
+  {
+   "file": "unseen/2013-04-15_09_15_03.jpg",
+   "bay": "A01",
+   "score": 0.218
+  },
+  {
+   "file": "unseen/2013-04-15_09_30_03.jpg",
+   "bay": "A01",
+   "score": 0.189
+  },
+  {
+   "file": "unseen/2013-04-15_11_15_05.jpg",
+   "bay": "A01",
+   "score": 0.189
+  },
+  {
+   "file": "unseen/2013-04-15_12_05_06.jpg",
+   "bay": "B03",
+   "score": 0.209
+  },
+  {
+   "file": "unseen/2013-04-15_12_10_06.jpg",
+   "bay": "B03",
+   "score": 0.214
+  },
+  {
+   "file": "unseen/2013-04-15_12_20_06.jpg",
+   "bay": "B03",
+   "score": 0.196
+  },
+  {
+   "file": "unseen/2013-04-15_16_20_11.jpg",
+   "bay": "A05",
+   "score": 0.178
+  }
+ ],
+ "ms_per_picture": {
+  "median": 24.9,
+  "p95": 29.1
+ }
+}

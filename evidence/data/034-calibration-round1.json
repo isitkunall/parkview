@@ -1,0 +1,98 @@
+{
+ "set": "calibration",
+ "method": "opencv-edges-1",
+ "roi": "e841de893bb5",
+ "pictures": 439,
+ "rejected": {},
+ "unusable_labels": 0,
+ "counts": {
+  "occupied_seen_as_occupied": 1710,
+  "occupied_seen_as_uncertain": 13,
+  "occupied_seen_as_vacant": 5,
+  "vacant_seen_as_occupied": 5,
+  "vacant_seen_as_uncertain": 6,
+  "vacant_seen_as_vacant": 2651
+ },
+ "rates": {
+  "vacant_precision": 0.9981174698795181,
+  "wrongly_offered": 0.0028935185185185184,
+  "coverage": 0.9956719817767654,
+  "vacant_found": 0.9958677685950413
+ },
+ "targets_met": true,
+ "sessions": {
+  "ufpr05-sunny-2013-02-23": {
+   "counts": {
+    "occupied_seen_as_occupied": 245,
+    "vacant_seen_as_vacant": 1295
+   },
+   "rates": {
+    "vacant_precision": 1.0,
+    "wrongly_offered": 0.0,
+    "coverage": 1.0,
+    "vacant_found": 1.0
+   }
+  },
+  "ufpr05-rainy-2013-03-05": {
+   "counts": {
+    "occupied_seen_as_occupied": 1231,
+    "occupied_seen_as_uncertain": 8,
+    "vacant_seen_as_uncertain": 1,
+    "vacant_seen_as_vacant": 140
+   },
+   "rates": {
+    "vacant_precision": 1.0,
+    "wrongly_offered": 0.0,
+    "coverage": 0.9934782608695653,
+    "vacant_found": 0.9929078014184397
+   }
+  },
+  "ufpr05-cloudy-2013-03-09": {
+   "counts": {
+    "occupied_seen_as_occupied": 234,
+    "occupied_seen_as_uncertain": 5,
+    "occupied_seen_as_vacant": 5,
+    "vacant_seen_as_occupied": 5,
+    "vacant_seen_as_uncertain": 5,
+    "vacant_seen_as_vacant": 1216
+   },
+   "rates": {
+    "vacant_precision": 0.9959049959049959,
+    "wrongly_offered": 0.020491803278688523,
+    "coverage": 0.9931972789115646,
+    "vacant_found": 0.9918433931484503
+   }
+  }
+ },
+ "false_offers": [
+  {
+   "file": "calibration/2013-03-09_08_25_02.jpg",
+   "bay": "A03",
+   "score": 0.321
+  },
+  {
+   "file": "calibration/2013-03-09_08_30_02.jpg",
+   "bay": "A03",
+   "score": 0.288
+  },
+  {
+   "file": "calibration/2013-03-09_08_40_03.jpg",
+   "bay": "A03",
+   "score": 0.283
+  },
+  {
+   "file": "calibration/2013-03-09_09_00_03.jpg",
+   "bay": "A03",
+   "score": 0.239
+  },
+  {
+   "file": "calibration/2013-03-09_09_05_03.jpg",
+   "bay": "A03",
+   "score": 0.231
+  }
+ ],
+ "ms_per_picture": {
+  "median": 42.8,
+  "p95": 54.1
+ }
+}

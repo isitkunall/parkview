@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+/config.toml
+/data/
+/media/
+*.db
+*.db-wal
+*.db-shm
+/firmware/**/secrets.h
+release/

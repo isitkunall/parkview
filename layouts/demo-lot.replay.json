@@ -1,0 +1,39 @@
+{
+ "facility": "demo-lot",
+ "start": "2026-12-26T10:00:00+05:30",
+ "interval_min": 5,
+ "note": "Real PKLot photos from 5 March 2013, shown at simulated times. Step 6 is a real photo shifted to imitate a knocked camera.",
+ "steps": [
+  {
+   "file": "calibration/2013-03-05_06_45_00.jpg"
+  },
+  {
+   "file": "calibration/2013-03-05_07_00_01.jpg"
+  },
+  {
+   "file": "calibration/2013-03-05_07_15_01.jpg"
+  },
+  {
+   "file": "calibration/2013-03-05_07_25_01.jpg"
+  },
+  {
+   "file": "calibration/2013-03-05_07_30_01.jpg"
+  },
+  {
+   "file": "calibration/2013-03-05_08_40_03.jpg",
+   "change": "camera_moved"
+  },
+  {
+   "file": "calibration/2013-03-05_08_50_03.jpg"
+  },
+  {
+   "file": "calibration/2013-03-05_11_25_06.jpg"
+  },
+  {
+   "file": "calibration/2013-03-05_11_35_06.jpg"
+  },
+  {
+   "file": "calibration/2013-03-05_11_55_06.jpg"
+  }
+ ]
+}

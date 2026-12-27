@@ -1,0 +1,71 @@
+{
+ "set": "calibration",
+ "method": "opencv-edges-1",
+ "roi": "e841de893bb5",
+ "pictures": 439,
+ "rejected": {},
+ "unusable_labels": 0,
+ "counts": {
+  "occupied_seen_as_occupied": 1710,
+  "occupied_seen_as_uncertain": 18,
+  "vacant_seen_as_occupied": 5,
+  "vacant_seen_as_uncertain": 56,
+  "vacant_seen_as_vacant": 2601
+ },
+ "rates": {
+  "vacant_precision": 1.0,
+  "wrongly_offered": 0.0,
+  "coverage": 0.9831435079726651,
+  "vacant_found": 0.9770848985725019
+ },
+ "targets_met": true,
+ "sessions": {
+  "ufpr05-sunny-2013-02-23": {
+   "counts": {
+    "occupied_seen_as_occupied": 245,
+    "vacant_seen_as_uncertain": 37,
+    "vacant_seen_as_vacant": 1258
+   },
+   "rates": {
+    "vacant_precision": 1.0,
+    "wrongly_offered": 0.0,
+    "coverage": 0.9759740259740259,
+    "vacant_found": 0.9714285714285714
+   }
+  },
+  "ufpr05-rainy-2013-03-05": {
+   "counts": {
+    "occupied_seen_as_occupied": 1231,
+    "occupied_seen_as_uncertain": 8,
+    "vacant_seen_as_uncertain": 1,
+    "vacant_seen_as_vacant": 140
+   },
+   "rates": {
+    "vacant_precision": 1.0,
+    "wrongly_offered": 0.0,
+    "coverage": 0.9934782608695653,
+    "vacant_found": 0.9929078014184397
+   }
+  },
+  "ufpr05-cloudy-2013-03-09": {
+   "counts": {
+    "occupied_seen_as_occupied": 234,
+    "occupied_seen_as_uncertain": 10,
+    "vacant_seen_as_occupied": 5,
+    "vacant_seen_as_uncertain": 18,
+    "vacant_seen_as_vacant": 1203
+   },
+   "rates": {
+    "vacant_precision": 1.0,
+    "wrongly_offered": 0.0,
+    "coverage": 0.9809523809523809,
+    "vacant_found": 0.9812398042414355
+   }
+  }
+ },
+ "false_offers": [],
+ "ms_per_picture": {
+  "median": 42.5,
+  "p95": 66.0
+ }
+}

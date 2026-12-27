@@ -1,0 +1,316 @@
+{
+ "simulated": {
+  "5": {
+   "30%": {
+    "trials": 50,
+    "both_parked": 50,
+    "endings": {
+     "parked/parked": 50
+    },
+    "sent_to_a_bay": 50,
+    "found_it_taken": 1,
+    "failure_rate": 0.02,
+    "saving": {
+     "median": 0.0,
+     "mean": 0.7,
+     "quartiles": [
+      0.0,
+      0.0
+     ],
+     "worst": 0.0,
+     "best": 7.5,
+     "share_longer": 0.0,
+     "share_same": 0.82,
+     "share_shorter": 0.18,
+     "mean_percent": 5.4
+    }
+   },
+   "60%": {
+    "trials": 50,
+    "both_parked": 50,
+    "endings": {
+     "parked/parked": 50
+    },
+    "sent_to_a_bay": 50,
+    "found_it_taken": 2,
+    "failure_rate": 0.04,
+    "saving": {
+     "median": 0.0,
+     "mean": 0.95,
+     "quartiles": [
+      0.0,
+      1.875
+     ],
+     "worst": -2.5,
+     "best": 10.0,
+     "share_longer": 0.06,
+     "share_same": 0.68,
+     "share_shorter": 0.26,
+     "mean_percent": 6.8
+    }
+   },
+   "90%": {
+    "trials": 50,
+    "both_parked": 48,
+    "endings": {
+     "left/left": 2,
+     "parked/parked": 48
+    },
+    "sent_to_a_bay": 50,
+    "found_it_taken": 5,
+    "failure_rate": 0.1,
+    "saving": {
+     "median": 0.0,
+     "mean": 15.52,
+     "quartiles": [
+      0.0,
+      40.0
+     ],
+     "worst": -40.0,
+     "best": 40.0,
+     "share_longer": 0.0833,
+     "share_same": 0.5,
+     "share_shorter": 0.4167,
+     "mean_percent": 47.0
+    }
+   },
+   "100%": {
+    "trials": 50,
+    "both_parked": 3,
+    "endings": {
+     "left/did_not_enter": 16,
+     "left/left": 29,
+     "parked/did_not_enter": 2,
+     "parked/parked": 3
+    },
+    "sent_to_a_bay": 7,
+    "found_it_taken": 6,
+    "failure_rate": 0.8571,
+    "saving": {
+     "median": 0.0,
+     "mean": 13.33,
+     "quartiles": [
+      0.0,
+      20.0
+     ],
+     "worst": 0.0,
+     "best": 40.0,
+     "share_longer": 0.0,
+     "share_same": 0.6667,
+     "share_shorter": 0.3333,
+     "mean_percent": 30.5
+    }
+   },
+   "30-90%": {
+    "trials": 150,
+    "both_parked": 148,
+    "endings": {
+     "left/left": 2,
+     "parked/parked": 148
+    },
+    "sent_to_a_bay": 150,
+    "found_it_taken": 8,
+    "failure_rate": 0.0533,
+    "saving": {
+     "median": 0.0,
+     "mean": 5.59,
+     "quartiles": [
+      0.0,
+      2.5
+     ],
+     "worst": -40.0,
+     "best": 40.0,
+     "share_longer": 0.0473,
+     "share_same": 0.6689,
+     "share_shorter": 0.2838,
+     "mean_percent": 28.2
+    }
+   }
+  },
+  "10": {
+   "30%": {
+    "trials": 50,
+    "both_parked": 50,
+    "endings": {
+     "parked/parked": 50
+    },
+    "sent_to_a_bay": 50,
+    "found_it_taken": 1,
+    "failure_rate": 0.02,
+    "saving": {
+     "median": 0.0,
+     "mean": 0.8,
+     "quartiles": [
+      0.0,
+      0.0
+     ],
+     "worst": 0.0,
+     "best": 7.5,
+     "share_longer": 0.0,
+     "share_same": 0.82,
+     "share_shorter": 0.18,
+     "mean_percent": 6.1
+    }
+   },
+   "60%": {
+    "trials": 50,
+    "both_parked": 50,
+    "endings": {
+     "parked/parked": 50
+    },
+    "sent_to_a_bay": 50,
+    "found_it_taken": 3,
+    "failure_rate": 0.06,
+    "saving": {
+     "median": 0.0,
+     "mean": 0.75,
+     "quartiles": [
+      0.0,
+      0.0
+     ],
+     "worst": -5.0,
+     "best": 10.0,
+     "share_longer": 0.1,
+     "share_same": 0.66,
+     "share_shorter": 0.24,
+     "mean_percent": 5.4
+    }
+   },
+   "90%": {
+    "trials": 50,
+    "both_parked": 48,
+    "endings": {
+     "left/left": 2,
+     "parked/parked": 48
+    },
+    "sent_to_a_bay": 50,
+    "found_it_taken": 5,
+    "failure_rate": 0.1,
+    "saving": {
+     "median": 0.0,
+     "mean": 15.42,
+     "quartiles": [
+      0.0,
+      40.0
+     ],
+     "worst": -40.0,
+     "best": 40.0,
+     "share_longer": 0.0833,
+     "share_same": 0.5,
+     "share_shorter": 0.4167,
+     "mean_percent": 46.8
+    }
+   },
+   "100%": {
+    "trials": 50,
+    "both_parked": 3,
+    "endings": {
+     "left/did_not_enter": 15,
+     "left/left": 29,
+     "parked/did_not_enter": 3,
+     "parked/parked": 3
+    },
+    "sent_to_a_bay": 7,
+    "found_it_taken": 6,
+    "failure_rate": 0.8571,
+    "saving": {
+     "median": 0.0,
+     "mean": 13.33,
+     "quartiles": [
+      0.0,
+      20.0
+     ],
+     "worst": 0.0,
+     "best": 40.0,
+     "share_longer": 0.0,
+     "share_same": 0.6667,
+     "share_shorter": 0.3333,
+     "mean_percent": 30.5
+    }
+   },
+   "30-90%": {
+    "trials": 150,
+    "both_parked": 148,
+    "endings": {
+     "left/left": 2,
+     "parked/parked": 148
+    },
+    "sent_to_a_bay": 150,
+    "found_it_taken": 9,
+    "failure_rate": 0.06,
+    "saving": {
+     "median": 0.0,
+     "mean": 5.52,
+     "quartiles": [
+      0.0,
+      2.5
+     ],
+     "worst": -40.0,
+     "best": 40.0,
+     "share_longer": 0.0608,
+     "share_same": 0.6622,
+     "share_shorter": 0.277,
+     "mean_percent": 27.9
+    }
+   }
+  }
+ },
+ "real_days": {
+  "5": {
+   "trials": 414,
+   "both_parked": 237,
+   "endings": {
+    "left/did_not_enter": 79,
+    "left/left": 82,
+    "parked/did_not_enter": 15,
+    "parked/left": 1,
+    "parked/parked": 237
+   },
+   "sent_to_a_bay": 262,
+   "found_it_taken": 62,
+   "failure_rate": 0.2366,
+   "saving": {
+    "median": 0.0,
+    "mean": 3.44,
+    "quartiles": [
+     0.0,
+     2.5
+    ],
+    "worst": -40.0,
+    "best": 40.0,
+    "share_longer": 0.0422,
+    "share_same": 0.6962,
+    "share_shorter": 0.2616,
+    "mean_percent": 16.6
+   }
+  },
+  "10": {
+   "trials": 412,
+   "both_parked": 236,
+   "endings": {
+    "left/did_not_enter": 75,
+    "left/left": 85,
+    "parked/did_not_enter": 15,
+    "parked/left": 1,
+    "parked/parked": 236
+   },
+   "sent_to_a_bay": 263,
+   "found_it_taken": 75,
+   "failure_rate": 0.2852,
+   "saving": {
+    "median": 0.0,
+    "mean": 2.78,
+    "quartiles": [
+     0.0,
+     0.625
+    ],
+    "worst": -42.5,
+    "best": 40.0,
+    "share_longer": 0.0508,
+    "share_same": 0.6992,
+    "share_shorter": 0.25,
+    "mean_percent": 13.2
+   }
+  }
+ }
+}

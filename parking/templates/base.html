@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Parking{% endblock %}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+{% block head %}{% endblock %}
+</head>
+<body class="{% block look %}{% endblock %}">
+{% if mode == 'replay' %}<p class="mode">Replay – simulated time{% if now %} {{ now|clock(now) }}{% endif %}</p>
+{% elif mode == 'test' %}<p class="mode">Test data</p>{% endif %}
+<p id="offline" class="offline" role="status" hidden>Connection lost. This page may be out of date.</p>
+<main {% block attributes %}{% endblock %}>{% block main %}{% endblock %}</main>
+</body>
+</html>

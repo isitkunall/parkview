@@ -1,0 +1,47 @@
+Requirement,Priority,Summary,Design,Build task,Test,Level,Owner,Release gate,Status,Evidence
+FR-01,M,"Classify each bay as vacant, occupied or uncertain from a still image",vision.md,"032, 034",T-01,vision,Vision,035,PASS,evidence/032.md; evidence/034.md
+FR-02,M,"Do the same from a recorded clip, using only frames up to the batch time",vision.md,031,T-02,vision,Vision,035,PASS,evidence/031.md
+FR-03,M,"Reject shifted, dark, blurred or blocked evidence",vision.md,033,T-03,vision,Vision,035,PASS,evidence/033.md
+FR-04,M,"Run one batch every 5 minutes, or 10 if configured",states.md; architecture.md,037,T-04,service,Platform,043,PASS,evidence/037.md
+FR-05,M,Publish a batch completely or not at all; never replace newer with older,states.md; schema.md,036,T-05,service,Platform,043,PASS,evidence/036.md
+FR-06,M,"Use one rule for offerable bays on sign, phone and hold",states.md,039,T-06; T-07,service,Platform,043,PASS,evidence/039.md
+FR-07,M,"Separate ""full"", ""none confirmed"" and ""availability unknown""",states.md; screens.md,"039, 046",T-08,browser,Platform,049,PASS,evidence/039.md; evidence/046.md
+FR-08,M,"Entrance sign with count, zone arrows, image time, age and QR",design.md; screens.md,046,T-09,browser,Experience,049,PASS software; projector UNVERIFIED,evidence/046.md
+FR-09,M,QR opens the correct facility page,architecture.md; design.md,048,T-10,browser,Experience,049,PASS software; phone scan UNVERIFIED,evidence/048.md
+FR-10,M,"Phone page with map, status, text directions and refresh",screens.md,047,T-11,browser,Experience,049,PASS,evidence/047.md
+FR-11,M,Useful guidance without a phone,screens.md,046,T-12,user,Experience,049,PASS software; reading at 5 m UNVERIFIED,evidence/046.md
+FR-12,M,"Route to the nearest reachable offerable bay, respecting one-way aisles",layout.md,040,T-13,service,Platform,043,PASS,evidence/040.md
+FR-13,M,Hold one bay for one visitor for 5 minutes,allocation.md; schema.md,050,T-14,service,Platform,058,PASS,evidence/050.md
+FR-14,M,Cancel or expire a hold safely,allocation.md; states.md,051,T-15,service,Platform,058,PASS,evidence/051.md
+FR-15,M,"Check in, show active stay, ending soon and overdue",states.md,052,T-16; T-19,service,Platform,058,PASS,evidence/052.md
+FR-16,M,Extend a stay,allocation.md,053,T-17,service,Platform,058,PASS,evidence/053.md
+FR-17,M,Release early or on time,states.md,054,T-18,service,Platform,058,PASS,evidence/054.md
+FR-18,M,Report a taken bay and get another,allocation.md; layout.md,057,T-20,service,Platform,058,PASS,evidence/057.md
+FR-19,M,Facility link and selector before arrival,screens.md; api.md,"048, 055",T-21; T-23,service,Experience,058,PASS,evidence/048.md; evidence/055.md
+FR-20,M,"Advance request for a facility, window and stay",allocation.md,055,T-21; T-41,service; user,Platform,058,PASS software; five-person question UNVERIFIED,evidence/055.md
+FR-21,M,Turn a request into a hold on arrival,allocation.md,056,T-22,service,Platform,058,PASS,evidence/056.md
+FR-22,M,"Restricted operator page for media, batches and blocked bays",privacy.md; api.md,"026, 045",T-24; T-38,service,Platform,049,PASS,evidence/026.md; evidence/045.md
+FR-23,M,"Classroom replay with ""next snapshot"", simulated clock and reset",architecture.md; states.md,"038, 045",T-25; T-42,browser; physical,Platform,049,PASS software; rehearsal by people UNVERIFIED,evidence/038.md; evidence/045.md
+FR-24,M,Accept authenticated stills from an ESP32-CAM,device.md,041,T-26,service,Platform,043,PASS protocol test; no real board,evidence/041.md
+FR-25,M,Physical ESP32 bench test,device.md,042,T-27,physical,PM,076,OPEN-HW,evidence/042.md
+FR-26,M,Keep facilities separate,layout.md; schema.md,"023, 055",T-23,service,Platform,058,PASS,evidence/023.md; evidence/055.md
+FR-27,M,Measure detection on unseen sessions,metrics.md; vision.md,060,T-28,vision,Vision,064,PASS; the sunny day alone failed,evidence/060.md
+FR-28,M,Compare 5 and 10 minute intervals,metrics.md,061,T-29,analysis,Vision,064,PASS,evidence/061.md
+FR-29,M,Paired guided and unguided trials,metrics.md; layout.md,062,T-30,analysis,Vision,064,PASS; median saving 0,evidence/062.md
+FR-30,M,Estimate environmental effect,metrics.md,063,T-31,analysis,Vision,064,PASS; no CO2 claim,evidence/063.md
+FR-31,C,Dark display theme for the sign,design.md,"046, 066",T-09; T-33,browser,Experience,071,PASS,evidence/046.md; evidence/066.md
+NFR-01,M,Hold response on the demo laptop,metrics.md,"050, 069",T-32,service,Platform,071,PASS,evidence/050.md; evidence/069.md
+NFR-02,M,Availability page response,metrics.md,"039, 069",T-32,service,Platform,071,PASS,evidence/039.md; evidence/069.md
+NFR-03,M,Batch processing,metrics.md,"036, 069",T-32,service,Platform,071,PASS,evidence/036.md; evidence/069.md
+NFR-04,M,Memory for web and worker together,architecture.md,069,T-32,service,Platform,071,PASS,evidence/069.md
+NFR-05,M,Accessibility,design.md,"044, 065",T-33,browser,Experience,071,PASS; screen reader UNVERIFIED,evidence/044.md; evidence/065.md
+NFR-06,M,Works on local Wi-Fi without internet,architecture.md,"044, 072",T-34,browser,Experience,077,PASS on the laptop; phones UNVERIFIED,evidence/044.md; evidence/072.md
+NFR-07,M,Expired guidance hides itself offline,architecture.md; screens.md,"046, 047",T-34; T-35,browser,Experience,049,PASS,evidence/046.md; evidence/047.md
+NFR-08,M,"No double holds, including retries and restarts",schema.md; allocation.md,050,T-14; T-22,service,Platform,058,PASS,evidence/050.md
+NFR-09,M,Recover from failure,schema.md,070,T-36,service,Platform,071,PASS,evidence/070.md
+NFR-10,M,Privacy and retention,privacy.md,067,T-37,service,Platform,071,PASS,evidence/067.md
+NFR-11,M,Operator and device access control,privacy.md,"026, 068",T-24; T-38,service,Platform,071,PASS,evidence/026.md; evidence/068.md
+NFR-12,M,Validate all input on the server,api.md,"026, 030, 068",T-26; T-38,service,Platform,071,PASS,evidence/026.md; evidence/030.md; evidence/068.md
+NFR-13,M,"No streaming, live detection or push",architecture.md,037,T-40,service,Platform,043,PASS,evidence/037.md
+NFR-14,M,Local demo only,architecture.md; privacy.md,"068, 072",T-40,service,PM,077,PASS,evidence/068.md; evidence/072.md
+NFR-15,M,Repeatable Windows setup,architecture.md,"021, 072",T-39,service,PM,077,PASS,evidence/021.md; evidence/072.md

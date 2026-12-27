@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "parts.html" import age, badge, shapes %}
+{% block title %}{{ s.name }}{% endblock %}
+{% block head %}{% if s.valid_for_s %}<noscript><meta http-equiv="refresh" content="{{ s.valid_for_s + 1 }}"></noscript>{% endif %}{% endblock %}
+{% block attributes %}{% if s.site_status in ('available', 'full', 'none_confirmed') %}data-valid-for="{{ s.valid_for_s }}"{% endif %}{% endblock %}
+{% block main %}
+<h1>{{ s.name }}</h1>
+{% if problem %}<p class="error" role="alert" id="problem" tabindex="-1">{{ problem }}</p>{% endif %}
+{% if booking %}<p class="done"><strong>{{ booking.bay_id }}</strong> {{ 'is held for you' if booking.status == 'held' else 'is your current bay' }}. <a href="{{ url_for('mine') }}">Open my booking</a></p>{% endif %}
+{% if s.site_status == 'closed' %}<p class="big">Closed</p><p>This car park is not taking requests now.</p>
+{% elif s.site_status == 'unknown' %}<p class="big">Availability unknown</p>
+<p>{% if s.observed_ms %}The last image was taken at {{ s.observed_ms|clock(now) }}. It is too old to use.{% else %}No image yet.{% endif %}</p>
+{% else %}
+<div class="when-expired"><p class="big">Availability unknown</p><p>The last image is too old to use. Refresh to check again.</p></div>
+<div class="advice">
+{% if s.site_status == 'available' %}<p class="big good">{{ s.count }} {{ 'space' if s.count == 1 else 'spaces' }} available</p>
+{% elif s.site_status == 'full' %}<p class="big">Full</p><p>No free bay in the {{ s.observed_ms|clock(now) }} image.</p>
+{% else %}<p class="big">No spaces confirmed</p><p>Some bays could not be checked. Try again after the next image.</p>{% endif %}
+<p class="age">{{ age(s, now) }}. Spaces can change after the image.</p>
+{% if s.last_attempt == 'failed' %}<p class="warn">Latest update failed. This is the last good image.</p>{% endif %}
+{% if route %}
+<section class="card"><h2>Zone {{ route.zone }} has spaces</h2>
+<ol class="steps">{% for step in route.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+<p class="note">This is a suggestion, not a reservation. A space may be gone, or the image check may be wrong. Look before you park.</p></section>
+{% endif %}
+</div>
+{% endif %}
+{% if route and not booking %}<section class="card advice"><h2>Hold a space for 5 minutes</h2>
+<form method="post" action="{{ url_for('hold', name=s.facility) }}"><input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="seen_version" value="{{ s.version }}">
+<label for="stay">How many minutes will you stay? ({{ limits[0] }}–{{ limits[1] }})</label>
+<input id="stay" name="stay_minutes" type="number" inputmode="numeric" min="{{ limits[0] }}" max="{{ limits[1] }}" value="60" required>
+<button>Hold a space</button></form>
+<p class="note">Other app users will not be sent there. Another car can still park there.</p></section>{% endif %}
+{% if drawing and s.site_status not in ('closed', 'unknown') %}
+<div class="advice">{% include "map.html" %}</div>
+{% endif %}
+<p class="safety">Follow the signs first. Ask a passenger to read this, or stop safely.</p>
+<nav class="row"><a class="button second" href="{{ url_for('phone', name=s.facility) }}">Refresh</a>{% if s.site_status != 'closed' %} <a class="button second" href="{{ url_for('request_page', name=s.facility) }}">Plan a visit</a>{% endif %} <a class="button second" href="{{ url_for('mine') }}">My booking</a></nav>
+<p><a class="link" href="{{ url_for('home') }}">All car parks</a></p>
+{% endblock %}

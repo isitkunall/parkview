@@ -1,0 +1,78 @@
+ID,Phase,Task,Requires,Lead,Status,Revision,Evidence,Blocker,Next action
+001,P00,Establish the project record,None,PM,PASS,S-001,evidence/001.md,,Team review of docs/INDEX.md; then 002
+002,P00,Investigate Bengaluru facilities,001,PM,PASS,S-002,evidence/002.md,,Field visits per docs/local.md section 7; then 003
+003,P00,Define users and value,002,PM,PASS,S-003,evidence/003.md,,Next 004
+004,P00,Write the product requirements,003,PM,PASS,S-004,evidence/004.md,,Next 005
+005,P00,Freeze evaluation rules,004,PM,PASS,S-005,evidence/005.md,,Next 006
+006,P00,Gate • Discovery and scope,"001, 002, 003, 004, 005",PM,PASS,S-006,evidence/006.md,,Next 007
+007,P01,Choose the implementation stack,"004, 005, 006",PM,PASS,S-007,evidence/007.md,,Next 008
+008,P01,Specify availability and timing,"005, 006",PM,PASS,S-008,evidence/008.md,,Next 009
+009,P01,Specify allocation semantics,"008, 006",PM,PASS,S-009,evidence/009.md,,Next 010
+010,P01,Design the CV experiment,"005, 007, 006",PM,PASS,S-010,evidence/010.md,,Next 011
+011,P01,Define the ESP interface,"010, 006",PM,PASS,S-011,evidence/011.md,,Next 012
+012,P01,Design the facility model,"010, 009, 006",PM,PASS,S-012,evidence/012.md,,Next 013
+013,P01,Model trust boundaries,"011, 009, 006",PM,PASS,S-013,evidence/013.md,,Next 014
+014,P01,Finalise persistence design,"012, 013, 006",PM,PASS,S-014,evidence/014.md,,Next 015
+015,P01,Freeze service contracts,"014, 006",PM,PASS,S-015,evidence/015.md,,Next 016
+016,P01,Specify the design system,"015, 006",PM,PASS,S-016,evidence/016.md,,Next 017
+017,P01,Design all screens and transitions,"016, 006",PM,PASS,S-017,evidence/017.md,,Next 018
+018,P01,Plan verification and dependencies,"017, 011, 005, 006",PM,PASS,S-018,evidence/018.md,,Next 019
+019,P01,Obtain design sign-off,"018, 006",PM,PASS,S-019,evidence/019.md,,Next 020
+020,P01,Gate • Architecture and contracts,"007, 008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 018, 019, 006",PM,PASS,S-020,evidence/020.md,,Next 021
+021,P02,Bootstrap the approved repository,"019, 020",Platform,PASS,S-021,evidence/021.md,,Next 022
+022,P02,Build the verification harness,"021, 020",Platform,PASS,S-022,evidence/022.md,,Next 023
+023,P02,Implement schema and migrations,"022, 014, 020",Platform,PASS,S-023,evidence/023.md,,Next 024
+024,P02,Implement time and mode boundaries,"023, 008, 020",Platform,PASS,S-024,evidence/024.md,,Next 025
+025,P02,Start the local service,"024, 015, 020",Platform,PASS,S-025,evidence/025.md,,Next 026
+026,P02,Enforce access boundaries,"025, 013, 020",Platform,PASS,S-026,evidence/026.md,,Next 027
+027,P02,Gate • Engineering foundation,"021, 022, 023, 024, 025, 026, 020",Platform,PASS,S-027,evidence/027.md,,Next 028
+028,P03,Prepare permitted media,"026, 010, 027",Vision,PASS,S-028,evidence/028.md,,Next 029; own footage still open (D-004)
+029,P03,Register the camera layout,"028, 012, 027",Vision,PASS,S-029,evidence/029.md,,Next 030
+030,P03,Validate stored images,"029, 027",Vision,PASS,S-030,evidence/030.md,,Next 031
+031,P03,Extract recorded observations,"030, 027",Vision,PASS,S-031,evidence/031.md,,Next 032
+032,P03,Implement the selected classifier,"031, 010, 027",Vision,PASS,S-032,evidence/032.md,,Next 033
+033,P03,Reject unreliable evidence,"032, 027",Vision,PASS,S-033,evidence/033.md,,Next 034
+034,P03,Qualify the vision pipeline,"033, 005, 027",Vision,PASS,S-034,evidence/034.md,,Next 035
+035,P03,Gate • Media and computer vision,"028, 029, 030, 031, 032, 033, 034, 027",Vision,PASS,S-035,evidence/035.md,,Next 036
+036,P04,Publish complete batches,"034, 023, 035",Platform,PASS,S-036,evidence/036.md,,Next 037
+037,P04,Schedule bounded analysis,"036, 024, 035",Platform,PASS,S-037,evidence/037.md,,Next 038
+038,P04,Build deterministic classroom replay,"037, 035",Platform,PASS,S-038,evidence/038.md,,Next 039
+039,P04,Compute offerable bays,"038, 008, 035",Platform,PASS,S-039,evidence/039.md,,Next 040
+040,P04,Calculate internal directions,"039, 012, 035",Platform,PASS,S-040,evidence/040.md,,Next 041
+041,P04,Connect the device adapter,"040, 011, 035",Platform,PASS,S-041,evidence/041.md,,Next 042
+042,P04,Verify physical ESP capture,"041, 035",Platform,OPEN-HW,S-042,evidence/042.md,No ESP32-CAM board (D-003),Bench test when a board arrives; software continues with 043
+043,P04,Gate • Batch processing and guidance,"036, 037, 038, 039, 040, 041, 035",Platform,PASS,S-043,evidence/043.md,,Next 044; 042 open
+044,P05,Build the shared interface,"041, 016, 043",Experience,PASS,S-044,evidence/044.md,,Next 045
+045,P05,Expose the operator workflow,"044, 038, 043",Experience,PASS,S-045,evidence/045.md,,Next 046
+046,P05,Render entrance availability,"045, 039, 043",Experience,PASS,S-046,evidence/046.md,,Next 047
+047,P05,Build the mobile guidance page,"046, 040, 043",Experience,PASS,S-047,evidence/047.md,,Next 048
+048,P05,Connect QR and facility links,"047, 043",Experience,PASS,S-048,evidence/048.md,,Next 049
+049,P05,Gate • Entrance and visitor guidance,"044, 045, 046, 047, 048, 043",Experience,PASS,S-049,evidence/049.md,,Next 050
+050,P06,Deliver a short exclusive hold,"048, 009, 049",Platform,PASS,S-050,evidence/050.md,,Next 051
+051,P06,Handle expired and cancelled holds,"050, 049",Platform,PASS,S-051,evidence/051.md,,Next 052
+052,P06,Check in and show active stay,"051, 049",Platform,PASS,S-052,evidence/052.md,,Next 053
+053,P06,Extend a stay,"052, 049",Platform,PASS,S-053,evidence/053.md,,Next 054
+054,P06,Release and revalidate,"053, 049",Platform,PASS,S-054,evidence/054.md,,Next 055
+055,P06,Request parking ahead,"054, 049",Platform,PASS,S-055,evidence/055.md,,Next 056
+056,P06,Convert an arrival request,"055, 049",Platform,PASS,S-056,evidence/056.md,,Next 057
+057,P06,Resolve arrival discrepancies,"056, 049",Platform,PASS,S-057,evidence/057.md,,Next 058
+058,P06,Gate • Allocation and stay management,"050, 051, 052, 053, 054, 055, 056, 057, 049",Platform,PASS,S-058,evidence/058.md,,Next 059
+059,P07,Automate cross-role scenarios,"057, 058",Vision,PASS,S-059,evidence/059.md,,Next 060
+060,P07,Measure held-out detection,"059, 034, 058",Vision,PASS,S-060,evidence/060.md,,Next 061
+061,P07,Compare five and ten minutes,"060, 058",Vision,PASS,S-061,evidence/061.md,,Next 062
+062,P07,Run paired search trials,"061, 058",Vision,PASS,S-062,evidence/062.md,,Next 063
+063,P07,Calculate environmental outcomes,"062, 058",Vision,PASS,S-063,evidence/063.md,,Next 064
+064,P07,Gate • Validation and environmental study,"059, 060, 061, 062, 063, 058",Vision,PASS,S-064,evidence/064.md,,Next 065
+065,P08,Audit accessibility,"063, 064",Experience,PASS,S-065,evidence/065.md,,Next 066
+066,P08,Refine responsive layouts,"065, 064",Experience,PASS,S-066,evidence/066.md,,Next 067
+067,P08,Enforce data lifecycle,"066, 064",Experience,PASS,S-067,evidence/067.md,,Next 068
+068,P08,Review defensive controls,"067, 064",Experience,PASS,S-068,evidence/068.md,,Next 069
+069,P08,Measure and optimise,"068, 064",Experience,PASS,S-069,evidence/069.md,,Next 070
+070,P08,Prove recoverability,"069, 064",Experience,PASS,S-070,evidence/070.md,,Next 071
+071,P08,Gate • Hardening and refinement,"065, 066, 067, 068, 069, 070, 064",Experience,PASS,S-071,evidence/071.md,,Next 072
+072,P09,Package the local deployment,"070, 071",PM,PASS,S-072,evidence/072.md,,Next 073
+073,P09,Write operating documentation,"072, 071",PM,PASS,S-073,evidence/073.md,,Next 074
+074,P09,Rehearse the viva,"073, 071",PM,UNVERIFIED,S-074,evidence/074.md,Team: rehearse with two phones and a projector,Team action; 075 is independent of it
+075,P09,Run release regression,"074, 071",PM,PASS,S-075,evidence/075.md,,Next 076
+076,P09,Issue final readiness decision,"075, 071",PM,PASS,S-076,evidence/076.md,,Next 077
+077,P09,Gate • Release and handover,"072, 073, 074, 075, 076, 071",PM,BLOCKED,S-077,evidence/077.md,074,"After 074, review again"

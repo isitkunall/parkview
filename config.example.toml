@@ -1,0 +1,19 @@
+# Copy with:  python -m parking init-config
+# That command creates config.toml with a random secret and your own passphrase.
+# Never share config.toml.
+
+mode = "replay"            # live, replay or test. Each mode has its own database.
+data_dir = "data"
+
+[server]
+host = "127.0.0.1"         # use the laptop's Wi-Fi address to let phones connect
+port = 8000
+allowed_hosts = ["127.0.0.1", "localhost"]
+public_base_url = ""       # e.g. "http://192.168.1.20:8000". Needed for the QR code.
+
+[security]
+secret_key = ""            # filled by init-config
+operator_passphrase_hash = ""  # filled by init-config
+
+[devices]
+# "cam-01" = "a long random key, also stored on the ESP32"

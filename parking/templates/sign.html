@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "parts.html" import age %}
+{% block title %}{{ s.name }} – entrance{% endblock %}
+{% block head %}<noscript><meta http-equiv="refresh" content="30"></noscript>{% endblock %}
+{% block look %}sign {{ theme }}{% endblock %}
+{% block attributes %}data-reload="30"{% if s.site_status in ('available', 'full', 'none_confirmed') %} data-valid-for="{{ s.valid_for_s }}"{% endif %}{% endblock %}
+{% block main %}
+<h1>{{ s.name }}</h1>
+<section class="answer">
+{% if s.site_status == 'available' %}
+<div class="advice"><p class="count"><strong>{{ s.count }}</strong> {{ 'space' if s.count == 1 else 'spaces' }} available</p>
+<ul class="zones">{% for zone, count in s.zones.items() %}
+<li class="{{ 'some' if count else 'none' }}">{% if count %}<svg class="arrow {{ turns[zone] }}" viewBox="0 0 16 16" role="img" aria-label="{{ {'left': 'Turn left', 'right': 'Turn right'}.get(turns[zone], 'Straight ahead') }}"><path d="M8 14V3M3.5 7.5 8 3l4.5 4.5"/></svg>{% endif %}<span>Zone {{ zone }}</span> <strong>{{ count }}</strong></li>{% endfor %}</ul></div>
+{% elif s.site_status == 'full' %}<div class="advice"><p class="words">Full</p><p>No free bay in the latest image.</p></div>
+{% elif s.site_status == 'none_confirmed' %}<div class="advice"><p class="words">No spaces confirmed</p><p>Some bays could not be checked.</p></div>
+{% elif s.site_status == 'closed' %}<p class="words">Closed</p>
+{% else %}<p class="words">Availability unknown</p><p>{{ 'Drive with care.' if s.observed_ms else 'No image yet. Drive with care.' }}</p>{% endif %}
+{% if s.site_status not in ('closed', 'unknown') %}<div class="when-expired"><p class="words">Availability unknown</p><p>Drive with care.</p></div>{% endif %}
+</section>
+<aside class="scan">{% if link %}<img src="{{ url_for('qr', name=s.facility) }}" alt="QR code for {{ link }}"><p><strong>Scan only when safely stopped</strong></p><p class="url">{{ link|replace('http://', '') }}</p>
+{% else %}<p>Follow the zone signs.</p>{% endif %}</aside>
+<footer>{% if s.observed_ms and s.site_status != 'closed' %}<p>{{ age(s, now) }}. Spaces can change after the image.</p>{% endif %}
+{% if s.last_attempt == 'failed' %}<p class="warn">Latest update failed</p>{% endif %}</footer>
+{% endblock %}

@@ -1,0 +1,196 @@
+{
+ "turnover_all_six_days": {
+  "5": {
+   "vacant_seen": 4011,
+   "then_occupied": 102,
+   "occupied_seen": 4469,
+   "then_vacant": 75
+  },
+  "10": {
+   "vacant_seen": 3979,
+   "then_occupied": 179,
+   "occupied_seen": 4441,
+   "then_vacant": 125
+  }
+ },
+ "turnover_unseen_days": {
+  "5": {
+   "vacant_seen": 1377,
+   "then_occupied": 66,
+   "occupied_seen": 2763,
+   "then_vacant": 49
+  },
+  "10": {
+   "vacant_seen": 1363,
+   "then_occupied": 115,
+   "occupied_seen": 2757,
+   "then_vacant": 82
+  }
+ },
+ "intervals": {
+  "5": {
+   "arrivals": 417,
+   "outcomes": {
+    "changed": 34,
+    "detection_error": 28,
+    "good": 199,
+    "lucky": 1,
+    "missed": 27,
+    "rightly_none": 125,
+    "unknown": 3
+   },
+   "sent_to_a_bay": 262,
+   "found_it_taken": 62,
+   "failure_rate": 0.2366,
+   "changed_rate": 0.1298,
+   "detection_rate": 0.1069,
+   "vacant_bays_offered": 0.9288
+  },
+  "10": {
+   "arrivals": 417,
+   "outcomes": {
+    "changed": 47,
+    "detection_error": 28,
+    "good": 188,
+    "missed": 30,
+    "rightly_none": 119,
+    "unknown": 5
+   },
+   "sent_to_a_bay": 263,
+   "found_it_taken": 75,
+   "failure_rate": 0.2852,
+   "changed_rate": 0.1787,
+   "detection_rate": 0.1065,
+   "vacant_bays_offered": 0.9075
+  }
+ },
+ "by_day": {
+  "5": {
+   "ufpr05-cloudy-2013-03-15": {
+    "arrivals": 144,
+    "outcomes": {
+     "changed": 17,
+     "detection_error": 2,
+     "good": 37,
+     "missed": 8,
+     "rightly_none": 80
+    },
+    "sent_to_a_bay": 56,
+    "found_it_taken": 19,
+    "failure_rate": 0.3393,
+    "changed_rate": 0.3036,
+    "detection_rate": 0.0357,
+    "vacant_bays_offered": 0.858
+   },
+   "ufpr05-rainy-2013-04-13": {
+    "arrivals": 136,
+    "outcomes": {
+     "changed": 3,
+     "good": 133
+    },
+    "sent_to_a_bay": 136,
+    "found_it_taken": 3,
+    "failure_rate": 0.0221,
+    "changed_rate": 0.0221,
+    "detection_rate": 0.0,
+    "vacant_bays_offered": 0.9719
+   },
+   "ufpr05-sunny-2013-04-15": {
+    "arrivals": 137,
+    "outcomes": {
+     "changed": 14,
+     "detection_error": 26,
+     "good": 29,
+     "lucky": 1,
+     "missed": 19,
+     "rightly_none": 45,
+     "unknown": 3
+    },
+    "sent_to_a_bay": 70,
+    "found_it_taken": 40,
+    "failure_rate": 0.5714,
+    "changed_rate": 0.2,
+    "detection_rate": 0.3714,
+    "vacant_bays_offered": 0.7321
+   }
+  },
+  "10": {
+   "ufpr05-cloudy-2013-03-15": {
+    "arrivals": 144,
+    "outcomes": {
+     "changed": 21,
+     "detection_error": 4,
+     "good": 34,
+     "missed": 10,
+     "rightly_none": 74,
+     "unknown": 1
+    },
+    "sent_to_a_bay": 59,
+    "found_it_taken": 25,
+    "failure_rate": 0.4237,
+    "changed_rate": 0.3559,
+    "detection_rate": 0.0678,
+    "vacant_bays_offered": 0.784
+   },
+   "ufpr05-rainy-2013-04-13": {
+    "arrivals": 136,
+    "outcomes": {
+     "changed": 4,
+     "good": 131,
+     "unknown": 1
+    },
+    "sent_to_a_bay": 135,
+    "found_it_taken": 4,
+    "failure_rate": 0.0296,
+    "changed_rate": 0.0296,
+    "detection_rate": 0.0,
+    "vacant_bays_offered": 0.9583
+   },
+   "ufpr05-sunny-2013-04-15": {
+    "arrivals": 137,
+    "outcomes": {
+     "changed": 22,
+     "detection_error": 24,
+     "good": 23,
+     "missed": 20,
+     "rightly_none": 45,
+     "unknown": 3
+    },
+    "sent_to_a_bay": 69,
+    "found_it_taken": 46,
+    "failure_rate": 0.6667,
+    "changed_rate": 0.3188,
+    "detection_rate": 0.3478,
+    "vacant_bays_offered": 0.7143
+   }
+  }
+ },
+ "failure_by_image_age": {
+  "0": {
+   "sent": 266,
+   "bay_taken": 29,
+   "zone_full": 25,
+   "bay_rate": 0.109,
+   "zone_rate": 0.094
+  },
+  "5": {
+   "sent": 262,
+   "bay_taken": 62,
+   "zone_full": 48,
+   "bay_rate": 0.2366,
+   "zone_rate": 0.1832
+  },
+  "10": {
+   "sent": 259,
+   "bay_taken": 81,
+   "zone_full": 59,
+   "bay_rate": 0.3127,
+   "zone_rate": 0.2278
+  }
+ },
+ "example": {
+  "session": "ufpr05-cloudy-2013-03-15",
+  "bay": "B02",
+  "vacant_image": "2013-03-15T07:10:00-03:00"
+ }
+}
