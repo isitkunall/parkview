@@ -7,7 +7,7 @@ Revision • S-096, 2026-12-27, Git branch `redesign`. Last completed • 095. N
 - **077 and 096 are BLOCKED** by 074. **042 is OPEN-HW.**
 
 - **Website redesign, 078 to 095: done.** Before and after, journeys and the ten questions: [docs/redesign/result.md](../docs/redesign/result.md). Rulings: [docs/redesign/log.md](../docs/redesign/log.md). The branch is not merged into `main`.
-- **Installed copy on the laptop:** still the old version. The upgrade command is in README.md.
+- **Installed copy on the laptop:** version 2.0 since 2026-12-27, at the user's request. Settings and data were kept. The old folder is kept as a way back.
 
 ## Needed from the team
 1. Rehearse docs/demo.md with two phones and a projector. Write the times and problems in evidence/074.md.
