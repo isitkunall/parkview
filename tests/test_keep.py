@@ -1,5 +1,7 @@
 """Old data is deleted on time, and a backup can be used in a new folder."""
 
+import hashlib
+import json
 import os
 import sqlite3
 from contextlib import closing
@@ -125,6 +127,25 @@ def test_worker_cleans_every_hour(live):
     worker.tick()
     assert not (live.mode_dir / "media" / "old").exists()
     worker.stop()
+
+
+def test_backup_of_an_older_version_is_brought_up_to_date(site, config, app, tmp_path):
+    Phone(app).hold()
+    copy = make_backup(config)
+    with closing(sqlite3.connect(copy / "parking.db")) as old:  # as version 1 left it
+        old.executescript(
+            "DROP TABLE pass_check; DELETE FROM meta WHERE key = 'migration_002';"
+            "UPDATE meta SET value = '1' WHERE key = 'schema_version';"
+        )
+    listed = json.loads((copy / "files.json").read_text(encoding="utf-8"))
+    listed["parking.db"] = hashlib.sha256((copy / "parking.db").read_bytes()).hexdigest()
+    (copy / "files.json").write_text(json.dumps(listed), encoding="utf-8")
+    new = replace(config, data_dir=tmp_path / "new")
+    assert restore(new, copy)["allocation"] == 1
+    with closing(connect(new.db_path, new.mode)) as db:
+        assert rows(db, "SELECT count(*) FROM pass_check") == [(0,)]
+        assert rows(db, "SELECT status FROM allocation") == [("held",)]
+    assert not list(new.mode_dir.glob("before-*")) and not list(new.mode_dir.glob("restore*"))
 
 
 def test_restore_into_a_new_folder(site, config, app, tmp_path):

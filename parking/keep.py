@@ -15,7 +15,7 @@ from pathlib import Path
 
 from .clock import ClockError, clock_for, to_iso, wall_ms
 from .config import Config
-from .db import DatabaseError, connect, write_tx
+from .db import DatabaseError, connect, migrate, write_tx
 from .security import OPERATOR_IDLE_MS
 
 DAY_MS = 24 * 3_600_000
@@ -180,6 +180,7 @@ def restore(config: Config, source: Path) -> dict[str, int]:
                 (config.mode_dir / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source / name, config.mode_dir / name)
         shutil.copy2(source / "parking.db", draft)
+        migrate(draft, config.mode)  # the backup may come from an older version
         with closing(connect(draft, config.mode)) as con:
             _check(con)
             con.execute("DELETE FROM lease")
@@ -195,7 +196,8 @@ def restore(config: Config, source: Path) -> dict[str, int]:
     except DatabaseError as error:
         raise KeepError(str(error)) from error
     finally:
-        draft.unlink(missing_ok=True)
+        for left in (draft, *config.mode_dir.glob("before-*.db")):
+            left.unlink(missing_ok=True)  # the backup itself is the older copy
     return counts
 
 
