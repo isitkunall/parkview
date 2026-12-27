@@ -1,7 +1,7 @@
 # Resume here
-Revision • S-101, 2026-12-27, Git branch `khaali-3`. Last completed • 101. Next • 074 (team), then 077 and 096. Last passed gate • 071 (P08, software only). Hardware • unverified. Public release • NO-GO.
+Revision • S-102, 2026-12-27, Git branch `khaali-3`. Last completed • 102. Next • 074 (team), then 077 and 096. Last passed gate • 071 (P08, software only). Hardware • unverified. Public release • NO-GO.
 
-- **Candidate:** `4598980ab166`, version 3.0. Package in `release\`. The old ones, `fd3f99946bf2` (2.0, Git tag `v2.0`) and `d8a46a103c82`, are kept there.
+- **Candidate:** `1544b810921c`, BaySense 3.1 (D-020). Package in `release\`. The old ones, `4598980ab166` (3.0), `fd3f99946bf2` (2.0, Git tag `v2.0`) and `d8a46a103c82`, are kept there.
 - **Version 3, 097 to 101: done** at the user's order (Concept A, D-019). What changed and what needs real devices: [docs/redesign/v3.md](../docs/redesign/v3.md).
 - **Verdicts:** NO-GO for the viva release, ESP32, EVS claims and public use. See [AUDIT.md](AUDIT.md).
 - **074 is UNVERIFIED:** it needs people, two phones and a projector. 075 and 076 went ahead because they do not depend on those checks.
@@ -15,5 +15,5 @@ Revision • S-101, 2026-12-27, Git branch `khaali-3`. Last completed • 101. N
 2. Get the guide's reply about the Raspberry Pi (D-002), and correct old slides 8–10.
 3. Decide on an ESP32-CAM board (D-003).
 4. Decide on own footage, with permission (D-004), and on the study site (D-006).
-5. Read D-012 to D-019.
+5. Read D-012 to D-020.
 6. Give the deadline and role names. One member who did not do the work should review each gate.

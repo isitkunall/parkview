@@ -19,3 +19,4 @@ Link technical records in docs/decisions.md here. Record approval only after a r
 |D-014|Recorded|2026-12-27, project user (general approval)|docs/decisions.md D-014; evidence/073|Status lines corrected in approved documents; rules unchanged|073|
 |D-015 to D-018|Approved|2026-12-27, project user ("Start building")|docs/decisions.md D-015 to D-018|Version 2 redesign|078-096|
 |D-019|Approved|2026-12-27, project user (chose Concept A and ordered the full build)|docs/decisions.md D-019; docs/redesign/v3.md|Version 3 design, scanner, staff check-in|097-101|
+|D-020|Approved|2026-12-27, project user ("BaySense is the final confirmed product name")|docs/decisions.md D-020|Product name, car park code, no demo labels for visitors|102|

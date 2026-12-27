@@ -100,3 +100,4 @@ ID,Phase,Task,Requires,Lead,Status,Revision,Evidence,Blocker,Next action
 099,P11,"Booking, navigation and staff check-in",097,Platform,PASS,S-099,evidence/099.md,,Next 100
 100,P11,Version 3 testing,"097, 098, 099",PM,PASS,S-100,evidence/100.md,,Real devices in 074
 101,P11,Release 3.0,100,PM,PASS,S-101,evidence/101.md,,Next 074 with real devices
+102,P11,"BaySense, release 3.1",101,PM,PASS,S-102,evidence/102.md,,Next 074 with real devices
