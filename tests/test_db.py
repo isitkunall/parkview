@@ -5,8 +5,9 @@ import threading
 import pytest
 
 from parking.db import MIGRATIONS, DatabaseError, connect, get_meta, migrate, write_tx
+from parking.replay import next_step
 
-from .conftest import START, add_hold
+from .conftest import PHRASE_HASH, START, add_hold
 
 
 def tables(path):
@@ -89,6 +90,53 @@ def test_car_park_gets_its_new_code_with_all_its_rows(tmp_path):
             "B7 Car Park (schematic)",
         )
         assert get_meta_text(db) == '{"facility":"b7-lot","steps":[1]}'
+
+
+def test_photos_are_still_checked_after_the_new_code(tmp_path):
+    """The camera settings are files. Without them every photo check would fail."""
+    from parking.__main__ import main
+    from parking.config import load_config
+    from parking.worker import Worker
+
+    toml = tmp_path / "config.toml"
+    toml.write_text(
+        f'mode = "replay"\ndata_dir = "data"\n[security]\nsecret_key = "{"k" * 40}"\n'
+        f'operator_passphrase_hash = "{PHRASE_HASH}"\n[server]\nallowed_hosts = ["localhost"]\n',
+        encoding="utf-8",
+    )
+    root, end = MIGRATIONS.parents[1], ["--config", str(toml)]
+    photo = str(root / "media/calibration/2013-03-09_07_30_01.jpg")
+    vision = ["--vision", str(root / "layouts/b7-lot.vision.json")]
+    assert main(["migrate", *end]) == 0
+    layout = [str(root / "layouts/b7-lot.json"), "b7-lot", photo]
+    assert main(["import-layout", *layout, *vision, *end]) == 0
+    replay = [str(root / "media"), str(root / "layouts/b7-lot.replay.json")]
+    assert main(["load-replay", *replay, *end]) == 0
+
+    config = load_config(toml)
+    back = (MIGRATIONS / "003_car_park_name.sql").read_text(encoding="utf-8")
+    back = back.replace("demo-lot", "?").replace("b7-lot", "demo-lot").replace("?", "b7-lot")
+    with sqlite3.connect(config.db_path) as db:  # as version 3.0 left it
+        db.executescript(
+            f"BEGIN; {back}; DELETE FROM meta WHERE key = 'migration_003';"
+            "UPDATE meta SET value = '2' WHERE key = 'schema_version'; COMMIT;"
+        )
+    db.close()
+    for path in (config.mode_dir / "layouts").iterdir():
+        path.rename(path.with_name(path.name.replace("b7-lot", "demo-lot")))
+
+    assert main(["migrate", *end]) == 0
+    names = sorted(p.name for p in (config.mode_dir / "layouts").iterdir())
+    assert names == ["b7-lot-1.json", "b7-lot-1.photo"]
+    con = connect(config.db_path, config.mode)
+    next_step(con)
+    worker = Worker(config)
+    worker.start()
+    worker.tick()
+    worker.stop()
+    found = con.execute("SELECT facility_id, status, reason FROM batch").fetchall()
+    con.close()
+    assert [tuple(r) for r in found] == [("b7-lot", "published", None)]
 
 
 def get_meta_text(db):

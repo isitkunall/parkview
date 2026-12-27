@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import shutil
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
@@ -80,6 +81,7 @@ def migrate(path: Path, mode: str, folder: Path = MIGRATIONS) -> int:
             with closing(sqlite3.connect(path.with_name(f"before-{done + 1:03d}.db"))) as copy:
                 con.backup(copy)
         for number, file in files[done:]:
+            old = _copy_settings(path.parent / "layouts") if number == 3 else []
             try:
                 con.executescript("BEGIN IMMEDIATE;\n" + file.read_text(encoding="utf-8"))
                 if not con.in_transaction:
@@ -93,7 +95,17 @@ def migrate(path: Path, mode: str, folder: Path = MIGRATIONS) -> int:
                 if con.in_transaction:
                     con.execute("ROLLBACK")
                 raise
+            for left in old:  # only after the database uses the new names
+                left.unlink()
         return len(files) - done
+
+
+def _copy_settings(folder: Path) -> list[Path]:
+    """D-020: camera settings are kept in files named after the car park. Returns the old ones."""
+    old = sorted(folder.glob("demo-lot-*"))
+    for path in old:
+        shutil.copy2(path, path.with_name(path.name.replace("demo-lot", "b7-lot", 1)))
+    return old
 
 
 def _digest(file: Path) -> str:
