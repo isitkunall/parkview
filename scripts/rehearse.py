@@ -1,7 +1,7 @@
 """Plays the five-minute demo in Edge, twice from reset, and checks every step.
 
 Run while scripts/start.ps1 is running, with the test packages installed:
-python scripts/rehearse.py PASSPHRASE_FILE CLIP.mp4 PICTURE_FOLDER
+python scripts/rehearse.py PASSPHRASE_FILE CLIP.mp4 PICTURE_FOLDER [ADDRESS]
 
 This proves the software steps. It is not a rehearsal by people, and no phone scans anything.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-BASE = "http://127.0.0.1:8000"
+BASE = sys.argv[4] if len(sys.argv) > 4 else "http://127.0.0.1:8000"
 
 
 def press(page, name):
@@ -50,11 +50,12 @@ class Show:
     def badge(self, bay):
         self.one.goto("/f/demo-lot")
         self.one.get_by_text("All bays as a list").click()
-        return self.one.locator("details li", has_text=bay).locator(".badge").inner_text()
+        return self.one.locator("details .list li", has_text=bay).locator(".badge").inner_text()
 
     def play(self):
         staff, sign, one, two = self.staff, self.sign, self.one, self.two
         staff.goto("/operator")
+        staff.get_by_text("Start again", exact=True).click()
         staff.get_by_label("To start again").fill("RESET")
         press(staff, "Reset replay")
         expect(staff.locator("main")).to_contain_text("Snapshot 0 of 10")
@@ -63,7 +64,8 @@ class Show:
         expect(sign.locator(".mode")).to_contain_text("simulated time 10:00")
         self.done("first photo: 9 spaces", ("sign", sign))
 
-        row = staff.locator("li", has_text="Clip,")
+        staff.goto("/operator/vision")
+        row = staff.locator(".files li", has_text="Clip,")
         if row.count() == 0:  # Reset keeps added files
             staff.get_by_label("File, up to").set_input_files(self.clip)
             staff.get_by_label("Type", exact=True).select_option("clip")
@@ -81,10 +83,20 @@ class Show:
         for page in (one, two):
             page.goto("/f/demo-lot")
         one.screenshot(path=self.pictures / "phone.png", full_page=True)
+        one.locator('.map [data-bay="A05"]').click()
         one.get_by_label("How many minutes").fill("15")
-        press(one, "Hold a space")
+        one.locator("[data-hold]").click()
         expect(one.locator(".held .bay")).to_have_text("A05")
-        self.done("first phone holds A05", ("held", one))
+        self.done("first phone chooses A05 on the map", ("held", one))
+        code = one.locator(".ticket .code").inner_text()
+        one.get_by_role("link", name="Show the route").click()
+        expect(one.locator(".steps")).to_contain_text("A05")
+        self.done("route to A05", ("route", one))
+        staff.goto("/operator/check")
+        staff.get_by_label("Pass code").fill(code)
+        press(staff, "Check code")
+        expect(staff.locator("[data-result] h2")).to_have_text("Valid pass")
+        self.done("staff check the pass", ("check", staff))
         press(two, "Hold a space")
         expect(two.locator(".held .bay")).to_have_text("B05")
         late = self.contexts[1].new_page()  # a third visitor with nothing left
@@ -94,6 +106,7 @@ class Show:
         press(two, "Cancel")
         self.done("second phone gets B05, a third sees Full")
 
+        one.goto("/me")
         press(one, "I have parked in A05")
         expect(one.locator("main")).to_contain_text("10:30")
         self.next(5)

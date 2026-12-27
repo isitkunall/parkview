@@ -1,8 +1,12 @@
 # Computer Vision Empty Parking Lot Slot Detection and Emissions Minimizer
 
-Group B7, BMSIT&M. A student prototype that runs on one Windows laptop. It checks a photo of a small car park every 5 minutes, shows free spaces on an entrance screen, and guides visitors by phone.
+Group B7, BMSIT&M. A student prototype that runs on one Windows laptop. The website is called **Khaali** ("empty"). It checks a photo of a small car park every 5 minutes, shows free spaces on an entrance screen, and lets visitors choose a bay on their phone.
 
-![Entrance sign showing 9 spaces, zone arrows and a QR code](docs/images/sign.png)
+![Homepage: a camera photo becomes a map with a route to an empty bay](docs/images/home.png)
+
+|Choose a bay|Entrance sign|What the camera check decided|
+|---|---|---|
+|![Map with bays and booking panel](docs/images/lot.png)|![Sign with 9 spaces, arrows and QR](docs/images/sign.png)|![Photo with outlines and scores](docs/images/vision.png)|
 
 ## What it does, and what it does not
 
@@ -15,6 +19,14 @@ Group B7, BMSIT&M. A student prototype that runs on one Windows laptop. It check
 |Does it use a Raspberry Pi?|No. The laptop does all image checks|
 |Is the ESP32-CAM tested?|**No.** The code is written, but we have no board. [Bench test](docs/bench.md)|
 |Can it go on the internet?|No. Use it only on a private hotspot|
+
+## You already use the older version?
+
+Stop it, unpack this version beside it, open PowerShell in the **new** folder and run this. Your passphrase, bookings and results come with you. The old folder still works.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\upgrade.ps1 -Old C:\b7\b7-parking-d8a46a103c82
+```
 
 ## Set up (once)
 
@@ -60,9 +72,20 @@ This starts the image checker and the web pages together. Press Ctrl+C to stop b
 
 |Page|Address|
 |---|---|
-|Operator|<http://127.0.0.1:8000/operator>|
+|Homepage|<http://127.0.0.1:8000>|
+|Staff, only on this laptop|<http://127.0.0.1:8000/operator>|
 |Entrance sign|<http://127.0.0.1:8000/f/demo-lot/sign>|
-|Phone page|<http://127.0.0.1:8000/f/demo-lot>|
+|Car park and booking|<http://127.0.0.1:8000/f/demo-lot>|
+
+## Open it on a phone
+
+Put the laptop and the phone on the same hotspot. Then run this, restart, and scan the QR on the entrance sign.
+
+```powershell
+.venv\Scripts\python.exe -m parking phone
+```
+
+If it does not open, see [Phones, QR code and Wi-Fi](docs/phone-setup.md).
 
 ## Guides
 
@@ -83,7 +106,9 @@ powershell -ExecutionPolicy Bypass -File scripts\check.ps1
 
 The first command needs the internet. Tests use temporary folders and never open your `data` folder. The browser tests use Microsoft Edge.
 
-## Photos
+## Photos and credits
+
+Fonts, code and licences: [credits](docs/credits.md).
 
 PKLot, by Almeida, Oliveira, Britto, Silva and Koerich (2015), CC BY 4.0. To rebuild the full photo folder from the downloaded archive:
 

@@ -6,7 +6,7 @@ figcaption { margin-top: 10px; color: var(--soft); font-size: 0.9375rem; }
 
 /* Homepage opening */
 .hero { overflow: hidden; }
-.hero-grid { display: grid; grid-template-columns: minmax(360px, 5fr) 7fr; align-items: stretch; min-height: min(600px, 68vh); }
+.hero-grid { display: grid; grid-template-columns: minmax(360px, 5fr) 7fr; align-items: stretch; min-height: min(700px, 68vh); }
 .hero-words { align-self: center; padding: 56px 40px 56px max(var(--side), calc((100vw - var(--page)) / 2)); }
 .hero h1 { font-size: var(--t-hero); font-weight: 900; line-height: 1.02; letter-spacing: -0.035em; max-width: 12ch; }
 .hero .lead { max-width: 40ch; color: var(--on-dark); }

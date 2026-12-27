@@ -14,12 +14,15 @@ Task 015 • snapshot `S-015` • approved in R1, 2026-12-26
 
 |Page|Shows|
 |---|---|
-|`GET /`|Facility selector|
+|`GET /`, `/find`, `/how-it-works`, `/impact`, `/help`, `/about`|Website|
+|`GET /start?site=&when=&stay=`|Sends the homepage form to the right page|
 |`GET /f/{facility}`|Phone page|
 |`GET /f/{facility}/sign`|Entrance sign with QR|
+|`GET /f/{facility}/qr.png`, `qr.svg`|Phone link as QR. 404 without a phone link|
 |`GET /f/{facility}/request`|Advance request form|
-|`GET /me`|My hold, stay or requests|
-|`GET /operator`, `/operator/login`|Operator pages|
+|`GET /me`, `/me/route`|My hold, stay or requests, and the drawn route|
+|`GET /pass/{code}`|The owner sees the booking. Anyone else sees only "This is a parking pass"|
+|`GET /operator`, `/operator/login`, `/operator/vision`, `/operator/bookings`, `/operator/check`, `/operator/phone`|Operator pages. **403 on the Wi-Fi address** (D-018)|
 
 ## 2. Public reads
 
@@ -54,7 +57,7 @@ Task 015 • snapshot `S-015` • approved in R1, 2026-12-26
 
 |Call|Body|Success|Saved effect|
 |---|---|---|---|
-|`POST /api/f/{facility}/holds`|`stay_minutes` 15–240, `seen_version`|201 with bay, expiry, route|Allocation held|
+|`POST /api/f/{facility}/holds`|`stay_minutes` 15–240, `seen_version`, optional `bay` (D-016)|201 with bay, expiry, route|Allocation held|
 |`GET /api/me`|–|Own bookings only|None|
 |`POST /api/allocations/{id}/check-in`|`expected_version`|200 with departure|Active|
 |`POST /api/allocations/{id}/extend`|`add_minutes` 5–120, `expected_version`|200 with new departure|Departure moved|
@@ -90,6 +93,7 @@ Task 015 • snapshot `S-015` • approved in R1, 2026-12-26
 |`POST /api/operator/replay/reset`|Needs `confirm: "RESET"`, replay mode only|
 |`POST /api/operator/f/{facility}/bays/{id}/block`, `/unblock`|Close or reopen a bay|
 |`POST /api/operator/allocations/{id}/end`|End a stay for support, with a reason|
+|`POST /api/operator/check`|Check a pass: `code`, or a `picture` that is read and not kept (D-017)|
 
 In live mode the replay calls return 409 `wrong_mode`. While a batch runs, a second request returns 409 `batch_running`.
 
@@ -110,6 +114,7 @@ In live mode the replay calls return 409 `wrong_mode`. While a batch runs, a sec
 |403|`bad_token`|Form token missing or wrong|
 |404|`not_found`|Unknown facility or item, **or someone else's booking**|
 |409|`no_space`|Nothing offerable at commit|
+|409|`bay_taken`|The named bay cannot be held. Nothing is held|
 |409|`already_active`|Visitor already has a bay|
 |409|`version_changed`|Booking changed since it was shown|
 |409|`wrong_state`|For example, cancel after check-in|

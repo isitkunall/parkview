@@ -52,6 +52,9 @@ def saved(con):
 
 def test_book_from_map(visit, con):
     page = visit()
+    expect(page.locator(".route-soft")).to_be_visible()
+    on_map(page, "A03").tap()
+    expect(page.locator(".route-soft")).to_be_hidden()  # it leads to Zone B
     on_map(page, "B04").tap()
     expect(page.get_by_role("radio", name="B04")).to_be_checked()
     expect(on_map(page, "B04")).to_have_class(re.compile("picked"))

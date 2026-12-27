@@ -1,5 +1,7 @@
 # Design system
 
+> **D-015 replaced the look and the page order.** See [redesign/plan.md](redesign/plan.md). The rules here on colour with a word and an icon, text size, focus and honest wording still hold.
+
 Task 016 • snapshot `S-016` • approved in R1, 2026-12-26
 
 **Principles:** one main action per screen; status always has colour, **words and an icon**; the age of information is always next to the count; estimates are never styled as camera facts.

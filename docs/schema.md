@@ -235,6 +235,17 @@ CREATE TABLE audit (
 ) STRICT;
 ```
 
+## Added by migration 002 (D-017)
+
+When staff first checked a pass. The code is worked out from the booking ID and the secret key, so neither code nor picture is stored.
+
+```
+CREATE TABLE pass_check (
+  allocation_id TEXT PRIMARY KEY REFERENCES allocation(id),
+  first_checked_ms INTEGER NOT NULL
+) STRICT;
+```
+
 ## How it stays correct
 
 |Risk|Protection|

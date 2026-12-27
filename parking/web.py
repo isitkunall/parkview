@@ -55,9 +55,10 @@ VERSION = Path(__file__).parents[1] / "VERSION.json"
 
 
 def candidate() -> str:
-    """The ID of the installed package. A development copy has none."""
+    """Release and ID of the installed package. A development copy has none."""
     try:
-        return json.loads(VERSION.read_text(encoding="utf-8"))["candidate"]
+        found = json.loads(VERSION.read_text(encoding="utf-8"))
+        return f"{found['release']}, build {found['candidate']}"
     except (OSError, ValueError, KeyError):
         return "development copy"
 

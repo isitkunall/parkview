@@ -37,7 +37,7 @@ We cannot physically reserve a bay, because there is no gate. The camera sees **
 6. Save the hold. The database itself refuses a second active owner of the bay.
 7. Commit, then reply.
 
-The server chooses the bay. A phone cannot demand one, so an old map cannot cause a wrong hold.
+**Choosing a bay (D-016):** a visitor may name one bay. The server holds it only if the offer rule allows it at that moment. If not, it answers `bay_taken` and holds nothing. It never swaps the bay without asking. With no bay named, step 5 decides. So an old map still cannot cause a wrong hold.
 
 ## 4. States
 

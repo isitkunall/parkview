@@ -116,5 +116,9 @@ None of the deck's statistics, references or results has been verified. Points f
 |[docs/recording.md](recording.md)|How to record and check footage|Created, 028|
 |[docs/manual.md](manual.md)|Operator, visitor, problems, backup, data, limits|Created, 073|
 |[docs/demo.md](demo.md)|Demo script and viva questions|Created, 074|
+|[docs/redesign/plan.md](redesign/plan.md)|Website redesign, tasks 078–096|Approved|
+|[docs/redesign/log.md](redesign/log.md)|Small decisions made while building|078 onwards|
+|[docs/redesign/result.md](redesign/result.md)|Before and after, features, ten quality questions|Created, 095|
+|[docs/credits.md](credits.md)|Fonts, photos, code and licences|Created, 080|
 |[README.md](../README.md)|Set up, start and test|Created, 021|
 |evidence/|One record per task|001 onwards|

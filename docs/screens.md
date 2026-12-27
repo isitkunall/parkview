@@ -1,5 +1,7 @@
 # Screens and journeys
 
+> **D-015 replaced the look and the page order.** See [redesign/plan.md](redesign/plan.md). The rules here on colour with a word and an icon, text size, focus and honest wording still hold.
+
 Task 017 • snapshot `S-017` • approved in R1, 2026-12-26 • calls are in [api.md](api.md)
 
 ## 1. Entrance sign

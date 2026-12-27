@@ -26,6 +26,9 @@ A hard-to-guess address is never the only protection.
 |Visitor cookie and code|Hash only|Database|Removed 24 hours after the booking ends|
 |Booking times and bay|Low, not linked to a person|Database|Visitor link removed after 24 hours; the rest kept for results|
 |Technical logs|No codes, cookies, keys or images|Local log file|7 days|
+|Pass code (D-017)|No. Worked out from the booking when needed|Not stored|–|
+|Time of the first pass check|No|Database|With the booking|
+|Picture of a pass|Possibly|**Never stored.** Read in memory|–|
 |Backups|Same as the source|Local restricted folder|Last 3 copies; also covered by deletion|
 
 **Never collected:** name, phone number, email, number plate, location or payment.
@@ -40,6 +43,8 @@ Consent and site permission are needed before filming (D-004). This plan is not 
 |Phone → server|Hidden cross-site form|SameSite=Lax cookie and a form token|Post without a token|Low|
 |Phone → server|Fill every bay with holds|One active per visitor, 6 per hour, 30 requests a minute per address|Repeated requests|**Clearing cookies gets round this.** Accepted for a local demo, not for public use|
 |Browser → operator page|Guess the passphrase|Slow salted hash (scrypt), 5 tries then 15 min pause, 30 min idle logout|Repeated wrong tries|Shared passphrase among the team|
+|Pass QR → anyone|Learn who parked where|The QR holds a code only. Another phone sees no details, and an invented code gives the same page|Open it in a second browser|A photo of a pass can be shown to staff by another person|
+|Wi-Fi → operator page|Guess or read the passphrase|Operator pages are refused on the Wi-Fi address, whatever the Host header says (D-018)|Every operator address from another address|Someone at the laptop itself|
 |Device → server|Forged or repeated image|Signature, rising sequence, time limits|Altered, repeated, late and future images|A stolen board exposes its key; replace it|
 |Upload → disk|Harmful file or path|Type, size and decode check; server-made file names; not web-served|Bad files and names|A fault in the image library; keep it updated|
 |Wi-Fi network|Reading traffic|Private hotspot with a strong password|Confirm no other devices joined|**Plain HTTP can be read by anyone on the network.** Do not reuse passwords|

@@ -60,6 +60,8 @@ function book(form) {
     document.querySelectorAll(".map .picked").forEach((b) => b.classList.remove("picked"));
     const bay = id && document.querySelector(`.map .bay[data-bay="${CSS.escape(id)}"]`);
     if (bay) bay.classList.add("picked");
+    // The dotted line is only a guide to a zone. It must not lead away from the chosen bay.
+    document.querySelector(".lot-map")?.classList.toggle("chosen", Boolean(bay));
     note.textContent = message || (bay ? `${id} is in Zone ${bay.dataset.zone}.` : usual);
     const time = field.validity.valid ? ` for ${words(Number(field.value))}` : "";
     form.querySelector("[data-review]").textContent =

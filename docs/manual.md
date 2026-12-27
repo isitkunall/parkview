@@ -1,6 +1,6 @@
 # Manual
 
-Task 073 • 2026-12-27 • setup is in the [README](../README.md)
+Tasks 073 and 095 • 2026-12-27 • setup is in the [README](../README.md)
 
 ## 1. Operator
 
@@ -8,13 +8,16 @@ Task 073 • 2026-12-27 • setup is in the [README](../README.md)
 
 |To do|How|
 |---|---|
-|Log in|Open `/operator`. The session ends after 30 minutes without use|
-|Move the replay|**Next snapshot**. Simulated time moves 5 minutes|
-|Start the replay again|Type RESET. Results and bookings are deleted; photos stay|
-|Add a photo or clip|Choose the file, its type and the **real time it was taken**, then **Check**|
-|Close a bay|**Close A01**. It is not offered until you reopen it|
-|End a stay|Write a reason, then **End A01**. This is recorded|
-|Delete a file|**Delete**. It also goes from the backups. Results stay|
+|Log in|Open `http://127.0.0.1:8000/operator` **on the laptop**. Phones cannot open it. The session ends after 30 minutes without use|
+|Move the replay|Overview: **Next snapshot**. Simulated time moves 5 minutes|
+|Start the replay again|Overview: **Start again**, then type RESET. Results and bookings are deleted; photos stay|
+|See what the camera check decided|Vision: the photo with outlines, a score per bay, and the photo before|
+|Add a photo or clip|Vision: choose the file, its type and the **real time it was taken**, then **Check**|
+|Close a bay|Overview: choose the bay on the map or in the list, then **Close A01**. It is not offered until you reopen it|
+|Check a parking pass|Pass check: laptop camera, a picture, or the typed code|
+|Show the QR for phones|Phone link. It also says if the link works|
+|End a stay|Bookings: write a reason, then **End A01**. This is recorded|
+|Delete a file|Vision: **Delete**. It also goes from the backups. Results stay|
 
 A clip time is when the clip **started**. The last moment of the clip is checked.
 
@@ -24,8 +27,10 @@ A clip time is when the clip **started**. The last moment of the clip is checked
 
 1. Read the sign: number of spaces, then the zone and arrow. **No phone is needed.**
 2. When safely stopped, scan the QR or type the address.
-3. Follow the zone and take the first empty bay. Or hold one bay for 5 minutes.
-4. After parking, press **I have parked**. When you go, press **Leave now**.
+3. Follow the zone and take the first empty bay. Or tap a green bay on the map, choose how long, and hold it for 5 minutes.
+4. **Show the route** draws the way. It does not follow your car.
+5. Your pass has a QR and a code. Show it if staff ask.
+6. After parking, press **I have parked**. When you go, press **Leave now**.
 
 |Word|Meaning|
 |---|---|
@@ -71,7 +76,9 @@ A clip time is when the clip **started**. The last moment of the clip is checked
 |Failed, this car park has no detection settings|Load the layout with `--vision`|
 |Connection lost|Check the hotspot. Old advice hides by itself|
 |This page is out of date|Reload it|
-|No QR on the sign|Set `public_base_url`. See [phone-setup.md](phone-setup.md)|
+|No QR on the sign, or "address has changed"|Run `python -m parking phone`, then restart. See [phone-setup.md](phone-setup.md)|
+|Staff pages say they open only on the laptop|Use `http://127.0.0.1:8000/operator` on the laptop itself|
+|The laptop camera does not start|Allow it in the browser, or type the code|
 |This address is not allowed|Add the host name to `allowed_hosts`|
 |This database belongs to another mode|Put `mode` back, or run `migrate` for the new mode|
 |The laptop clock moved backwards|Correct the Windows clock|
@@ -88,7 +95,13 @@ Details are in `data\<mode>\logs`. Give the request number from the error, not a
 |`python -m parking export FOLDER`|Results as CSV, without private fields|
 |`python -m parking clean`|Deletes old data now. The worker does this every hour|
 
-**To update:** make a backup, unpack the new version in another folder, copy `config.toml` there, then `restore` and `migrate`. **To go back,** stop the new version and start the old folder again. Its data was not touched, but later changes are not in it.
+**To update:** stop the old version. Unpack the new one in another folder and run this there. It makes a backup, installs, and copies settings, bookings and results.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\upgrade.ps1 -Old C:\b7\b7-parking-d8a46a103c82
+```
+
+**By hand:** make a backup, copy `config.toml` to the new folder, then `restore` and `migrate`. **To go back,** stop the new version and start the old folder again. Its data was not touched, but later changes are not in it.
 
 Changes after the last backup are lost if the laptop fails. Copy one backup to another device before the viva.
 
@@ -110,6 +123,7 @@ Changes after the last backup are lost if the laptop fails. Copy one backup to a
 |allocation|Hold or stay: bay, planned time, status|
 |advance_request|Plan to visit: 30-minute window, status|
 |visitor|Hash of the browser's private value. Removed after 24 hours|
+|pass_check|When staff first checked a pass|
 |audit|What the operator did|
 
 All times are UTC in milliseconds. Screens show Indian time. Full definitions are in [schema.md](schema.md), and addresses are in [api.md](api.md).
@@ -132,3 +146,4 @@ All times are UTC in milliseconds. Screens show Indian time. Full definitions ar
 |2026-12-27|Detection, checks, replay, screens, QR, holds, stays and requests|
 |2026-12-27|Results on unseen days. Guidance without a hold now names a zone (D-013)|
 |2026-12-27|Retention, backup, restore, export, package and start script|
+|2026-12-27|Version 2: new website, choice of bay, pass, route page, phone link, vision page (D-015 to D-018)|

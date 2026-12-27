@@ -22,6 +22,7 @@ FOLDERS = ("parking", "layouts", "scripts", "tests", "docs", "firmware", "eviden
 FILES = ("README.md", "requirements.txt", "requirements-dev.txt", "config.example.toml")
 FILES += ("pyproject.toml", ".gitignore", "CLAUDE.md")
 REFERENCE = "calibration/2013-03-09_07_30_01.jpg"
+RELEASE = "2.0"
 CODE = ("parking", "layouts", "scripts", "tests", "firmware")
 PRIVATE = re.compile(rb"[A-Za-z]:\\\\?Users\\\\?\w+", re.I)
 TEXT = {".py", ".md", ".csv", ".json", ".toml", ".txt", ".html", ".js", ".css", ".ps1", ".sql"}
@@ -94,7 +95,7 @@ def main(place: Path, wheels: bool) -> int:
         if p.is_file()
     }
     (out / "VERSION.json").write_text(
-        json.dumps({"candidate": candidate(), "files": files}, indent=1), encoding="utf-8"
+        json.dumps({"release": RELEASE, "candidate": candidate(), "files": files}, indent=1), encoding="utf-8"
     )
     pack = shutil.make_archive(str(out), "zip", place, name)
     size = Path(pack).stat().st_size / 1e6
