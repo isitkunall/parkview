@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#191919">
+<title>Preview B, the arrival | Khaali</title>
+<link rel="stylesheet" href="../common.css"><link rel="stylesheet" href="b.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="strip"><span>Preview B. Demo data. Nothing is booked.</span><a href="../a/index.html">See A</a></p>
+<main id="main">
+<section class="arrive">
+<svg class="view" viewBox="0 0 1600 1067" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Driver's view into a warmly lit garage aisle, with a gold line on the floor that turns right to a bay">
+<defs><mask id="draw" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1067"><path class="pen" pathLength="1" d="M800 1090 L800 660 Q802 590 880 584 L1190 566" fill="none" stroke="#fff" stroke-width="190"/></mask></defs>
+<image href="../assets/aisle.webp" width="1600" height="1067"/>
+<g mask="url(#draw)"><path d="M712 1067 L776 668 Q788 582 872 574 L1172 557 L1176 570 L884 594 Q836 600 830 668 L872 1067Z" fill="#fff9ea"/><path d="M790 1067 L797 1010 L807 1010 L806 1067Z M799 965 L801 905 L808 905 L808 965Z M802 865 L803 815 L809 815 L809 865Z M804 780 L804 740 L809 740 L809 780Z" fill="#191919"/></g>
+<g class="goal"><path d="M1196 562 1186 540a26 26 0 1 1 20 0z" transform="translate(-2 4)" fill="#f5bb42" stroke="#191919" stroke-width="4"/><circle cx="1194" cy="521" r="9" fill="#191919"/></g>
+</svg>
+<div class="shade" aria-hidden="true"></div>
+<header class="top wrap"><nav aria-label="Main"><a href="#space">Find parking</a><a href="#visit">Your visit</a></nav><a class="brand" href="#main" aria-label="Khaali, top of page"><svg viewBox="0 0 26 30" aria-hidden="true"><path d="M3 28V3h20v25" fill="none" stroke="#f5bb42" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 14v11" stroke="#fff9ea" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 7"/></svg>Khaali</a><nav class="right" aria-label="More"><a href="#proof">Can I trust it?</a><a href="#space" data-plan>Plan a visit</a></nav></header>
+<div class="title wrap"><h1>From the gate <span>to your bay.</span></h1></div>
+<div class="wrap desk-wrap"><form class="finder" data-search>
+<div class="field f-site"><label for="b-site">Where</label><select id="b-site" name="site"><option>B7 Demo Car Park</option></select></div>
+<div class="field f-when"><label for="b-when">Arrival</label><select id="b-when" name="when"><option value="now">Right now</option><option value="later">Another day</option></select></div>
+<div class="field f-stay"><label for="b-stay">Stay</label><select id="b-stay" name="stay"><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option></select></div>
+<button class="btn dark">Show free bays <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form>
+<p class="below"><strong><span data-count>7</span> of 10 bays free</strong> in the photo from 10:05. Stored demo photo.</p></div>
+</section>
+
+<section class="space on-dark" id="space"><div class="wrap space-grid">
+<div class="info"><img src="../assets/garage.webp" width="1600" height="1200" alt="A black car parked in a wide garage" loading="lazy"><h2 class="answer" tabindex="-1" data-answer>B7 Demo Car Park</h2>
+<dl><div><dt>Free now</dt><dd><span data-count>7</span> of 10</dd></div><div><dt>Photo taken</dt><dd>10:05</dd></div><div><dt>Your stay</dt><dd data-stay>1 hour</dd></div></dl><p>Our demonstration car park, with stored photos. A bay can fill after a photo.</p></div>
+<div class="pick"><div class="chooser" data-chooser><noscript>Turn on JavaScript to choose a bay.</noscript></div>
+<div class="total" data-now><p><strong data-chosen>B02</strong><span><span data-zone>Zone B</span>, <span data-stay>1 hour</span><br>Held for 5 minutes while you drive in</span></p><button type="button" class="btn gold" data-hold>Hold this bay</button></div>
+<form class="total" data-later data-request hidden><div class="field"><label for="b-day">Day</label><input id="b-day" type="date" required></div><div class="field"><label for="b-time">Time</label><input id="b-time" type="time" required></div><button class="btn gold">Send a request</button></form>
+<p class="said" role="status" data-said></p></div>
+</div></section>
+
+<section class="visit light" id="visit"><div class="wrap visit-grid">
+<div class="steps"><h2>A visit in four stops</h2><ol>
+<li data-step="1"><b aria-hidden="true">1</b><div><h3>Scan the sign</h3><p>Stop at the entrance and scan the code. This car park opens on your phone. No app, no account.</p><img src="../assets/gate.webp" width="1400" height="1050" alt="Garage entrance with yellow and black kerb stripes" loading="lazy"></div></li>
+<li data-step="2"><b aria-hidden="true">2</b><div><h3>Pick a bay</h3><p>Green bays were empty in the last photo. Tap one, or take the one nearest the entrance.</p><img class="only-small" src="../assets/screen-choose.webp" width="780" height="1688" alt="Khaali on a phone: bay B02 chosen" loading="lazy"></div></li>
+<li data-step="3"><b aria-hidden="true">3</b><div><h3>Get your pass</h3><p>The bay is held for five minutes. Your pass has a short code for staff. There is no barrier, so another car can still park there.</p><div class="pass only-pass"><p class="p-top"><b>Khaali</b> Parking pass</p><p class="p-bay">B02</p><dl><div><dt>Zone</dt><dd>B</dd></div><div><dt>Held until</dt><dd>10:10</dd></div><div><dt>Stay</dt><dd>1 hour</dd></div></dl><p class="p-end">Sample pass</p></div></div></li>
+<li data-step="4"><b aria-hidden="true">4</b><div><h3>Drive to it</h3><p>Follow one line and two short directions. It is a drawing and does not follow your car. Bay taken? Tell Khaali and get another.</p><img class="only-small" src="../assets/screen-route.webp" width="780" height="1688" alt="Khaali on a phone: route to bay B02" loading="lazy"></div></li></ol></div>
+<div class="stage" data-stage data-at="1" aria-hidden="true"><div class="hold"><div class="pass"><p class="p-top"><b>Khaali</b> Parking pass</p><p class="p-bay">B02</p><dl><div><dt>Zone</dt><dd>B</dd></div><div><dt>Held until</dt><dd>10:10</dd></div><div><dt>Stay</dt><dd>1 hour</dd></div></dl><p class="p-end">Sample pass</p></div>
+<div class="device"><img class="s1" src="../assets/screen-choose.webp" width="780" height="1688" alt=""><img class="s2" src="../assets/screen-route.webp" width="780" height="1688" alt=""></div></div></div>
+</div></section>
+
+<section class="proof" id="proof"><div class="camera" data-camera></div><div class="wrap"><div class="proof-card"><h2>97 of 100 were right</h2><p>So many of the bays we called empty really were, over 420 photos from three days. On the sunny day, with hard shadows, it was only 78. Always look before you park.</p><p>In our tests the map did not shorten most drives. We make no claim about saved CO<sub>2</sub>.</p></div></div></section>
+</main>
+<footer class="foot wrap"><p><strong>Computer Vision Empty Parking Lot Slot Detection and Emissions Minimizer</strong><br>Student project by Group B7, BMS Institute of Technology and Management, Bengaluru</p><p>Photos: Josh Sorenson, Adrien Fu and Maksim Shiriagin on Unsplash. Camera photo: PKLot, CC BY 4.0. <button type="button" class="again" data-again>Play the opening again</button></p></footer>
+<script src="../data.js"></script><script src="../common.js"></script>
+</body></html>
