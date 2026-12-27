@@ -2,7 +2,7 @@
  "about": "Drawing only. Ten bays, two aisles, the planted strip, the entrance, the exit and the return lane follow the PKLot UFPR05 car park, turned so that cars drive from left to right. Not to scale. Detection outlines and distances are in demo-lot.json.",
  "yard": "M-130.0 -120H130.0V120H-130.0Z",
  "view": [-300, -200, 600, 364],
- "core": [-236, -196, 420, 352],
+ "core": [-300, -196, 484, 352],
  "size": [86, 52],
  "bays": {
   "A01": [-104, -52.0, 90],

@@ -24,7 +24,7 @@ Tasks 074, 095 and 101 • 2026-12-27 • uses real PKLot photos and one clip ma
 |1:25|Overview: **Next snapshot** three times|2 spaces: A05 and B05|
 |1:40|Phone 1 scans the QR, taps **A05** on the map, 15 minutes, **Hold A05**|A pass with a QR and a code|
 |2:00|Phone 1: **Navigate to A05**|The way from the entrance to A05|
-|2:15|Laptop: **Pass check**, scan the pass or type its code|"Valid pass, A05". Leave **Confirm check-in** alone here, because Phone 1 confirms by itself at 2:50|
+|2:15|Laptop: **Scan a pass**, scan the pass or type its code|"Valid pass, A05". Leave **Confirm check-in** alone here, because Phone 1 confirms by itself at 2:50|
 |2:35|Phone 2 holds a space. Open the car park on the laptop|B05, then **Full** for the third person|
 |2:50|Phone 2 cancels. Phone 1: **I have parked in A05**|In use until 10:30|
 |3:05|**Next snapshot**|Phone 1 changes by itself to "Ending soon". Extend by 15|

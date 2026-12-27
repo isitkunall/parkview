@@ -10,7 +10,7 @@
 <section class="lot-status"><h1>{% if moved %}From {{ moved }} to {{ b.bay_id }}{% else %}Entrance to {{ b.bay_id }}{% endif %}</h1>
 <p class="held">Held for you until <strong>{{ b.hold_expires_ms|clock(now) }}</strong>{% if ticking %} (<span data-countdown></span> left){% endif %}</p>
 <p class="when-ended warn">Your hold has ended. <a href="{{ url_for('phone', name=s.facility) }}">Choose a bay again</a></p></section>
-<section class="lot-map" aria-label="Route map">{{ carpark(drawing, s.name, soft=False, css='with-route', core=None if drawing.plain else '-300 -196 484 352') }}</section>
+<section class="lot-map" aria-label="Route map">{{ carpark(drawing, s.name, soft=False) }}</section>
 <div class="lot-side stack">{% if route %}{{ steps_list(route.steps) }}{% endif %}
 <div class="row go-row" data-go hidden><button type="button" class="second" data-again>Show again</button><button type="button" class="second" data-next>Next direction {{ icon('go') }}</button></div>
 <p class="soft">Drawn guide. It does not follow your car. The map is not to scale.</p>

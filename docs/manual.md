@@ -14,7 +14,7 @@ Tasks 073, 095 and 101 • 2026-12-27 • setup is in the [README](../README.md)
 |See what the camera check decided|Vision: the photo with outlines, a score per bay, and the photo before|
 |Add a photo or clip|Vision: choose the file, its type and the **real time it was taken**, then **Check**|
 |Close a bay|Overview: choose the bay on the map or in the list, then **Close A01**. It is not offered until you reopen it|
-|Check a parking pass|Pass check: laptop camera, a picture, or the typed code|
+|Check a parking pass|Scan a pass: laptop camera, a picture, or the typed code|
 |Let a visitor in|After a valid check: **Confirm check-in**. The stay starts now. It works once. A pass that has ended, was cancelled or was used is refused with the reason|
 |Show the QR for phones|Phone link. It also says if the link works|
 |End a stay|Bookings: write a reason, then **End A01**. This is recorded|

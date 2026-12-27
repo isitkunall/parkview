@@ -43,7 +43,7 @@ Tasks 048, 079 and 098 • 2026-12-27
 |**Scan QR** page: live camera and light|No. Browsers allow a page to use the camera only on https or on the laptop itself. The page says so|Yes. A laptop has no light|
 |**Scan QR** page: take or choose a picture|Yes|Yes|
 |**Scan QR** page: type `demo-lot`|Yes|Yes|
-|**Pass check** for staff|No, always refused|Yes: camera, picture or typed code|
+|**Scan a pass** for staff|No, always refused|Yes: camera, picture or typed code|
 
 The scanner reads pictures on the visitor's own device and does not send them. It accepts only car park codes of this website. A parking pass or another website's code is refused with a reason.
 

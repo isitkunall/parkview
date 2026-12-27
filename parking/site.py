@@ -154,9 +154,10 @@ def register(app: Flask, web: SimpleNamespace) -> None:
                 raise ApiError(422, "is_pass", "This is a parking pass. Scan the entrance sign.")
             text = m.group(1) if (m := re.fullmatch(r"/f/([^/]+)/?", link.path)) else ""
         name = re.sub(r"\s+", "-", text).lower()
-        found = re.fullmatch(r"[a-z0-9-]{1,40}", name) and database().execute(
-            "SELECT id FROM facility WHERE id = ?", (name,)
-        ).fetchone()
+        found = (
+            re.fullmatch(r"[a-z0-9-]{1,40}", name)
+            and database().execute("SELECT id FROM facility WHERE id = ?", (name,)).fetchone()
+        )
         if not found:
             raise ApiError(404, "not_found", "No car park has this code.")
         return found["id"]

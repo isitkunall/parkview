@@ -30,13 +30,13 @@ body:has(.lot) .top .wrap { max-width: none; padding-inline: 36px; } .lot h1 { f
   .key-row { position: static; padding: 0; } .key-row .legend { gap: 6px 16px; padding: 12px var(--side); border-radius: 0; }
   .js .pick-bar:not([hidden]) { position: fixed; z-index: 30; inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px var(--side) calc(12px + env(safe-area-inset-bottom)); background: var(--paint); color: var(--ink); box-shadow: 0 -14px 30px #000a; animation: rise 260ms var(--ease); } .pick-bar strong { font: 900 2.25rem/1 Archivo, sans-serif; letter-spacing: -0.05em; } .expired .pick-bar { display: none !important; }
 }
-@media (max-width: 599px) { .lot-map .carpark { aspect-ratio: 420 / 352; } .lot-map .with-route { aspect-ratio: 484 / 352; } .book .stay-chips button { flex: 1 1 40%; } }
+@media (max-width: 599px) { .lot-map .carpark { aspect-ratio: 484 / 352; } .book .stay-chips button { flex: 1 1 40%; } }
 
 /* My booking, pass and plan */
 .mine { padding-block: clamp(20px, 3vw, 44px) 72px; } .mine > * + * { margin-top: 26px; } .mine h1 { font-size: clamp(2.25rem, 4.6vw, 4.25rem); }
 .mine-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 36px clamp(28px, 5vw, 80px); align-items: start; } .hold-over .mine-grid.held { display: none; } .next h2 { font-size: var(--t-28); } .left { font: 600 var(--t-18)/1.3 Overpass, sans-serif; letter-spacing: 0; color: var(--marking); white-space: nowrap; } .end-time { font-size: var(--t-22); }
 .leave > summary { min-height: 52px; } .mine > .sheet { max-width: 760px; } .code-card .bay { display: block; font: 850 var(--t-28)/1.3 Archivo, sans-serif; letter-spacing: 0; color: var(--marking); } .request h2 { font-size: var(--t-22); }
-.mine-map .carpark { aspect-ratio: 600 / 364; max-width: 960px; margin-top: 14px; border-radius: var(--r-big); } @media (max-width: 599px) { .mine-map .carpark { aspect-ratio: 420 / 352; } }
+.mine-map .carpark { aspect-ratio: 600 / 364; max-width: 960px; margin-top: 14px; border-radius: var(--r-big); } @media (max-width: 599px) { .mine-map .carpark { aspect-ratio: 484 / 352; } }
 .more { max-width: 760px; } .none { padding-block: 20px; } .pass-only { max-width: 940px; padding-block: clamp(24px, 6vh, 72px) 72px; }
 .plan { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 48px clamp(28px, 6vw, 110px); padding-block: clamp(20px, 3vw, 48px) 80px; align-items: start; } .plan h1 { font-size: clamp(2.25rem, 4.4vw, 4rem); } .plan-steps img { width: 100%; aspect-ratio: 1.35; object-fit: cover; border-radius: 28px; } .plan-card { position: relative; margin: -70px 0 0 clamp(14px, 3vw, 48px); padding: 26px; border-radius: 24px; background: var(--marking); color: var(--ink); } .night .plan-card .steps.numbers li::before { background: var(--ink); } .plan-card .steps { margin-top: 14px; } .plan-card .steps li:not(:last-child)::after { border-color: var(--ink); }
 @media (max-width: 960px) { .mine-grid, .plan { grid-template-columns: minmax(0, 1fr); } .mine-grid .ticket { max-width: 620px; } }

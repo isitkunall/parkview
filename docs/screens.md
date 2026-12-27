@@ -14,7 +14,7 @@
 |Technology|`/technology`|One checked photo, test results, trips saved, what we do not claim|
 |Scan QR|`/scan`|Camera, light, picture, typed code|
 |Entrance sign|`/f/demo-lot/sign`|Count, zones, arrows, map, QR, image time|
-|Pass check|`/operator/check`|Camera, picture or code, then **Confirm check-in**|
+|Scan a pass|`/operator/check`|Camera, picture or code, then **Confirm check-in**|
 
 ![Homepage](images/home.png)
 
