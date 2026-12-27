@@ -6,7 +6,7 @@ Revision • S-077, 2026-12-27 (dated snapshot, no Git). Last completed • 076.
 - **074 is UNVERIFIED:** it needs people, two phones and a projector. 075 and 076 went ahead because they do not depend on those checks.
 - **077 is BLOCKED** by 074. **042 is OPEN-HW.**
 
-- **Proposed next:** website redesign, tasks 078 to 096, in [docs/redesign/plan.md](../docs/redesign/plan.md). Not approved, nothing built. Do task 074 after it, because the pages will change.
+- **Approved and in progress:** website redesign, tasks 078 to 096, in [docs/redesign/plan.md](../docs/redesign/plan.md). Git branch `redesign`. Progress and small rulings are in [docs/redesign/log.md](../docs/redesign/log.md). Do task 074 after it.
 
 ## Needed from the team
 1. Rehearse docs/demo.md with two phones and a projector. Write the times and problems in evidence/074.md.

@@ -9,7 +9,7 @@
 **Tech stack:** Python 3.12, Flask/Jinja, SQLite, OpenCV, modern CSS, small JavaScript modules, SVG, GSAP 3.15.1 and the Overpass typeface, both stored in the project.
 
 **Brief:** the user's master prompt of 27 December 2026, sections 1 to 20.
-**Status:** plan only. Nothing is built yet.
+**Status:** approved on 2026-12-27. Progress is in [log.md](log.md).
 
 ## 1. What is wrong today
 

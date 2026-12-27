@@ -109,6 +109,44 @@ D-001 and D-007 to D-010 were approved with design R1 on 2026-12-26. D-002 to D-
 - **Choice:** the approved documents still said "not approved" or "the app does not exist yet". Only these status lines were changed. Rules, limits and contracts are the same. The only change of content is screens.md section 2, under D-013.
 - **Effect:** the R1 fingerprint `54fcca0d0f6e` describes the text as it was approved, not today's files.
 
+## D-015 • Website redesign, name and looks
+- **Status:** Approved by the user on 2026-12-27 ("Start building"), after reading [redesign/plan.md](redesign/plan.md).
+- **Choice:**
+  1. Every page is replaced. Detection, database and booking rules stay.
+  2. The website is called **Khaali** ("empty" in Hindi and Kannada). The registered project title stays in the footer, About page and documents.
+  3. One typeface (Overpass), GSAP for motion, and SVG maps. All are stored in the project, so pages work offline.
+  4. No build tool. Pages still work without scripts.
+- **Alternatives:** keep the plain pages (rejected by the user); React with a build step (this laptop has no Node.js, and it adds a second system).
+- **Risk:** the name was checked with one web search. That is not a trademark check.
+- **Affects:** 052 to 060, 074, 077, and tests that name old labels. Reopens nothing in vision or data.
+
+## D-016 • The visitor chooses the bay
+- **Status:** Approved with D-015.
+- **Before:** the server always chose the nearest bay.
+- **Choice:** a visitor may name one bay. The server holds it only if it can be offered at that moment. If not, it answers `bay_taken` and holds nothing. It never swaps the bay silently. With no bay named, the old rule applies.
+- **Why:** people expect to choose, and the map makes the choice clear.
+- **Risk:** a chosen bay may be farther than the nearest. The page shows the nearest one as the suggestion.
+- **D-013 stays:** the page gives directions to a bay only after a hold.
+- **Affects:** api.md, allocation.md, 051, 055, 082.
+
+## D-017 • Booking pass and staff check
+- **Status:** Approved with D-015.
+- **Choice:**
+  1. Every booking gets a code of 8 characters, worked out from the booking ID and the secret key. It is not stored.
+  2. The QR holds a link with this code only. Anyone else who opens it sees "This is a parking pass" and no booking details.
+  3. Staff check it on the laptop: webcam, picture or typed code. The first valid check time is stored in `pass_check`. Pictures are never stored.
+  4. A pass gives no right to change a booking.
+- **Alternatives:** put details in the QR (exposes them); scan on a phone (browsers block the camera on plain http).
+- **Risk:** there is no gate, so a pass proves a booking and does not protect a bay.
+- **Affects:** schema.md, api.md, privacy.md, 084, 087.
+
+## D-018 • Two addresses, operator on the laptop only
+- **Status:** Approved with D-015.
+- **Choice:** when a phone link is set, the service answers on the laptop's own address and on its Wi-Fi address. Every operator page and call is refused on the Wi-Fi address.
+- **Why:** the old guide moved everything, including the operator login, onto the Wi-Fi.
+- **Still true:** the Wi-Fi link is plain http. Use a private hotspot for the demonstration.
+- **Affects:** security.md, manual.md, 079, 095.
+
 ## Questions for the team or guide
 
 |Question|Who answers|Needed by|

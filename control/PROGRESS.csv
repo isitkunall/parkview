@@ -76,3 +76,22 @@ ID,Phase,Task,Requires,Lead,Status,Revision,Evidence,Blocker,Next action
 075,P09,Run release regression,"074, 071",PM,PASS,S-075,evidence/075.md,,Next 076
 076,P09,Issue final readiness decision,"075, 071",PM,PASS,S-076,evidence/076.md,,Next 077
 077,P09,Gate • Release and handover,"072, 073, 074, 075, 076, 071",PM,BLOCKED,S-077,evidence/077.md,074,"After 074, review again"
+078,P10,Safety copy and redesign decisions,None,PM,TODO,,,,docs/redesign/plan.md
+079,P10,QR code and phone connection,078,Platform,TODO,,,,docs/redesign/plan.md
+080,P10,Design system,078,Experience,TODO,,,,docs/redesign/plan.md
+081,P10,Interactive parking map,080,Experience,TODO,,,,docs/redesign/plan.md
+082,P10,Choosing a bay,078,Platform,TODO,,,,docs/redesign/plan.md
+083,P10,Car park and booking page,"081, 082",Experience,TODO,,,,docs/redesign/plan.md
+084,P10,Digital pass,082,Platform,TODO,,,,docs/redesign/plan.md
+085,P10,Route page,"081, 084",Experience,TODO,,,,docs/redesign/plan.md
+086,P10,My booking,084,Experience,TODO,,,,docs/redesign/plan.md
+087,P10,Staff pass check,084,Platform,TODO,,,,docs/redesign/plan.md
+088,P10,Operator workspace,081,Experience,TODO,,,,docs/redesign/plan.md
+089,P10,Entrance display,"079, 081",Experience,TODO,,,,docs/redesign/plan.md
+090,P10,Homepage,081,Experience,TODO,,,,docs/redesign/plan.md
+091,P10,Find parking,080,Experience,TODO,,,,docs/redesign/plan.md
+092,P10,"Impact, how it works, help and about",080,Experience,TODO,,,,docs/redesign/plan.md
+093,P10,Visual review,"083, 085, 086, 088, 089, 090, 091, 092",Experience,TODO,,,,docs/redesign/plan.md
+094,P10,Full testing,093,PM,TODO,,,,docs/redesign/plan.md
+095,P10,Release 2.0 and guides,094,PM,TODO,,,,docs/redesign/plan.md
+096,P10,Gate • Redesign,"078, 079, 080, 081, 082, 083, 084, 085, 086, 087, 088, 089, 090, 091, 092, 093, 094, 095",PM,TODO,,,,docs/redesign/plan.md
