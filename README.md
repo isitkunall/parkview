@@ -112,7 +112,7 @@ The first command needs the internet. Tests use temporary folders and never open
 
 Fonts, code and licences: [credits](docs/credits.md).
 
-PKLot, by Almeida, Oliveira, Britto, Silva and Koerich (2015), CC BY 4.0. To rebuild the full photo folder from the downloaded archive:
+PKLot, by Almeida, Oliveira, Britto, Silva and Koerich (2015), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The 11 photos that the site needs are in `media/calibration`, unchanged. `media/manifest.csv` also lists the photos that are not included. To rebuild the full photo folder from the downloaded archive:
 
 ```powershell
 .venv\Scripts\python.exe -m parking import-pklot C:\path\PKLot.tar.gz C:\path\work media

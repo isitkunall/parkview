@@ -4,7 +4,22 @@ __pycache__/
 .ruff_cache/
 /config.toml
 /data/
-/media/
+# Only the 11 public PKLot photos that the replay needs, and their list
+/media/*
+!/media/manifest.csv
+!/media/calibration/
+/media/calibration/*
+!/media/calibration/2013-03-05_06_45_00.jpg
+!/media/calibration/2013-03-05_07_00_01.jpg
+!/media/calibration/2013-03-05_07_15_01.jpg
+!/media/calibration/2013-03-05_07_25_01.jpg
+!/media/calibration/2013-03-05_07_30_01.jpg
+!/media/calibration/2013-03-05_08_40_03.jpg
+!/media/calibration/2013-03-05_08_50_03.jpg
+!/media/calibration/2013-03-05_11_25_06.jpg
+!/media/calibration/2013-03-05_11_35_06.jpg
+!/media/calibration/2013-03-05_11_55_06.jpg
+!/media/calibration/2013-03-09_07_30_01.jpg
 *.db
 *.db-wal
 *.db-shm
