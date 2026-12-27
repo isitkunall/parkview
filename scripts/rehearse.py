@@ -47,10 +47,10 @@ class Show:
         press(self.staff, "Next snapshot")
         expect(self.staff.locator("main")).to_contain_text(f"Snapshot {step} of 10")
         expect(self.staff.get_by_text("Image checks: ready")).to_be_visible(timeout=15000)
-        self.sign.goto("/f/demo-lot/sign")
+        self.sign.goto("/f/b7-lot/sign")
 
     def badge(self, bay):
-        self.one.goto("/f/demo-lot")
+        self.one.goto("/f/b7-lot")
         self.one.get_by_text("All bays as a list").click()
         return self.one.locator("details .list li", has_text=bay).locator(".badge").inner_text()
 
@@ -83,12 +83,12 @@ class Show:
         self.done("three more photos: 2 spaces")
 
         one.goto("/scan")
-        one.get_by_label("Or type the car park code").fill("demo-lot")
+        one.get_by_label("Or type the car park code").fill("b7-lot")
         one.get_by_role("button", name="Open", exact=True).click()
-        one.wait_for_url("**/f/demo-lot")
+        one.wait_for_url("**/f/b7-lot")
         two.goto("/")
         press(two, "Search availability")
-        two.wait_for_url("**/f/demo-lot*")
+        two.wait_for_url("**/f/b7-lot*")
         one.screenshot(path=self.pictures / "phone.png", full_page=True)
         one.locator('.map [data-bay="A05"]').click()
         one.get_by_label("How many minutes").fill("15")
@@ -107,7 +107,7 @@ class Show:
         press(two, "Hold a space")
         expect(two.locator(".held .bay")).to_have_text("B05")
         late = self.contexts[1].new_page()  # a third visitor with nothing left
-        late.goto("/f/demo-lot")
+        late.goto("/f/b7-lot")
         expect(late.locator("main")).to_contain_text("Full")
         late.close()
         press(two, "Cancel")

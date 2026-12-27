@@ -16,7 +16,7 @@ def tables(path):
 
 def test_apply_twice(tmp_path):
     path = tmp_path / "a.db"
-    assert migrate(path, "test") == 2
+    assert migrate(path, "test") == 3
     before = tables(path)
     assert migrate(path, "test") == 0
     assert tables(path) == before
@@ -39,11 +39,60 @@ def test_upgrade_keeps_data_and_makes_backup(tmp_path):
     migrate(path, "test", steps)
     with sqlite3.connect(path) as db:
         db.execute("INSERT INTO facility (id, name) VALUES ('old', 'Old site')")
-    (steps / "003_note.sql").write_text("ALTER TABLE facility ADD COLUMN note TEXT;")
+    (steps / "004_note.sql").write_text("ALTER TABLE facility ADD COLUMN note TEXT;")
     assert migrate(path, "test", steps) == 1
     with sqlite3.connect(path) as db:
         assert db.execute("SELECT id, note FROM facility").fetchall() == [("old", None)]
-    assert "facility" in tables(tmp_path / "before-003.db")
+    assert "facility" in tables(tmp_path / "before-004.db")
+
+
+def test_car_park_gets_its_new_code_with_all_its_rows(tmp_path):
+    """D-020: an installed version has rows under the old code in many tables."""
+    old, path = tmp_path / "old", tmp_path / "a.db"
+    old.mkdir()
+    for number in ("001_initial.sql", "002_pass_check.sql"):
+        shutil.copy(MIGRATIONS / number, old)
+    migrate(path, "test", old)
+    with sqlite3.connect(path) as db:
+        db.executescript("""
+        INSERT INTO facility (id, name) VALUES ('demo-lot', 'B7 Demo Car Park (schematic)');
+        INSERT INTO facility (id, name) VALUES ('other', 'Other');
+        INSERT INTO layout VALUES (1, 'demo-lot', 1, 9, 9, 'x');
+        INSERT INTO node VALUES (1, 'E', 0, 0);
+        INSERT INTO bay (facility_id, id, zone) VALUES ('demo-lot', 'A01', 'A');
+        INSERT INTO bay (facility_id, id, zone) VALUES ('other', 'A01', 'A');
+        INSERT INTO bay_shape VALUES ('demo-lot', 1, 'A01', 'E', '[]', '[]');
+        INSERT INTO bay_state VALUES ('demo-lot', 'A01', 1, NULL);
+        INSERT INTO device (id, facility_id) VALUES ('cam', 'demo-lot');
+        INSERT INTO media VALUES
+          (1, 'demo-lot', 'still', 'replay', NULL, 'h', 'n', 1, 1, NULL, NULL);
+        INSERT INTO batch VALUES (1, 'demo-lot', 1, 1, 1, 1, 1, 1, 1, 'published', NULL, 'm');
+        INSERT INTO observation VALUES ('demo-lot', 1, 'A01', 'vacant', 0.1, NULL);
+        INSERT INTO visitor VALUES (1, 'h', 1);
+        INSERT INTO allocation (id, facility_id, bay_id, visitor_id, status, stay_min, held_ms,
+          hold_expires_ms) VALUES ('a', 'demo-lot', 'A01', 1, 'held', 60, 1, 2);
+        INSERT INTO advance_request VALUES
+          ('r', 'demo-lot', 1, 'c', 0, 1800000, 60, 'pending', NULL, 1);
+        INSERT INTO audit VALUES (1, 1, 'operator', 'block', 'demo-lot', 'A01');
+        INSERT INTO meta VALUES ('scenario', '{"facility": "demo-lot", "steps": [1]}');
+        """)
+        names = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+        count = {n: db.execute(f"SELECT count(*) FROM {n}").fetchone()[0] for n in names}  # noqa: S608
+    assert migrate(path, "test") == 1
+    with sqlite3.connect(path) as db:
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        for name in names:
+            found = db.execute(f"SELECT * FROM {name}").fetchall()  # noqa: S608
+            assert len(found) == count[name] or name == "meta"
+            assert "demo-lot" not in str(found), name
+        assert db.execute("SELECT name FROM facility WHERE id = 'b7-lot'").fetchone() == (
+            "B7 Car Park (schematic)",
+        )
+        assert get_meta_text(db) == '{"facility":"b7-lot","steps":[1]}'
+
+
+def get_meta_text(db):
+    return db.execute("SELECT value FROM meta WHERE key = 'scenario'").fetchone()[0]
 
 
 def test_failed_step_is_undone_completely(tmp_path):
@@ -51,11 +100,11 @@ def test_failed_step_is_undone_completely(tmp_path):
     shutil.copytree(MIGRATIONS, steps)
     migrate(path, "test", steps)
     before = tables(path)
-    (steps / "003_bad.sql").write_text("CREATE TABLE extra (id INTEGER); SELECT * FROM nowhere;")
+    (steps / "004_bad.sql").write_text("CREATE TABLE extra (id INTEGER); SELECT * FROM nowhere;")
     with pytest.raises(sqlite3.OperationalError):
         migrate(path, "test", steps)
     assert tables(path) == before
-    (steps / "003_bad.sql").write_text("CREATE TABLE extra (id INTEGER);")
+    (steps / "004_bad.sql").write_text("CREATE TABLE extra (id INTEGER);")
     assert migrate(path, "test", steps) == 1
 
 
@@ -95,7 +144,7 @@ def test_bad_and_duplicate_rows_are_refused(con):
         with pytest.raises(sqlite3.IntegrityError):
             add_hold(con, *args)
     with pytest.raises(sqlite3.IntegrityError):
-        con.execute("INSERT INTO facility (id, name) VALUES ('demo-lot', 'Again')")
+        con.execute("INSERT INTO facility (id, name) VALUES ('b7-lot', 'Again')")
     with pytest.raises(sqlite3.IntegrityError):
         con.execute("UPDATE allocation SET status = 'active'")
 

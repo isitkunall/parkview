@@ -22,16 +22,16 @@ def site(con):
 
 def begin(con, at, media=None):
     with write_tx(con):
-        return claim(con, Job("demo-lot", media or add_media(con, at), at, at))
+        return claim(con, Job("b7-lot", media or add_media(con, at), at, at))
 
 
 def test_result_appears_only_when_complete(site, config):
     show(site, START, vacant=["A03"])
     batch, _ = begin(site, START + 5 * MIN)
     reader = connect(config.db_path, "test")
-    assert snapshot(reader, "demo-lot", START + 5 * MIN).offerable == ["A03"]
+    assert snapshot(reader, "b7-lot", START + 5 * MIN).offerable == ["A03"]
     publish(site, batch, result(vacant=["B02"]), START + 5 * MIN, lambda: START + 5 * MIN)
-    assert snapshot(reader, "demo-lot", START + 5 * MIN).offerable == ["B02"]
+    assert snapshot(reader, "b7-lot", START + 5 * MIN).offerable == ["B02"]
     reader.close()
 
 
@@ -42,10 +42,10 @@ def test_interrupted_save_changes_nothing(site, monkeypatch):
     with pytest.raises(ZeroDivisionError):
         publish(site, batch, result(), START + 5 * MIN, lambda: START + 5 * MIN)
     assert rows(site, "SELECT count(*) FROM observation") == [(10,)]
-    s = snapshot(site, "demo-lot", START + 5 * MIN)
+    s = snapshot(site, "b7-lot", START + 5 * MIN)
     assert (s.offerable, s.last_attempt) == (["A03"], "ok")
     fail(site, batch, "analysis_error")
-    s = snapshot(site, "demo-lot", START + 5 * MIN)
+    s = snapshot(site, "b7-lot", START + 5 * MIN)
     assert (s.offerable, s.last_attempt) == (["A03"], "failed")  # visible, old result still runs
 
 
@@ -61,7 +61,7 @@ def test_older_image_becomes_history_only(site):
     show(site, START + 5 * MIN)
     for late in (START, START + 5 * MIN):
         assert show(site, late, vacant=BAYS) == "superseded"
-    assert snapshot(site, "demo-lot", START + 6 * MIN).site_status == "full"
+    assert snapshot(site, "b7-lot", START + 6 * MIN).site_status == "full"
 
 
 def test_same_image_keeps_the_first_result(site):
@@ -89,7 +89,7 @@ def add_layouts_again(con):
 
     from .helpers import ROOT
 
-    save_layout(con, read_layout(ROOT / "layouts/demo-lot.json", "demo-lot"), "demo-lot")
+    save_layout(con, read_layout(ROOT / "layouts/b7-lot.json", "b7-lot"), "b7-lot")
 
 
 def test_one_running_batch_per_site(site):
@@ -104,7 +104,7 @@ def test_forgotten_stay_needs_two_empty_images_after_departure(site):
     site.execute(
         "INSERT INTO allocation (id, facility_id, bay_id, visitor_id, status, stay_min, held_ms, "
         "hold_expires_ms, checked_in_ms, departure_ms) "
-        "VALUES ('a', 'demo-lot', 'A03', 1, 'active', 15, ?, ?, ?, ?)",
+        "VALUES ('a', 'b7-lot', 'A03', 1, 'active', 15, ?, ?, ?, ?)",
         (START, START + 5 * MIN, START, START + 15 * MIN),
     )
 
@@ -120,7 +120,7 @@ def test_forgotten_stay_needs_two_empty_images_after_departure(site):
     assert status() == "active"
     show(site, START + 35 * MIN, vacant=["A03"])
     assert status() == "closed_by_camera"
-    assert snapshot(site, "demo-lot", START + 36 * MIN).offerable == ["A03"]
+    assert snapshot(site, "b7-lot", START + 36 * MIN).offerable == ["A03"]
 
 
 class Time:
@@ -217,7 +217,7 @@ def test_long_job_does_not_overlap(live):
     def slow(_, job, __):
         time.ms += 11 * MIN  # longer than two intervals
         with pytest.raises(BatchBusy), write_tx(con):
-            request_job(con, Job("demo-lot", job.media, START, START))
+            request_job(con, Job("b7-lot", job.media, START, START))
         refused.append(1)
         return result(), job.capture_ms
 
@@ -286,7 +286,7 @@ def test_reader_during_publication_never_sees_a_mix(site, config):
     def read():
         reader = connect(config.db_path, "test")
         while not stop.is_set():
-            seen.add(snapshot(reader, "demo-lot", START + 60_000).count)
+            seen.add(snapshot(reader, "b7-lot", START + 60_000).count)
         reader.close()
 
     thread = threading.Thread(target=read)

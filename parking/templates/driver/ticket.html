@@ -1,5 +1,5 @@
 {# The digital pass. The QR holds only the pass code, or a link with it. #}
-{% macro pass_ticket(b, s, ticket, now, go=True) %}{% set held = b.status == 'held' %}<article class="ticket" aria-label="Parking pass"><div class="main"><div class="from"><p><strong>Khaali</strong> {{ s.name }}</p><p class="state">{{ 'Held' if held else 'Parked' }}</p></div>
+{% macro pass_ticket(b, s, ticket, now, go=True) %}{% set held = b.status == 'held' %}<article class="ticket" aria-label="Parking pass"><div class="main"><div class="from"><p><strong>BaySense</strong> {{ s.name }}</p><p class="state">{{ 'Held' if held else 'Parked' }}</p></div>
 <div class="bay-row"><p class="bay">{{ b.bay_id }}</p><p class="zone">Zone {{ s.site.bays[b.bay_id].zone }}</p></div>
 <dl class="facts"><div><dt>{{ 'Arrive by' if held else 'Arrived' }}</dt><dd>{{ (b.hold_expires_ms if held else b.checked_in_ms)|clock(now) }}</dd></div>
 <div><dt>Stay</dt><dd>{{ b.stay_min }} min</dd></div>

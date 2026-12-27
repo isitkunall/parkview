@@ -4,9 +4,9 @@
 {% block main %}<section class="page-head on-dark"><div class="wrap stack"><h1>Find parking</h1>{% if problem %}<p class="error" role="alert" id="problem" tabindex="-1">{{ problem }}</p>{% endif %}
 {{ search_strip(all_sites, now, stays, request.args.get('site', '')) }}</div></section>
 <div class="wrap find"><div class="stack">
-{% if nothing %}<p class="tell">We have no car park near "{{ area }}". No mall is connected yet, but you can try the demonstration.</p>{% endif %}
+{% if nothing %}<p class="tell">We have no car park near "{{ area }}". No mall is connected yet. You can use B7 Car Park below.</p>{% endif %}
 <h2>You can use these now</h2>
-{% for s in sites %}<article class="spot live"><div class="stack-s"><h3>{{ s.name }}</h3><p class="now-count">{{ s|sitetext }}</p><p class="soft">{% if s.observed_ms and s.site_status != 'closed' %}{{ age(s, now) }}. {% endif %}Demonstration with stored photos. It has no address in Bengaluru.</p></div>
+{% for s in sites %}<article class="spot live"><div class="stack-s"><h3>{{ s.name }}</h3><p class="now-count">{{ s|sitetext }}</p><p class="soft">{% if s.observed_ms and s.site_status != 'closed' %}{{ age(s, now) }}. {% endif %}Works with stored photos. It has no address in Bengaluru.</p></div>
 <p class="row"><a class="button" href="{{ url_for('phone', name=s.facility) }}">Open the map</a>{% if s.site_status != 'closed' %} <a class="button second" href="{{ url_for('request_page', name=s.facility) }}">Plan a visit</a>{% endif %}</p></article>
 {% else %}<p>No car park has a free bay that we can confirm now. <a href="{{ url_for('find') }}">Show all</a></p>{% endfor %}
 <div class="geo"><svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Positions of three malls in north Bengaluru"><rect width="100%" height="100%" class="geo-back"/>{% for x in range(0, 401, 80) %}<path class="grid" d="M{{ x }} 0V480"/>{% endfor %}{% for y in range(0, 481, 80) %}<path class="grid" d="M0 {{ y }}H400"/>{% endfor %}

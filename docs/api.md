@@ -38,7 +38,7 @@ Task 015 • snapshot `S-015` • approved in R1, 2026-12-26
 
 ```json
 {
-  "facility": "demo-lot",
+  "facility": "b7-lot",
   "mode": "replay",
   "site_status": "available",
   "count": 2,

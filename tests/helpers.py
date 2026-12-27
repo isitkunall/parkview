@@ -20,7 +20,7 @@ _number = count(1)
 
 
 def add_layouts(con):
-    for site in ("demo-lot", "sample-two"):
+    for site in ("b7-lot", "sample-two"):
         data = read_layout(ROOT / "layouts" / f"{site}.json", site)
         con.execute("DELETE FROM bay_state WHERE facility_id = ?", (site,))
         con.execute("DELETE FROM bay WHERE facility_id = ?", (site,))
@@ -40,7 +40,7 @@ def result(vacant=(), uncertain=()):
     )
 
 
-def add_media(con, at, site="demo-lot", kind="still"):
+def add_media(con, at, site="b7-lot", kind="still"):
     n = next(_number)
     return con.execute(
         "INSERT INTO media (facility_id, kind, source, sha256, stored_name, original_capture_ms, "
@@ -52,7 +52,7 @@ def add_media(con, at, site="demo-lot", kind="still"):
 def show(con, at, vacant=(), uncertain=()):
     """Publish one full batch captured at this time."""
     with write_tx(con):
-        batch, _ = claim(con, Job("demo-lot", add_media(con, at), at, at))
+        batch, _ = claim(con, Job("b7-lot", add_media(con, at), at, at))
     return publish(con, batch, result(vacant, uncertain), at, lambda: at)
 
 

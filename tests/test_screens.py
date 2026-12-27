@@ -102,33 +102,33 @@ def test_public_screens(page, con):
         page.goto(path)
         problems.extend(look(page, name))
 
-    see("no-image", "/f/demo-lot")
+    see("no-image", "/f/b7-lot")
     show(con, START, vacant=["A01", "A03", "B02"], uncertain=["B05"])
     for name, path in (
         ("home", "/"),
-        ("phone", "/f/demo-lot"),
-        ("plan", "/f/demo-lot/request"),
+        ("phone", "/f/b7-lot"),
+        ("plan", "/f/b7-lot/request"),
         ("no-booking", "/me"),
         ("missing", "/f/nowhere"),
         ("login", "/operator/login"),
     ):
         see(name, path)
     con.execute("UPDATE facility SET name = ?", (LONG,))
-    see("long-name", "/f/demo-lot")
+    see("long-name", "/f/b7-lot")
     con.execute("UPDATE facility SET is_open = 0")
-    see("closed", "/f/demo-lot")
+    see("closed", "/f/b7-lot")
     con.execute("UPDATE facility SET is_open = 1")
     ReplayClock().advance(con, MIN)
     show(con, START + MIN)
-    see("full", "/f/demo-lot")
+    see("full", "/f/b7-lot")
     ReplayClock().advance(con, 8 * MIN)
-    see("unknown", "/f/demo-lot")
+    see("unknown", "/f/b7-lot")
     assert problems == []
 
 
 def test_booking_screens(page, con):
     show(con, START, vacant=["B02"])
-    page.goto("/f/demo-lot")
+    page.goto("/f/b7-lot")
     problems = []
     press(page, "Hold a space")
     expect(page.locator(".held")).to_be_visible()
@@ -142,7 +142,7 @@ def test_booking_screens(page, con):
     ReplayClock().advance(con, 30 * MIN)
     page.reload()
     problems += look(page, "overdue")
-    page.goto("/f/demo-lot/request")
+    page.goto("/f/b7-lot/request")
     press(page, "Send request")
     expect(page.locator(".code-card")).to_be_visible()
     problems += look(page, "requested")
@@ -168,7 +168,7 @@ def test_sign_fits_without_scrolling(page, con, theme):
     for name, vacant in (("free", ["A01", "B02"]), ("full", [])):
         ReplayClock().advance(con, MIN)
         show(con, ReplayClock().now(con), vacant=vacant)
-        page.goto(f"/f/demo-lot/sign?theme={theme}")
+        page.goto(f"/f/b7-lot/sign?theme={theme}")
         problems += look(page, f"sign-{theme}-{name}", WIDTHS[3:])
         assert page.evaluate("document.documentElement.scrollHeight <= innerHeight")
         lowest = "Math.max(...[...document.querySelectorAll('main *:not(svg *)')].map(e => e.getBoundingClientRect().bottom))"
@@ -186,7 +186,7 @@ def test_sign_words_are_large(page, con, words):
     problems = []
     for width, height in ((1280, 720), (1366, 768), (1920, 1080)):
         page.set_viewport_size({"width": width, "height": height})
-        page.goto("/f/demo-lot/sign")
+        page.goto("/f/b7-lot/sign")
         size = page.locator(".words:visible").evaluate(
             "e => parseFloat(getComputedStyle(e).fontSize)"
         )
@@ -225,11 +225,11 @@ def tab_to(page, words):
 
 def test_whole_visit_with_only_a_keyboard(page, con):
     show(con, START, vacant=["B02"])
-    page.goto("/f/demo-lot")
+    page.goto("/f/b7-lot")
     page.get_by_text("Zone B has spaces").click()
     route = page.locator(".steps").inner_text()
     assert "turn right into Zone B" in route  # complete without the map
-    page.goto("/f/demo-lot")  # the Tab key starts at the top again
+    page.goto("/f/b7-lot")  # the Tab key starts at the top again
     tab_to(page, "How many minutes")
     page.keyboard.press("Control+A")
     page.keyboard.type("5")
@@ -243,7 +243,7 @@ def test_whole_visit_with_only_a_keyboard(page, con):
     expect(page.locator("#problem")).to_be_focused()  # the reason is read out first
 
     show(con, START + 1000, vacant=["B02"])
-    page.goto("/f/demo-lot")
+    page.goto("/f/b7-lot")
     tab_to(page, "Hold a space")
     page.keyboard.press("Enter")
     expect(page.locator(".held")).to_be_visible()
@@ -262,7 +262,7 @@ def test_whole_visit_with_only_a_keyboard(page, con):
 
 def test_every_state_has_a_word_and_an_icon(page, con):
     show(con, START, vacant=["B02"], uncertain=["A01"])
-    page.goto("/f/demo-lot")
+    page.goto("/f/b7-lot")
     page.get_by_text("All bays as a list").click()
     for badge in page.locator("details .badge").all():
         assert re.search(r"[A-Z][a-z]+", badge.inner_text())
@@ -274,7 +274,7 @@ def test_text_at_double_size(page, con):
     """Browser zoom 200% on a 640 px phone view leaves 320 px. Larger text alone is tried here."""
     show(con, START, vacant=["B02"])
     page.set_viewport_size({"width": 390, "height": 844})
-    for path in ("/", "/f/demo-lot", "/me", "/f/demo-lot/request", "/operator/login"):
+    for path in ("/", "/f/b7-lot", "/me", "/f/b7-lot/request", "/operator/login"):
         page.goto(path)
         page.evaluate(
             "() => { const sizes = [...document.querySelectorAll('main *')].map((e) =>"

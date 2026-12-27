@@ -122,7 +122,7 @@ def test_owner_sees_the_pass(site, app):
     held = one.hold()
     code = passes.show_code(code_of(site))
     page = one.client.get(f"/pass/{code}", **LOCAL).text
-    for words in (code, held["bay"], "Zone B", "Test demo-lot", "10:05", "Navigate to"):
+    for words in (code, held["bay"], "Zone B", "Test b7-lot", "10:05", "Navigate to"):
         assert words in page
     assert "Another car can still park there" in page
 
@@ -198,7 +198,7 @@ def test_migration_keeps_bookings(tmp_path):
         "VALUES ('keep', 'x', 'A01', 1, 'held', 60, 1, 2);"
     )
     con.close()
-    assert migrate(path, "test") == 1
+    assert migrate(path, "test") == 2
     db = connect(path, "test")
     assert rows(db, "SELECT id, status FROM allocation") == [("keep", "held")]
     assert rows(db, "SELECT count(*) FROM pass_check") == [(0,)]

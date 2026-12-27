@@ -1,5 +1,7 @@
 # Khaali: website redesign plan
 
+> Dated record. The product is called **BaySense** since D-020.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: use superpowers:executing-plans (or superpowers:subagent-driven-development) to carry out this plan task by task. Steps use checkboxes.
 
 **Goal:** turn the working parking system into a website that visitors enjoy using: find a car park, pick a bay on a real map, hold it, get a pass and follow the route.

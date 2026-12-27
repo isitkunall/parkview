@@ -3,7 +3,7 @@
 Task 034 • 2026-12-27 • **PKLot results, camera UFPR05, Brazil.** They say nothing yet about a Bengaluru car park.
 
 ## Decision
-**Keep the OpenCV method.** It met every pilot target, so the heavier YOLOX-S detector was not needed or downloaded. Settings are frozen in `layouts/demo-lot.vision.json`, fingerprint `def4b7ff7e77`.
+**Keep the OpenCV method.** It met every pilot target, so the heavier YOLOX-S detector was not needed or downloaded. Settings are frozen in `layouts/b7-lot.vision.json`, fingerprint `def4b7ff7e77`.
 
 ## Results on the calibration days
 439 photos, 3 dates, 4,390 bay-observations.

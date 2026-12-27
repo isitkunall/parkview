@@ -16,7 +16,7 @@ KEY = "d" * 40
 @pytest.fixture
 def send(con, config):
     add_layouts(con)
-    con.execute("INSERT INTO device (id, facility_id) VALUES ('cam-01', 'demo-lot')")
+    con.execute("INSERT INTO device (id, facility_id) VALUES ('cam-01', 'b7-lot')")
     now = {"ms": START}
     client = create_app(config, lambda: now["ms"]).test_client()
 
@@ -96,8 +96,8 @@ def test_replay_mode_and_unregistered_camera(config, con):
 
 def test_camera_health_and_absence(send, con):
     assert camera_status(con, "sample-two", START) is None
-    assert camera_status(con, "demo-lot", START) == "never_seen"
-    assert snapshot(con, "demo-lot", START).site_status == "unknown"
+    assert camera_status(con, "b7-lot", START) == "never_seen"
+    assert snapshot(con, "b7-lot", START).site_status == "unknown"
     send(photo())
-    assert camera_status(con, "demo-lot", START + 599_999) == "online"
-    assert camera_status(con, "demo-lot", START + 600_000) == "offline"
+    assert camera_status(con, "b7-lot", START + 599_999) == "online"
+    assert camera_status(con, "b7-lot", START + 600_000) == "offline"

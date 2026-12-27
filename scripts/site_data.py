@@ -26,9 +26,9 @@ SUNNY = "unseen/2013-04-15_07_45_02.jpg"
 
 
 def detector() -> tuple[Detector, dict]:
-    layout = read_layout(ROOT / "layouts/demo-lot.json", "demo-lot")
+    layout = read_layout(ROOT / "layouts/b7-lot.json", "b7-lot")
     photo = check_reference(layout, (ROOT / "media" / REFERENCE).read_bytes())
-    settings = Settings.load(ROOT / "layouts/demo-lot.vision.json")
+    settings = Settings.load(ROOT / "layouts/b7-lot.vision.json")
     return Detector(Camera(layout, photo, settings.patches), settings), layout
 
 
@@ -136,7 +136,7 @@ def main() -> None:
     shutil.copy2(ROOT / "media" / SUNNY, IMAGES / "sunny.jpg")
     found, layout = (
         look(ROOT / "media" / HERO),
-        read_layout(ROOT / "layouts/demo-lot.json", "demo-lot"),
+        read_layout(ROOT / "layouts/b7-lot.json", "b7-lot"),
     )
     outline = {b["id"]: b["polygon"] for b in layout["bays"]}
     sunny = {k: v | {"outline": outline[k]} for k, v in told(SUNNY).items()}

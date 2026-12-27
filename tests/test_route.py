@@ -11,7 +11,7 @@ def con(con):
     return con
 
 
-def site(con, name="demo-lot"):
+def site(con, name="b7-lot"):
     row = con.execute("SELECT current_layout FROM facility WHERE id = ?", (name,)).fetchone()
     return load_map(con, row[0])
 

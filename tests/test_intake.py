@@ -27,11 +27,11 @@ def clip(tmp_path, size=(1280, 720)):
 
 @pytest.fixture
 def add(con, tmp_path):
-    save_layout(con, sample(), "demo-lot")
+    save_layout(con, sample(), "b7-lot")
 
     def run(data, **changes):
         options = {
-            "facility": "demo-lot",
+            "facility": "b7-lot",
             "kind": "still",
             "source": "operator",
             "capture_ms": START,

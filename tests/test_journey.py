@@ -23,7 +23,7 @@ def visit(config, con, edge):  # noqa: F811
     contexts, errors = [], []
     with service(create_app(config, lambda: START)) as base:
 
-        def person(path="/f/demo-lot", **options):
+        def person(path="/f/b7-lot", **options):
             context = edge.new_context(base_url=base, **(options or PHONE))
             context.set_default_timeout(6000)
             contexts.append(context)
@@ -150,7 +150,7 @@ def test_taken_bay_keeps_the_time(visit, con):
 def test_new_image_comes_in_by_itself(visit, con):
     page = visit("/me")
     page.clock.install()
-    page.goto("/f/demo-lot")
+    page.goto("/f/b7-lot")
     on_map(page, "B04").click()
     ReplayClock().advance(con, 5 * MIN)
     show(con, START + 5 * MIN, vacant=["B04"])

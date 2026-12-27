@@ -71,5 +71,5 @@ Status: **Checked** means seen in Edge on this laptop and covered by an automati
 - Everyone on the hotspot could read the traffic, because it is plain http.
 - A car without the app can take a held bay. There is no gate.
 - A phone page notices a new photo within 30 seconds, not at once.
-- The name "Khaali" had only a web search, not a trademark check.
+- The name "BaySense" had only a web search, not a trademark check.
 - No person outside the project, no screen reader, no iPhone and no Android phone has been tried.

@@ -69,7 +69,7 @@ def test_operator_pages_refused_on_wifi_address(linked, con, wifi):
                 tried += 1
     assert tried > 30
     away = {"REMOTE_ADDR": "192.168.1.50"}
-    assert phone.get("/f/demo-lot", base_url=LINK, environ_overrides=away).status_code == 200
+    assert phone.get("/f/b7-lot", base_url=LINK, environ_overrides=away).status_code == 200
     assert login(app.test_client()).status_code == 200  # still works on the laptop
 
 
@@ -91,12 +91,12 @@ def test_silent_website_is_reported(linked, wifi, monkeypatch):
 
 def test_sign_without_link_explains(config, linked, con, wifi):
     add_layouts(con)
-    plain = create_app(config, lambda: START).test_client().get("/f/demo-lot/sign", **LOCAL).text
+    plain = create_app(config, lambda: START).test_client().get("/f/b7-lot/sign", **LOCAL).text
     assert "Phone link is not set up" in plain and "qr.svg" not in plain
     client = create_app(linked, lambda: START).test_client()
-    assert "qr.svg" in client.get("/f/demo-lot/sign", **LOCAL).text
+    assert "qr.svg" in client.get("/f/b7-lot/sign", **LOCAL).text
     wifi[:] = ["192.168.1.77"]  # the hotspot was restarted: no dead QR
-    page = client.get("/f/demo-lot/sign", **LOCAL).text
+    page = client.get("/f/b7-lot/sign", **LOCAL).text
     assert "qr.svg" not in page and "Phone link has stopped" in page
 
 
@@ -105,7 +105,7 @@ def test_qr_never_contains_localhost(config, con):
     for url in ("http://localhost:8000", "http://127.0.0.1:8000"):
         client = create_app(replace(config, public_base_url=url), lambda: START).test_client()
         for kind in ("png", "svg"):
-            assert client.get(f"/f/demo-lot/qr.{kind}", **LOCAL).status_code == 404
+            assert client.get(f"/f/b7-lot/qr.{kind}", **LOCAL).status_code == 404
 
 
 SETTINGS = f"""mode = "replay"   # keep this note

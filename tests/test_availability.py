@@ -17,7 +17,7 @@ def site(con):
 
 
 def at(con, minutes, seconds=0):
-    return snapshot(con, "demo-lot", START + minutes * MIN + seconds * 1000)
+    return snapshot(con, "b7-lot", START + minutes * MIN + seconds * 1000)
 
 
 def table(f, now):
@@ -148,17 +148,17 @@ def test_endpoint(site, config):
     show(site, START, vacant=["A03"])
     ReplayClock().advance(site, 2 * MIN)
     client = create_app(config).test_client()
-    body = client.get("/api/f/demo-lot/availability", base_url="http://localhost").json
+    body = client.get("/api/f/b7-lot/availability", base_url="http://localhost").json
     assert body["observed_at"] == "2026-12-26T04:30:00Z"
     assert body["valid_until"] == "2026-12-26T04:37:00Z"
     assert (body["count"], body["valid_for_seconds"], body["mode"]) == (1, 300, "test")
     assert {"id": "A03", "zone": "A", "status": "available", "note": None} in body["bays"]
     for private in ("score", "stored", "media", "visitor"):
         assert private not in str(body)
-    route = client.get("/api/f/demo-lot/route", base_url="http://localhost").json["route"]
+    route = client.get("/api/f/b7-lot/route", base_url="http://localhost").json["route"]
     assert (route["bay"], route["metres"]) == ("A03", 17)
     ReplayClock().advance(site, 5 * MIN)
-    late = client.get("/api/f/demo-lot/route", base_url="http://localhost").json
+    late = client.get("/api/f/b7-lot/route", base_url="http://localhost").json
     assert (late["route"], late["reason"]) == (None, "unknown")
     missing = client.get("/api/f/nowhere/availability", base_url="http://localhost")
     assert missing.status_code == 404

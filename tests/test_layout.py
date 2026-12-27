@@ -20,7 +20,7 @@ def square(x, y=100):
 
 def sample():
     return {
-        "facility": "demo-lot",
+        "facility": "b7-lot",
         "name": "Test layout",
         "camera": "test",
         "image_size": [1280, 720],
@@ -36,13 +36,13 @@ def sample():
 
 
 def test_good_layout():
-    assert check_layout(sample(), "demo-lot") == []
+    assert check_layout(sample(), "b7-lot") == []
 
 
 @pytest.mark.parametrize(
     ("place", "value", "message"),
     [
-        (("facility",), "sample-two", "not 'demo-lot'"),
+        (("facility",), "sample-two", "not 'b7-lot'"),
         (("image_size",), [1280], "image_size"),
         (("reference_sha256",), "abc", "reference_sha256"),
         (("entrance",), "X", "entrance"),
@@ -69,13 +69,13 @@ def test_bad_layouts_are_refused(place, value, message):
     for step in place[:-1]:
         target = target[step]
     target[place[-1]] = value
-    assert any(message in p for p in check_layout(data, "demo-lot"))
+    assert any(message in p for p in check_layout(data, "b7-lot"))
 
 
 def test_small_overlap_is_allowed():
     data = sample()
     data["bays"][1]["polygon"] = square(178)
-    assert check_layout(data, "demo-lot") == []
+    assert check_layout(data, "b7-lot") == []
 
 
 def test_reference_must_match():
@@ -90,10 +90,10 @@ def test_reference_must_match():
 
 def test_new_version_keeps_the_old_one_and_clears_results(con):
     con.execute("UPDATE bay_state SET is_blocked = 1 WHERE bay_id = 'A03'")
-    assert save_layout(con, sample(), "demo-lot") == 1
-    assert save_layout(con, sample(), "demo-lot") == 2
+    assert save_layout(con, sample(), "b7-lot") == 1
+    assert save_layout(con, sample(), "b7-lot") == 2
     assert con.execute("SELECT count(*) FROM bay_shape").fetchone()[0] == 4
-    site = con.execute("SELECT * FROM facility WHERE id = 'demo-lot'").fetchone()
+    site = con.execute("SELECT * FROM facility WHERE id = 'b7-lot'").fetchone()
     current = con.execute("SELECT version FROM layout WHERE id = ?", (site["current_layout"],))
     assert current.fetchone()["version"] == 2
     assert site["current_batch"] is None
@@ -105,7 +105,7 @@ def test_bad_layout_saves_nothing(con):
     data = copy.deepcopy(sample())
     data["bays"][1]["node"] = "Z"
     with pytest.raises(LayoutError):
-        save_layout(con, data, "demo-lot")
+        save_layout(con, data, "b7-lot")
     assert con.execute("SELECT count(*) FROM layout").fetchone()[0] == 0
 
 
@@ -117,9 +117,9 @@ def test_commands(tmp_path, capsys):
     photo.write_bytes(PHOTO)
     settings = str(write(tmp_path))
     assert main(["migrate", "--config", settings]) == 0
-    assert main(["show-layout", str(file), "demo-lot", str(photo), str(tmp_path / "o.jpg")]) == 0
+    assert main(["show-layout", str(file), "b7-lot", str(photo), str(tmp_path / "o.jpg")]) == 0
     assert cv2.imread(str(tmp_path / "o.jpg")).shape == (720, 1280, 3)
-    command = ["import-layout", str(file), "demo-lot", str(photo), "--config", settings]
+    command = ["import-layout", str(file), "b7-lot", str(photo), "--config", settings]
     assert main(command) == 0
     db = connect(tmp_path / "data" / "test" / "parking.db", "test")
     assert db.execute("SELECT count(*) FROM bay").fetchone()[0] == 2
@@ -129,4 +129,4 @@ def test_commands(tmp_path, capsys):
     assert "not 'sample-two'" in capsys.readouterr().err
     file.write_text("{", encoding="utf-8")
     with pytest.raises(LayoutError, match="JSON"):
-        read_layout(file, "demo-lot")
+        read_layout(file, "b7-lot")

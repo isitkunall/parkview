@@ -1,6 +1,6 @@
 """Studies for tasks 061 to 063. Rules are fixed in docs/metrics.md, sections 2 to 5.
 
-Run: python -m parking.study media layouts/demo-lot.json PREDICTIONS.csv OUTPUT_FOLDER
+Run: python -m parking.study media layouts/b7-lot.json PREDICTIONS.csv OUTPUT_FOLDER
 Nothing here is used by the running service.
 """
 

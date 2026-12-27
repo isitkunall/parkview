@@ -48,7 +48,7 @@ def test_bad_database_is_not_ready_and_leaks_nothing(config, damage):
 
 def test_facilities(client):
     body = client.get("/api/facilities", **LOCAL).json
-    assert [f["id"] for f in body["facilities"]] == ["demo-lot", "sample-two"]
+    assert [f["id"] for f in body["facilities"]] == ["b7-lot", "sample-two"]
     assert body["mode"] == "test"
 
 

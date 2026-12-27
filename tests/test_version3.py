@@ -40,13 +40,13 @@ def client(app):
 @pytest.mark.parametrize(
     ("query", "place"),
     [
-        ("", "/f/demo-lot"),
-        ("site=demo-lot&date=2026-12-26&time=10:00&stay=120", "/f/demo-lot?stay=120"),
-        ("site=demo-lot&date=2026-12-26&time=10:14&stay=30", "/f/demo-lot?stay=30"),
-        ("site=demo-lot&date=2026-12-26&time=09:40&stay=30", "/f/demo-lot?stay=30"),
+        ("", "/f/b7-lot"),
+        ("site=b7-lot&date=2026-12-26&time=10:00&stay=120", "/f/b7-lot?stay=120"),
+        ("site=b7-lot&date=2026-12-26&time=10:14&stay=30", "/f/b7-lot?stay=30"),
+        ("site=b7-lot&date=2026-12-26&time=09:40&stay=30", "/f/b7-lot?stay=30"),
         (
-            "site=demo-lot&date=2026-12-26&time=18:30&stay=60",
-            "/f/demo-lot/request?stay=60&when=2026-12-26T18:30",
+            "site=b7-lot&date=2026-12-26&time=18:30&stay=60",
+            "/f/b7-lot/request?stay=60&when=2026-12-26T18:30",
         ),
     ],
 )
@@ -60,14 +60,14 @@ def test_search_opens_the_page_for_that_time(client, query, place):
     [("2026-12-26", "08:00", 400), ("2026-12-28", "10:00", 400), ("x", "", 422)],
 )
 def test_search_refuses_other_times_in_words(client, day, hour, status):
-    words, _ = text(client, f"/start?site=demo-lot&date={day}&time={hour}", status)
+    words, _ = text(client, f"/start?site=b7-lot&date={day}&time={hour}", status)
     assert "time" in words.lower() and "Search availability" in words
 
 
 def test_plan_page_takes_over_the_asked_time(client):
-    _, html = text(client, "/f/demo-lot/request?stay=60&when=2026-12-26T18:30")
+    _, html = text(client, "/f/b7-lot/request?stay=60&when=2026-12-26T18:30")
     assert re.search(r'name="window_start"[^>]*value="2026-12-26T18:30"', html)
-    _, html = text(client, "/f/demo-lot/request?when=2031-01-01T00:00")
+    _, html = text(client, "/f/b7-lot/request?when=2031-01-01T00:00")
     assert re.search(r'name="window_start"[^>]*value="2026-12-26T10:', html)
 
 
@@ -76,13 +76,13 @@ def test_plan_page_takes_over_the_asked_time(client):
 
 @pytest.mark.parametrize(
     "code",
-    ["demo-lot", " Demo Lot ", "http://localhost/f/demo-lot", "http://localhost/f/demo-lot/"],
+    ["b7-lot", " B7 Lot ", "http://localhost/f/b7-lot", "http://localhost/f/b7-lot/"],
 )
 def test_own_entrance_codes_open_the_car_park(client, code):
     reply = client.get("/api/scan", query_string={"code": code}, **LOCAL)
-    assert reply.json == {"facility": "demo-lot", "name": "Test demo-lot", "open": "/f/demo-lot"}
+    assert reply.json == {"facility": "b7-lot", "name": "Test b7-lot", "open": "/f/b7-lot"}
     page = client.get("/scan", query_string={"code": code}, **LOCAL)
-    assert page.headers["Location"] == "/f/demo-lot"
+    assert page.headers["Location"] == "/f/b7-lot"
 
 
 @pytest.mark.parametrize(
@@ -91,11 +91,11 @@ def test_own_entrance_codes_open_the_car_park(client, code):
         ("", 404),
         ("nowhere", 404),
         ("../operator", 404),
-        ("http://evil.test/f/demo-lot", 422),
-        ("http://localhost@evil.test/f/demo-lot", 422),
+        ("http://evil.test/f/b7-lot", 422),
+        ("http://localhost@evil.test/f/b7-lot", 422),
         ("http://localhost/pass/ABCD-EFGH", 422),
         ("http://localhost/operator", 404),
-        ("http://[bad/f/demo-lot", 422),
+        ("http://[bad/f/b7-lot", 422),
         ("javascript:alert(1)", 404),
         ("x" * 5000, 404),
     ],
@@ -133,17 +133,17 @@ def choose(page, body):
 
 def test_picture_of_the_entrance_sign_opens_it(scanner):
     page, base = scanner
-    choose(page, qr(f"{base}/f/demo-lot"))
-    expect(page).to_have_url(f"{base}/f/demo-lot")
+    choose(page, qr(f"{base}/f/b7-lot"))
+    expect(page).to_have_url(f"{base}/f/b7-lot")
 
 
 @pytest.mark.parametrize(
     ("words", "answer"),
     [
-        ("https://example.com/menu", "not a Khaali entrance code"),
+        ("https://example.com/menu", "not a BaySense entrance code"),
         ("ABCD-EFGH", "parking pass"),
         ("{base}/pass/ABCD-EFGH", "parking pass"),
-        ("http://192.168.9.9:8000/f/demo-lot", "not a Khaali code"),
+        ("http://192.168.9.9:8000/f/b7-lot", "not a BaySense code"),
         ("{base}/f/nowhere", "No car park"),
     ],
 )
@@ -188,9 +188,9 @@ def test_phone_without_a_live_camera_gets_the_other_ways(app, edge):  # noqa: F8
         page.goto("/scan")
         expect(page.locator("[data-no-camera]")).to_be_visible()
         expect(page.locator("[data-scan]")).to_be_hidden()
-        page.get_by_label("Or type the car park code").fill("demo-lot")
+        page.get_by_label("Or type the car park code").fill("b7-lot")
         page.get_by_role("button", name="Open", exact=True).click()
-        expect(page).to_have_url(f"{base}/f/demo-lot")
+        expect(page).to_have_url(f"{base}/f/b7-lot")
         context.close()
 
 
@@ -198,12 +198,12 @@ def test_phone_without_a_live_camera_gets_the_other_ways(app, edge):  # noqa: F8
 
 
 def test_nearest_bay_is_only_a_suggestion(client, con):
-    _, html = text(client, "/f/demo-lot")
+    _, html = text(client, "/f/b7-lot")
     near = re.findall(r'class="bay s-(\w+) can near" data-bay="(\w+)"', html)
     assert near == [("available", "B02")]
     assert rows(con, "SELECT count(*) FROM allocation") == [(0,)]
     show(con, START + 1)
-    assert " near" not in "".join(re.findall(r'class="bay[^"]*"', text(client, "/f/demo-lot")[1]))
+    assert " near" not in "".join(re.findall(r'class="bay[^"]*"', text(client, "/f/b7-lot")[1]))
 
 
 # ---- check-in by staff ---------------------------------------------------
@@ -225,13 +225,13 @@ def desk(app, con):
 
 def test_staff_check_in_starts_the_stay_once(desk, con):
     phone, held, code, confirm = desk
-    before = rows(con, "SELECT version FROM facility WHERE id = 'demo-lot'")[0][0]
+    before = rows(con, "SELECT version FROM facility WHERE id = 'b7-lot'")[0][0]
     first = confirm(code)
     assert first.status_code == 200 and "Checked in" in first.text and held["bay"] in first.text
     assert rows(con, "SELECT status, checked_in_ms, departure_ms, version FROM allocation") == [
         ("active", START, START + 60 * MIN, 2)
     ]
-    assert rows(con, "SELECT version FROM facility WHERE id = 'demo-lot'")[0][0] == before + 1
+    assert rows(con, "SELECT version FROM facility WHERE id = 'b7-lot'")[0][0] == before + 1
     assert confirm(code).status_code == 409  # used before
     assert rows(con, "SELECT version FROM allocation") == [(2,)]
     assert "In use" in phone.client.get("/me", **LOCAL).text

@@ -45,7 +45,7 @@ def demo(tmp_path, config):
     steps = [
         {"file": f"p{n}.png"} | ({"change": change[n]} if n in change else {}) for n in range(5)
     ]
-    plan = {"facility": "demo-lot", "start": "2026-12-26T10:00:00+05:30", "interval_min": 5}
+    plan = {"facility": "b7-lot", "start": "2026-12-26T10:00:00+05:30", "interval_min": 5}
     (tmp_path / "plan.json").write_text(json.dumps(plan | {"steps": steps}))
 
     reference = cv2.imencode(".png", scene())[1].tobytes()
@@ -60,7 +60,7 @@ def demo(tmp_path, config):
     toml = str(write(tmp_path, mode='mode = "replay"'))
     assert main(["migrate", "--config", toml]) == 0
     names = [str(tmp_path / n) for n in ("layout.json", "ref.png", "v.json")]
-    command = ["import-layout", names[0], "demo-lot", names[1], "--vision", names[2]]
+    command = ["import-layout", names[0], "b7-lot", names[1], "--vision", names[2]]
     assert main([*command, "--config", toml]) == 0
     plan_file = str(tmp_path / "plan.json")
     assert main(["load-replay", str(media), plan_file, "--config", toml]) == 0
@@ -78,7 +78,7 @@ def play(con, worker):
         next_step(con)
         worker.tick()
         now = ReplayClock().now(con)
-        s = snapshot(con, "demo-lot", now)
+        s = snapshot(con, "b7-lot", now)
         seen.append(((now - T0) // 1000, s.site_status, s.count, s.last_attempt))
     return seen
 
@@ -96,7 +96,7 @@ def test_two_resets_give_the_same_ordered_counts(demo):
     with pytest.raises(ReplayError, match="ended"):
         next_step(con)
     reset(con)
-    assert snapshot(con, "demo-lot", ReplayClock().now(con)).site_status == "unknown"
+    assert snapshot(con, "b7-lot", ReplayClock().now(con)).site_status == "unknown"
     assert play(con, worker) == first
     reasons = [r[0] for r in con.execute("SELECT reason FROM batch WHERE status = 'failed'")]
     assert reasons == ["camera_moved", "no_image"]

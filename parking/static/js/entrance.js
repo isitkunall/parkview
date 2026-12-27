@@ -49,7 +49,7 @@ async function open(found) {
     say(
       e.message === "pass"
         ? "This is a parking pass. Scan the code on the entrance sign."
-        : "This is not a Khaali entrance code. Scan the code on the entrance sign.",
+        : "This is not a BaySense entrance code. Scan the code on the entrance sign.",
     );
     return;
   }

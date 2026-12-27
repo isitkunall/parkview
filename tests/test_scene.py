@@ -16,7 +16,7 @@ from .helpers import BAYS, add_layouts, show
 def lot(con):
     add_layouts(con)
     show(con, START, vacant=["A03", "B02"])
-    return snapshot(con, "demo-lot", START)
+    return snapshot(con, "b7-lot", START)
 
 
 def points(path):
@@ -39,14 +39,14 @@ def between(a, b, n=40):
 
 
 def test_scene_has_exactly_the_layout_bays(lot):
-    drawn = scene.load_scene("demo-lot")
+    drawn = scene.load_scene("b7-lot")
     assert set(drawn.bays) == set(lot.site.bays) == set(BAYS)
     assert set(drawn.nodes) == set(lot.site.nodes)
 
 
 @pytest.mark.parametrize("bay", BAYS)
 def test_turns_match_the_layout(lot, bay):
-    drawn = scene.load_scene("demo-lot")
+    drawn = scene.load_scene("b7-lot")
     route = best_route(lot.site, [bay])
     way = drawn.points(route.path)
 
@@ -66,7 +66,7 @@ def test_turns_match_the_layout(lot, bay):
 
 @pytest.mark.parametrize("bay", BAYS)
 def test_bays_are_passed_in_the_same_order(lot, bay):
-    drawn = scene.load_scene("demo-lot")
+    drawn = scene.load_scene("b7-lot")
     zone = [b for b in BAYS if b[0] == bay[0]]
     from_layout = sorted(zone, key=lambda b: best_route(lot.site, [b]).metres)
     from_drawing = sorted(zone, key=lambda b: drawn.centre(b)[0])
@@ -74,7 +74,7 @@ def test_bays_are_passed_in_the_same_order(lot, bay):
 
 
 def test_route_stays_on_lanes(lot):
-    drawn = scene.load_scene("demo-lot")
+    drawn = scene.load_scene("b7-lot")
     solid = [drawn.corners(b) for b in BAYS] + drawn.islands
     starts = [None, *(lot.site.bays[b]["node"] for b in BAYS)]
     for start in starts:
@@ -88,16 +88,16 @@ def test_route_stays_on_lanes(lot):
 
 def test_drawing_shows_status_own_and_route(lot):
     route = best_route(lot.site, ["B02"])
-    picture = scene.draw(scene.load_scene("demo-lot"), lot.site, lot.bays, route, own="B02")
+    picture = scene.draw(scene.load_scene("b7-lot"), lot.site, lot.bays, route, own="B02")
     bays = {b["id"]: b for b in picture["bays"]}
     assert bays["A03"]["status"] == "available" and not bays["A03"]["own"]
     assert bays["B02"]["own"] and bays["A01"]["status"] == "occupied"
     assert picture["route"].startswith("M")
     # The line ends at the mouth of the bay, not in the middle of the car.
     end = points(picture["route"])[-1]
-    x, y = scene.load_scene("demo-lot").centre("B02")
+    x, y = scene.load_scene("b7-lot").centre("B02")
     assert 20 < abs(end[1] - y) < 60 and abs(end[0] - x) < 25
-    plain = scene.draw(scene.load_scene("demo-lot"), lot.site, lot.bays)
+    plain = scene.draw(scene.load_scene("b7-lot"), lot.site, lot.bays)
     assert plain["route"] == "" and not any(b["own"] for b in plain["bays"])
 
 
@@ -111,6 +111,6 @@ def test_missing_scene_uses_plain_drawing(con):
     assert picture["route"] and picture["plain"]
 
 
-@pytest.mark.parametrize("name", ["../demo-lot", "demo-lot/..", "", "x" * 80])
+@pytest.mark.parametrize("name", ["../b7-lot", "b7-lot/..", "", "x" * 80])
 def test_scene_name_cannot_leave_its_folder(name):
     assert scene.load_scene(name) is None

@@ -22,7 +22,7 @@ FOLDERS = ("parking", "layouts", "scripts", "tests", "docs", "firmware", "eviden
 FILES = ("README.md", "requirements.txt", "requirements-dev.txt", "config.example.toml")
 FILES += ("pyproject.toml", ".gitignore", "CLAUDE.md")
 REFERENCE = "calibration/2013-03-09_07_30_01.jpg"
-RELEASE = "3.0"
+RELEASE = "3.1"
 CODE = ("parking", "layouts", "scripts", "tests", "firmware")
 PRIVATE = re.compile(rb"[A-Za-z]:\\\\?Users\\\\?\w+", re.I)
 TEXT = {".py", ".md", ".csv", ".json", ".toml", ".txt", ".html", ".js", ".css", ".ps1", ".sql"}
@@ -42,7 +42,7 @@ def candidate() -> str:
 
 def demo_photos(out: Path) -> int:
     """Only the public PKLot photos that the replay shows, with their source."""
-    plan = json.loads((ROOT / "layouts/demo-lot.replay.json").read_text(encoding="utf-8"))
+    plan = json.loads((ROOT / "layouts/b7-lot.replay.json").read_text(encoding="utf-8"))
     wanted = {REFERENCE, *(s["file"] for s in plan["steps"])}
     with (ROOT / "media/manifest.csv").open(encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
@@ -63,7 +63,7 @@ def demo_photos(out: Path) -> int:
 
 
 def main(place: Path, wheels: bool) -> int:
-    name = f"b7-parking-{candidate()}"
+    name = f"baysense-{candidate()}"
     out = place / name
     if out.exists():
         raise SystemExit(f"{out} already exists.")

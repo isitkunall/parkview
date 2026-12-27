@@ -53,7 +53,7 @@ def post(client, path, token, **data):
 def upload(client, token, body, kind="still", at="2026-12-26T10:00:00"):
     return post(
         client,
-        "/operator/f/demo-lot/media",
+        "/operator/f/b7-lot/media",
         token,
         file=(io.BytesIO(body), "x.jpg"),
         kind=kind,
@@ -93,12 +93,12 @@ def test_every_link_on_public_pages_works(client, site):
         seen.add(path)
         reply = client.get(path, **LOCAL)
         if path == "/start":  # Book Now
-            assert (reply.status_code, reply.headers["Location"]) == (302, "/f/demo-lot")
+            assert (reply.status_code, reply.headers["Location"]) == (302, "/f/b7-lot")
             continue
         assert reply.status_code == 200, path
         if reply.mimetype == "text/html":
             todo += [p for p in re.findall(r'(?:href|src)="(/[^"#]*)"', reply.text)]
-    assert {"/f/demo-lot", "/f/sample-two", "/static/js/fresh.js", "/technology", "/scan"} <= seen
+    assert {"/f/b7-lot", "/f/sample-two", "/static/js/fresh.js", "/technology", "/scan"} <= seen
 
 
 # ---- sign and phone ------------------------------------------------------
@@ -107,8 +107,8 @@ def test_every_link_on_public_pages_works(client, site):
 def test_sign_and_phone_agree(client, site):
     show(site, START, vacant=["A03", "B02", "B04"])
     ReplayClock().advance(site, 2 * MIN)
-    sign, sign_html = text(client, "/f/demo-lot/sign")
-    phone, phone_html = text(client, "/f/demo-lot")
+    sign, sign_html = text(client, "/f/b7-lot/sign")
+    phone, phone_html = text(client, "/f/b7-lot")
     assert "3 spaces available" in sign and "3 spaces available" in phone
     assert "Zone A 1" in sign and "Zone B 2" in sign
     assert re.findall(r'aria-label="(Turn \w+)"', sign_html) == ["Turn left", "Turn right"]
@@ -134,7 +134,7 @@ def test_no_offer_is_shown_without_evidence(client, site, vacant, uncertain, min
         show(site, START, vacant=vacant, uncertain=uncertain)
     if minutes:
         ReplayClock().advance(site, minutes * MIN)
-    for path in ("/f/demo-lot", "/f/demo-lot/sign"):
+    for path in ("/f/b7-lot", "/f/b7-lot/sign"):
         words, html = text(client, path)
         assert expected in words
         for wrong in ("available", "has spaces", "Turn left"):
@@ -146,11 +146,11 @@ def test_closed_site_and_failed_update(client, site):
     from parking.batch import record_failure
 
     show(site, START, vacant=["A03"])
-    record_failure(site, "demo-lot", START + 5 * MIN, "no_image")
-    for path in ("/f/demo-lot", "/f/demo-lot/sign"):
+    record_failure(site, "b7-lot", START + 5 * MIN, "no_image")
+    for path in ("/f/b7-lot", "/f/b7-lot/sign"):
         assert "Latest update failed" in text(client, path)[0]
     site.execute("UPDATE facility SET is_open = 0")
-    for path in ("/f/demo-lot", "/f/demo-lot/sign"):
+    for path in ("/f/b7-lot", "/f/b7-lot/sign"):
         words, _ = text(client, path)
         assert "Closed" in words and "has spaces" not in words and "1 space" not in words
 
@@ -171,7 +171,7 @@ def test_qr_opens_the_same_site_as_the_sign(config, site, monkeypatch):
         replace(config, public_base_url=PHONE_URL, allowed_hosts=("localhost", "192.168.1.20")),
         lambda: START,
     ).test_client()
-    for name in ("demo-lot", "sample-two"):
+    for name in ("b7-lot", "sample-two"):
         reply = client.get(f"/f/{name}/qr.png", headers={"X-Forwarded-Host": "evil.test"}, **LOCAL)
         image = cv2.imdecode(np.frombuffer(reply.data, np.uint8), cv2.IMREAD_COLOR)
         found = cv2.QRCodeDetector().detectAndDecode(image)[0]
@@ -180,7 +180,7 @@ def test_qr_opens_the_same_site_as_the_sign(config, site, monkeypatch):
         assert found.removeprefix("http://") in words and "safely stopped" in words
         second = client.application.test_client()
         assert second.get(f"/f/{name}", base_url=PHONE_URL).status_code == 200
-    assert client.get("/f/demo-lot/sign", base_url="http://evil.test").status_code == 400
+    assert client.get("/f/b7-lot/sign", base_url="http://evil.test").status_code == 400
 
 
 @pytest.mark.parametrize(
@@ -188,8 +188,8 @@ def test_qr_opens_the_same_site_as_the_sign(config, site, monkeypatch):
 )
 def test_no_qr_for_an_address_phones_cannot_open(config, site, url):
     client = create_app(replace(config, public_base_url=url), lambda: START).test_client()
-    assert client.get("/f/demo-lot/qr.png", **LOCAL).status_code == 404
-    words, html = text(client, "/f/demo-lot/sign")
+    assert client.get("/f/b7-lot/qr.png", **LOCAL).status_code == 404
+    words, html = text(client, "/f/b7-lot/sign")
     assert "/qr." not in html and "Phone link" in words
 
 
@@ -198,10 +198,10 @@ def test_no_qr_for_an_address_phones_cannot_open(config, site, url):
 
 def test_public_cannot_use_operator_actions(client, site):
     token = page_token(client)
-    for path in ("f/demo-lot/media", "f/demo-lot/batches", "replay/next", "replay/reset"):
+    for path in ("f/b7-lot/media", "f/b7-lot/batches", "replay/next", "replay/reset"):
         for start in ("/operator/", "/api/operator/"):
             assert post(client, start + path, token).status_code == 401
-    assert client.get("/api/operator/f/demo-lot/media", **LOCAL).status_code == 401
+    assert client.get("/api/operator/f/b7-lot/media", **LOCAL).status_code == 401
     assert client.get("/api/operator/media/1/preview", **LOCAL).status_code == 401
 
 
@@ -212,9 +212,9 @@ def test_add_check_and_delete_a_photo(client, site, config):
     assert rows(site, "SELECT count(*) FROM batch") == [(0,)]  # adding is not checking
     shown = client.get("/api/operator/media/1/preview", **LOCAL)
     assert shown.mimetype == "image/jpeg" and len(shown.data) < 50_000
-    first = post(client, "/operator/f/demo-lot/batches", token, media="1")
+    first = post(client, "/operator/f/b7-lot/batches", token, media="1")
     assert first.status_code == 303
-    again = post(client, "/operator/f/demo-lot/batches", token, media="1")
+    again = post(client, "/operator/f/b7-lot/batches", token, media="1")
     assert again.status_code == 409 and "Please wait" in again.text
     assert "checking an image" in text(client, "/operator")[0]
     assert post(client, "/operator/media/1/delete", token).status_code == 409
@@ -232,7 +232,7 @@ def test_bad_files_and_times(client, site):
         (upload(client, token, picture(), at="2026-12-26T10:00:06"), 422, "future"),
         (upload(client, token, picture(), at="soon"), 422, "date and time"),
         (upload(client, token, picture(), kind="film"), 400, "photo or clip"),
-        (post(client, "/operator/f/demo-lot/media", token), 400, "Choose a file"),
+        (post(client, "/operator/f/b7-lot/media", token), 400, "Choose a file"),
         (upload(client, token, b"\xff\xd8\xff" + b"0" * 11 * 1024 * 1024), 413, "too large"),
     ):
         assert reply.status_code == status
@@ -246,7 +246,7 @@ def test_nothing_waits_for_a_stopped_worker(client, site):
     token = operator(client)
     upload(client, token, picture())
     site.execute("DELETE FROM lease")
-    assert post(client, "/operator/f/demo-lot/batches", token, media="1").status_code == 503
+    assert post(client, "/operator/f/b7-lot/batches", token, media="1").status_code == 503
     assert post(client, "/operator/replay/next", token).status_code == 503
     assert "python -m parking worker" in text(client, "/operator")[0]
     assert rows(site, "SELECT count(*) FROM meta WHERE key = ?", REQUEST) == [(0,)]
@@ -258,7 +258,7 @@ def test_replay_buttons(client, site):
     token = operator(client)
     assert post(client, "/operator/replay/next", token).status_code == 409  # nothing loaded
     steps = [{"media": None, "capture_ms": START + n * 5 * MIN} for n in range(2)]
-    set_meta(site, "scenario", json.dumps({"facility": "demo-lot", "steps": steps}))
+    set_meta(site, "scenario", json.dumps({"facility": "b7-lot", "steps": steps}))
     assert post(client, "/operator/replay/next", token).status_code == 303
     assert "no image arrived" in text(client, "/operator")[0]
     for word in ("", "reset", "RESET "):

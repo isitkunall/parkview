@@ -10,7 +10,7 @@ from .conftest import PASSPHRASE, START, add_hold
 
 LOCAL = {"base_url": "http://localhost"}
 FIRST, SECOND = "first".ljust(43, "x"), "second".ljust(43, "x")
-BLOCK = "/api/operator/f/demo-lot/bays/A03/block"
+BLOCK = "/api/operator/f/b7-lot/bays/A03/block"
 
 
 class Time:
@@ -90,7 +90,7 @@ def test_forged_change_is_refused(app, con):
 
 def test_bay_of_another_site_is_not_found(app, con):
     client, headers = operator(app)
-    for path in ("sample-two/bays/A03", "nowhere/bays/A03", "demo-lot/bays/C01"):
+    for path in ("sample-two/bays/A03", "nowhere/bays/A03", "b7-lot/bays/C01"):
         reply = client.post(f"/api/operator/f/{path}/block", headers=headers, **LOCAL)
         assert reply.status_code == 404
     assert blocked(con)["is_blocked"] == 0
@@ -134,7 +134,7 @@ def test_login_page_works_without_scripts(app):
     assert client.post("/operator/login", data=form, **LOCAL).status_code == 303
     assert "Close A03" in client.get("/operator", **LOCAL).text
     form = {"token": page_token(client, "/operator")}
-    client.post("/operator/f/demo-lot/bays/A03/block", data=form, **LOCAL)
+    client.post("/operator/f/b7-lot/bays/A03/block", data=form, **LOCAL)
     assert "Reopen A03" in client.get("/operator", **LOCAL).text
     assert client.post("/operator/logout", data=form, **LOCAL).status_code == 303
     assert client.get("/operator", **LOCAL).status_code == 302

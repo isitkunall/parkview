@@ -22,7 +22,7 @@ PUBLIC = {
     "/f/<name>", "/f/<name>/sign", "/f/<name>/qr.<any(png, svg):kind>", "/f/<name>/request",
     "/static/<path:filename>",
 }  # fmt: skip
-VALUES = {"name": "demo-lot", "bay": "A03", "number": 1, "action": "cancel"}
+VALUES = {"name": "b7-lot", "bay": "A03", "number": 1, "action": "cancel"}
 VALUES |= {"filename": "css/parts.css", "kind": "svg", "code": "ABCD-EFGH"}
 
 
@@ -79,7 +79,7 @@ def test_operator_token_does_not_work_for_another_session(app):
     token = operator(staff)
     operator(other)
     reply = other.post(
-        "/api/operator/f/demo-lot/bays/A03/block",
+        "/api/operator/f/b7-lot/bays/A03/block",
         json={},
         headers={"X-CSRF-Token": token},
         **LOCAL,

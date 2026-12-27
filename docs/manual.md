@@ -49,14 +49,14 @@ A clip time is when the clip **started**. The last moment of the clip is checked
 ## 3. A new car park
 
 1. Film or photograph from one fixed, high place. See [recording.md](recording.md).
-2. Write a layout file like `layouts\demo-lot.json`: bays, corners in the photo, lanes and lengths. The rules are in [layout.md](layout.md), section 6.
+2. Write a layout file like `layouts\b7-lot.json`: bays, corners in the photo, lanes and lengths. The rules are in [layout.md](layout.md), section 6.
 3. Draw it on the photo and check every outline by eye:
 
    ```powershell
    .venv\Scripts\python.exe -m parking show-layout layouts\mine.json mine reference.jpg check.jpg
    ```
 
-4. Write a small file of at least three fixed objects in the photo, such as a pole or a painted sign. Give each one as left, top, width and height in pixels. The program uses them to notice a moved camera. Copy the form of `layouts\demo-lot.patches.json`.
+4. Write a small file of at least three fixed objects in the photo, such as a pole or a painted sign. Give each one as left, top, width and height in pixels. The program uses them to notice a moved camera. Copy the form of `layouts\b7-lot.patches.json`.
 5. Label photos from at least three days, then calibrate and measure. **Use other days for the final test, once.**
 
    ```powershell
@@ -100,7 +100,7 @@ Details are in `data\<mode>\logs`. Give the request number from the error, not a
 **To update:** stop the old version. Unpack the new one in another folder and run this there. It makes a backup, installs, and copies settings, bookings and results.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\upgrade.ps1 -Old C:\b7\b7-parking-fd3f99946bf2
+powershell -ExecutionPolicy Bypass -File scripts\upgrade.ps1 -Old C:\b7\b7-parking-4598980ab166
 ```
 
 **By hand:** make a backup, copy `config.toml` to the new folder, then `restore` and `migrate`. **To go back,** stop the new version and start the old folder again. Its data was not touched, but later changes are not in it.
@@ -113,10 +113,10 @@ Changes after the last backup are lost if the laptop fails. Copy one backup to a
 .venv\Scripts\python.exe scripts\package.py C:\b7out --wheels
 ```
 
-**Commands to go back from version 3 to version 2:** press Ctrl+C in the window of version 3. Then:
+**Commands to go back from BaySense 3.1 to version 3.0:** press Ctrl+C in the window of BaySense. Then:
 
 ```powershell
-Set-Location C:\b7\b7-parking-fd3f99946bf2
+Set-Location C:\b7\b7-parking-4598980ab166
 ```
 
 ```powershell
@@ -160,3 +160,4 @@ All times are UTC in milliseconds. Screens show Indian time. Full definitions ar
 |2026-12-27|Retention, backup, restore, export, package and start script|
 |2026-12-27|Version 2: new website, choice of bay, pass, route page, phone link, vision page (D-015 to D-018)|
 |2026-12-27|Version 3: new design, search strip, public scanner, nearest bay, check-in by staff, Technology page (D-019)|
+|2026-12-27|Version 3.1: the name BaySense. The car park is now B7 Car Park, code `b7-lot` (D-020)|

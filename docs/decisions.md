@@ -163,6 +163,17 @@ D-001 and D-007 to D-010 were approved with design R1 on 2026-12-26. D-002 to D-
 - **Tests changed:** the ones that named the old homepage outlines, the old driving direction, old labels and old colours. Each still checks the same rule. No limit was made weaker.
 - **Affects:** design.md, screens.md, api.md, manual.md, phone-setup.md, credits.md, 097 to 101. Nothing in detection, database or booking rules.
 
+## D-020 • The product name is BaySense
+- **Status:** Approved by the user on 2026-12-27 as the final name. It replaces "Khaali" from D-015.
+- **Choice:**
+  1. BaySense in the logo, page titles, pass, messages, guides and package name. The registered project title stays in the footer, About page and documents.
+  2. The words demo, sample, trial and prototype are gone from the pages for visitors. Every page still says **"Stored photos, simulated time"**, because the data is not live.
+  3. The car park is called "B7 Car Park" and its code is `b7-lot`. Migration 003 moves all stored rows. The program makes a copy of the database first.
+- **Not changed:** evidence, the redesign plan and earlier decisions. They are dated records and keep the names used then. The staff pages keep the word Replay, because staff control it.
+- **Effect:** old links with `/f/demo-lot` no longer open. Print or show the entrance QR again.
+- **Risk:** the name was checked with one web search, which found no parking product called BaySense. That is not a trademark check.
+- **Affects:** schema.md, api.md, manual.md, phone-setup.md, credits.md, 102.
+
 ## Questions for the team or guide
 
 |Question|Who answers|Needed by|

@@ -48,7 +48,7 @@ def test_technology_shows_one_stored_result(client):
     assert len(outlines) == len(check["bays"]) == 10
     empty = [b for b in check["bays"].values() if b["state"] == "vacant"]
     assert outlines.count("vacant") == len(empty) == 6 and "6 of 10 bays empty" in words
-    layout = json.loads((ROOT / "layouts/demo-lot.json").read_text(encoding="utf-8"))
+    layout = json.loads((ROOT / "layouts/b7-lot.json").read_text(encoding="utf-8"))
     assert set(check["bays"]) == {b["id"] for b in layout["bays"]}
 
 
@@ -57,11 +57,11 @@ def test_booking_bar_opens_the_right_page(client):
         reply = client.get(f"/start?{query}", base_url="http://localhost")
         return reply.status_code, reply.headers.get("Location")
 
-    assert goes("site=demo-lot&when=now&stay=120") == (302, "/f/demo-lot?stay=120")
-    assert goes("site=demo-lot&when=later&stay=30") == (302, "/f/demo-lot/request?stay=30")
+    assert goes("site=b7-lot&when=now&stay=120") == (302, "/f/b7-lot?stay=120")
+    assert goes("site=b7-lot&when=later&stay=30") == (302, "/f/b7-lot/request?stay=30")
     assert goes("site=nowhere")[0] == 404
-    assert goes("site=demo-lot&stay=99999")[1].endswith("stay=60")
-    _, html = text(client, "/f/demo-lot?stay=120")
+    assert goes("site=b7-lot&stay=99999")[1].endswith("stay=60")
+    _, html = text(client, "/f/b7-lot?stay=120")
     assert re.search(r'name="stay_minutes"[^>]*value="120"', html)
 
 
@@ -90,7 +90,7 @@ def test_home_works_without_scripts(client, edge):  # noqa: F811
         page.goto("/")
         expect(page.locator(".shot img")).to_be_visible()
         page.get_by_role("button", name="Search availability").click()
-        expect(page).to_have_url(re.compile("/f/demo-lot"))
+        expect(page).to_have_url(re.compile("/f/b7-lot"))
         context.close()
 
 
@@ -101,10 +101,10 @@ def test_find_by_area(client):
     words, _ = text(client, "/find?area=yelahanka")
     assert "The Galleria Mall" in words and "Orion Mall Rajajinagar" not in words
     words, _ = text(client, "/find?area=Mysuru")
-    assert 'no car park near "Mysuru"' in words and "Test demo-lot" in words
+    assert 'no car park near "Mysuru"' in words and "Test b7-lot" in words
     _, html = text(client, "/find?free=1")
     found = " ".join(re.findall(r'<article class="spot live">.*?</article>', html, re.S))
-    assert "Test demo-lot" in found and "Test sample-two" not in found
+    assert "Test b7-lot" in found and "Test sample-two" not in found
 
 
 def test_real_malls_never_get_a_number(client):
@@ -214,3 +214,17 @@ def test_colours_come_from_the_tokens():
     for file in (STATIC / "css").glob("*.css"):
         used = set(re.findall(r"var\((--[\w-]+)", file.read_text(encoding="utf-8")))
         assert used <= names, (file.name, used - names)
+
+
+def test_visitors_see_the_product_name_and_no_demo_labels(client):
+    """D-020. The stored photos and simulated time are still named on every page."""
+    pages = ("/", "/find", "/how-it-works", "/technology", "/scan", "/help", "/about", "/me")
+    pages += ("/f/b7-lot", "/f/b7-lot/request", "/f/b7-lot/sign")
+    for path in pages:
+        words, html = text(client, path)
+        assert "BaySense" in html, path
+        for old in ("Khaali", "ParkLens", "demo", "preview", "trial", "sample", "prototype"):
+            visible = words.replace("Test sample-two", "")  # a car park made for the tests
+            assert not re.search(rf"\b{old}", visible, re.I), (path, old)
+            assert not re.search(rf'(?:alt|aria-label|title|placeholder)="[^"]*\b{old}', html, re.I)
+        assert '<p class="mode">' in html, path  # says where the data comes from

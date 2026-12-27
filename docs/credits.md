@@ -14,9 +14,9 @@ Tasks 080 and 097 • 2026-12-27 • everything below is stored in the project, 
 |Photo of a hand with a phone|same|Towfiqu barbhuiya, unsplash.com/photos/7xqcgokDBmI|Unsplash licence|
 |Car park photos|`media/`, `parking/static/img/`|PKLot: Almeida, Oliveira, Britto, Silva and Koerich, 2015|CC BY 4.0. We added outlines|
 |Positions of three malls|`parking/data/places.json`|OpenStreetMap contributors|ODbL|
-|Name "Khaali", logo, icons, map drawing, cars|`parking/templates`, `parking/static`|Made for this project|Group B7|
+|Name "BaySense", logo, icons, map drawing, cars|`parking/templates`, `parking/static`|Made for this project|Group B7|
 
 - The reference websites were studied for ideas about layout and flow. No code, picture, logo or text was copied.
 - The garages in the Unsplash photos are not our car park. A photo of the real site is still missing.
 - The mall names are used only as places. None of them works with this project.
-- The name "Khaali" was checked with one web search. This is not a trademark check.
+- The name "BaySense" was checked with one web search. This is not a trademark check.

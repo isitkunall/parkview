@@ -1,6 +1,6 @@
 # Computer Vision Empty Parking Lot Slot Detection and Emissions Minimizer
 
-Group B7, BMSIT&M. A student prototype that runs on one Windows laptop. The website is called **Khaali** ("empty"). It checks a photo of a small car park every 5 minutes, shows free spaces on an entrance screen, and lets visitors choose a bay on their phone.
+Group B7, BMSIT&M. **BaySense** is a parking website that runs on one Windows laptop. It checks a photo of a small car park every 5 minutes, shows free spaces on an entrance screen, and lets visitors choose a bay on their phone.
 
 ![Homepage: garage photo with a phone, a parking pass and a zone sign](docs/images/home.png)
 
@@ -25,7 +25,7 @@ Group B7, BMSIT&M. A student prototype that runs on one Windows laptop. The webs
 Stop it, unpack this version beside it, open PowerShell in the **new** folder and run this. Your passphrase, bookings and results come with you. The old folder still works.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\upgrade.ps1 -Old C:\b7\b7-parking-fd3f99946bf2
+powershell -ExecutionPolicy Bypass -File scripts\upgrade.ps1 -Old C:\b7\b7-parking-4598980ab166
 ```
 
 ## Set up (once)
@@ -53,13 +53,13 @@ You need Windows and Python 3.12. Use a short folder such as `C:\b7`, because Wi
 4. Add the demo car park.
 
    ```powershell
-   .venv\Scripts\python.exe -m parking import-layout layouts\demo-lot.json demo-lot media\calibration\2013-03-09_07_30_01.jpg --vision layouts\demo-lot.vision.json
+   .venv\Scripts\python.exe -m parking import-layout layouts\b7-lot.json b7-lot media\calibration\2013-03-09_07_30_01.jpg --vision layouts\b7-lot.vision.json
    ```
 
 5. Load the replay, which shows real PKLot photos at simulated times.
 
    ```powershell
-   .venv\Scripts\python.exe -m parking load-replay media layouts\demo-lot.replay.json
+   .venv\Scripts\python.exe -m parking load-replay media layouts\b7-lot.replay.json
    ```
 
 ## Start and stop
@@ -74,8 +74,8 @@ This starts the image checker and the web pages together. Press Ctrl+C to stop b
 |---|---|
 |Homepage|<http://127.0.0.1:8000>|
 |Staff, only on this laptop|<http://127.0.0.1:8000/operator>|
-|Entrance sign|<http://127.0.0.1:8000/f/demo-lot/sign>|
-|Car park and booking|<http://127.0.0.1:8000/f/demo-lot>|
+|Entrance sign|<http://127.0.0.1:8000/f/b7-lot/sign>|
+|Car park and booking|<http://127.0.0.1:8000/f/b7-lot>|
 |Scan an entrance code|<http://127.0.0.1:8000/scan>|
 |Check a parking pass (staff)|<http://127.0.0.1:8000/operator/check>|
 

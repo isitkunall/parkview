@@ -153,7 +153,7 @@ def test_no_camera_shows_typed_code(app, con):
 def test_live_camera_reads_the_sign(app, tmp_path):
     """The camera is simulated with a film of the sign. A real phone is a separate check."""
     with service(app) as base, sync_playwright() as play:
-        grey = cv2.imdecode(np.frombuffer(picture(f"{base}/f/demo-lot"), np.uint8), 0)
+        grey = cv2.imdecode(np.frombuffer(picture(f"{base}/f/b7-lot"), np.uint8), 0)
         frame = np.full((480, 640), 120, np.uint8)
         frame[40:440, 120:520] = cv2.resize(grey, (400, 400), interpolation=0)
         rest = np.full(480 * 640 // 2, 128, np.uint8).tobytes()
@@ -173,5 +173,5 @@ def test_live_camera_reads_the_sign(app, tmp_path):
         page = browser.new_context(base_url=base).new_page()
         page.goto("/scan")
         page.get_by_role("button", name="Start camera").click()
-        expect(page).to_have_url(f"{base}/f/demo-lot", timeout=15000)
+        expect(page).to_have_url(f"{base}/f/b7-lot", timeout=15000)
         browser.close()

@@ -23,7 +23,7 @@
 {% macro icon(status) %}<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ shapes[status] }}"/></svg>{% endmacro %}
 {% macro badge(status, label) %}<span class="badge s-{{ status }}">{{ icon(status) }}{{ label }}</span>{% endmacro %}
 {% macro age(s, now) %}Image taken <time datetime="{{ s.observed_ms|iso }}">{{ s.observed_ms|clock(now) }}</time>, <span data-age="{{ [0, (now - s.observed_ms) // 1000]|max }}">{{ (now - s.observed_ms)|minutes }} min ago</span>{% endmacro %}
-{% macro logo(href) %}<a class="logo" href="{{ href }}" aria-label="Khaali, home"><svg viewBox="0 0 26 30" aria-hidden="true"><path d="M3 28V3h20v25" fill="none" stroke="#f5bb42" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 14v11" stroke="#fff9ea" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 7"/></svg>Khaali</a>{% endmacro %}
+{% macro logo(href) %}<a class="logo" href="{{ href }}" aria-label="BaySense, home"><svg viewBox="0 0 26 30" aria-hidden="true"><path d="M3 28V3h20v25" fill="none" stroke="#f5bb42" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 14v11" stroke="#fff9ea" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 7"/></svg>BaySense</a>{% endmacro %}
 {% set stay_words = {30: '30 min', 60: '1 hour', 120: '2 hours', 240: '4 hours'} %}
 {% macro stay_field(stay, stays, limits) %}<label for="stay">How many minutes will you stay?</label>
 <div class="stay-chips row" hidden data-stays>{% for m in stays %}<button type="button" data-stay="{{ m }}">{{ stay_words[m] }}</button>{% endfor %}</div>

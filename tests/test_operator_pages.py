@@ -115,5 +115,5 @@ def test_close_a_bay_from_the_map(app, con, edge):  # noqa: F811
             "data-status", "closed"
         )
         context.close()
-    b02 = app.test_client().get("/api/f/demo-lot/availability", **LOCAL).json["bays"][6]
+    b02 = app.test_client().get("/api/f/b7-lot/availability", **LOCAL).json["bays"][6]
     assert (b02["id"], b02["status"]) == ("B02", "closed")

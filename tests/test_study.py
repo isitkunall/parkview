@@ -21,7 +21,7 @@ from parking.study import (
     unguided,
 )
 
-SITE = site_from_file(Path("layouts/demo-lot.json"))
+SITE = site_from_file(Path("layouts/b7-lot.json"))
 ALL = list(SITE.bays)
 FULL = dict.fromkeys(ALL, "occupied")
 

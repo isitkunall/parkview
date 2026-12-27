@@ -35,7 +35,7 @@ worker.tick()
 def test_killed_worker_leaves_the_old_result_and_a_new_one_continues(con, config):
     add_layouts(con)
     show(con, START, vacant=["A03", "B02"])
-    job = Job("demo-lot", add_media(con, START), START, START + 5 * MIN)
+    job = Job("b7-lot", add_media(con, START), START, START + 5 * MIN)
     with write_tx(con):
         request_job(con, job)
     child = subprocess.Popen(
@@ -54,7 +54,7 @@ def test_killed_worker_leaves_the_old_result_and_a_new_one_continues(con, config
         child.wait(10)
         child.stdout.close()
 
-    assert snapshot(con, "demo-lot", START).count == 2  # nothing half done is shown
+    assert snapshot(con, "b7-lot", START).count == 2  # nothing half done is shown
     early = Worker(config, lambda *_: (result(["A01"]), START))
     with pytest.raises(LeaseHeld):
         early.start()

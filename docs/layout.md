@@ -4,7 +4,7 @@ Task 012 • snapshot `S-012` • approved in R1, 2026-12-26
 
 **This is a made-up schematic. It is not the plan of any real mall.** A public map pin shows where a mall is, but nothing about its lanes or bays.
 
-## 1. Main site: `demo-lot`, "B7 Demo Car Park (schematic)"
+## 1. Main site: `b7-lot`, "B7 Car Park (schematic)"
 
 Two rows of five bays stand back to back, with a one-way aisle on each side. One raised camera can look along both rows.
 

@@ -1,6 +1,6 @@
 {
- "facility": "demo-lot",
- "name": "B7 Demo Car Park (schematic)",
+ "facility": "b7-lot",
+ "name": "B7 Car Park (schematic)",
  "camera": "PKLot UFPR05",
  "image_size": [
   1280,

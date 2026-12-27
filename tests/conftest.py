@@ -43,7 +43,7 @@ def con(config: Config):
 
 def add_sites(db) -> None:
     """Two made-up sites, only for tests."""
-    for site, bays in (("demo-lot", ("A03", "B02")), ("sample-two", ("C01",))):
+    for site, bays in (("b7-lot", ("A03", "B02")), ("sample-two", ("C01",))):
         db.execute("INSERT INTO facility (id, name) VALUES (?, ?)", (site, f"Test {site}"))
         for bay in bays:
             db.execute(
@@ -52,7 +52,7 @@ def add_sites(db) -> None:
             db.execute("INSERT INTO bay_state (facility_id, bay_id) VALUES (?, ?)", (site, bay))
 
 
-def add_hold(db, name: str, bay: str, visitor: int, site: str = "demo-lot", at: int = START):
+def add_hold(db, name: str, bay: str, visitor: int, site: str = "b7-lot", at: int = START):
     db.execute(
         "INSERT INTO allocation (id, facility_id, bay_id, visitor_id, status, stay_min, held_ms, "
         "hold_expires_ms) VALUES (?, ?, ?, ?, 'held', 60, ?, ?)",

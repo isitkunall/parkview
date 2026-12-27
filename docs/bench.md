@@ -21,7 +21,7 @@ The stand-in client is `python -m parking send-test-still`. It proves only that 
 ## Set up
 
 1. In `config.toml` set `mode = "live"`, set `host` to the laptop's Wi-Fi address, add that address to `allowed_hosts`, and add a long random key under `[devices]`.
-2. Run `migrate`, then `import-layout`, then `add-device cam-01 demo-lot`.
+2. Run `migrate`, then `import-layout`, then `add-device cam-01 b7-lot`.
 3. Copy `secrets.example.h` to `secrets.h` and fill it in. Use the same key.
 4. Open `parking_cam.ino` in the Arduino IDE with the ESP32 board package. Choose **AI Thinker ESP32-CAM** and upload.
 5. Start `serve` and `worker` on the laptop. Watch the serial monitor at 115200.

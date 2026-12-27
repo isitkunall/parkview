@@ -44,7 +44,7 @@ class Phone:
         return reply.json
 
     def hold(self, stay=60, key=None, **extra):
-        return self.send("/f/demo-lot/holds", {"stay_minutes": stay, **extra}, key)
+        return self.send("/f/b7-lot/holds", {"stay_minutes": stay, **extra}, key)
 
     def do(self, booking, action, body=None, key=None):
         return self.send(f"/allocations/{booking['allocation']}/{action}", body, key)
@@ -52,7 +52,7 @@ class Phone:
     def arrive(self, booking, key=None):
         return self.do(booking, "check-in", {"expected_version": booking["version"]}, key)
 
-    def ask(self, minutes=20, stay=60, key=None, site="demo-lot"):
+    def ask(self, minutes=20, stay=60, key=None, site="b7-lot"):
         body = {"window_start": to_iso(START + minutes * MIN), "stay_minutes": stay}
         return self.send(f"/f/{site}/requests", body, key)
 
@@ -88,7 +88,7 @@ def now(con):
 
 
 def bay(con, name="B02"):
-    return snapshot(con, "demo-lot", now(con)).bays[name][0]
+    return snapshot(con, "b7-lot", now(con)).bays[name][0]
 
 
 def owners(con):
@@ -114,7 +114,7 @@ def test_last_bay_goes_to_one_phone_and_retry_is_safe(site, one, two):
     one.hold()
     assert one.error == "already_active"
     assert owners(site) == 1
-    assert snapshot(site, "demo-lot", START).count == 0
+    assert snapshot(site, "b7-lot", START).count == 0
 
 
 @pytest.mark.parametrize("bays", [["B02"], ["A01", "B02", "B03"]])
@@ -133,7 +133,7 @@ def test_parallel_race(site, config, bays):
                 "k" * 16,
                 {},
                 START + 1,
-                lambda who: bookings.hold(con, who, "demo-lot", 60, START + 1),
+                lambda who: bookings.hold(con, who, "b7-lot", 60, START + 1),
             )
             got.append(answer["bay"])
         except ApiError as error:
@@ -163,7 +163,7 @@ def test_double_tap_in_parallel_gives_one_hold(site, config):
                 "k" * 16,
                 {},
                 START + 1,
-                lambda who: bookings.hold(con, who, "demo-lot", 60, START + 1),
+                lambda who: bookings.hold(con, who, "b7-lot", 60, START + 1),
             )
         )
         con.close()
@@ -190,7 +190,7 @@ def test_unknown_fields_and_missing_key(site, one):
     assert one.status == 400
     one.hold(key="short")
     assert one.status == 400
-    reply = one.client.post("/api/f/demo-lot/holds", json={"stay_minutes": 60}, **LOCAL)
+    reply = one.client.post("/api/f/b7-lot/holds", json={"stay_minutes": 60}, **LOCAL)
     assert reply.status_code == 403
     assert owners(site) == 0
 
@@ -297,7 +297,7 @@ def test_twenty_visitors_one_chosen_bay(site, config):
                 "k" * 16,
                 {},
                 START + 1,
-                lambda who: bookings.hold(con, who, "demo-lot", 60, START + 1, bay="A03"),
+                lambda who: bookings.hold(con, who, "b7-lot", 60, START + 1, bay="A03"),
             )
             got.append(answer["bay"])
         except ApiError as error:
@@ -389,7 +389,7 @@ def test_stay_without_an_image_is_unconfirmed(site, one):
     one.arrive(one.hold())
     wait(site, 1)
     show(site, now(site), vacant=["B02"])
-    s = snapshot(site, "demo-lot", now(site))
+    s = snapshot(site, "b7-lot", now(site))
     assert s.bays["B02"] == ("in_use", "Camera shows empty")
     assert s.offerable == []
 
@@ -469,7 +469,7 @@ def test_request_does_not_hold_a_bay(site, one, two):
     assert one.ask(key="request-key-00001") == plan  # the lost reply can be read again
     stored = "\n".join(site.iterdump())
     assert plan["code"] not in stored
-    assert snapshot(site, "demo-lot", START).count == 1
+    assert snapshot(site, "b7-lot", START).count == 1
     assert two.hold()["bay"] == "B02"
     page = text(one.client, "/me")[0]
     assert "does not reserve a space" in page and plan["code"] not in page
@@ -488,7 +488,7 @@ def test_window_edges_and_request_limit(site, one):
         assert one.status == 201
     one.ask(90)
     assert one.error == "already_active"
-    one.send("/f/demo-lot/requests", {"window_start": "tomorrow", "stay_minutes": 60})
+    one.send("/f/b7-lot/requests", {"window_start": "tomorrow", "stay_minutes": 60})
     assert one.error == "bad_time"
 
 
@@ -573,7 +573,7 @@ def test_direct_and_advance_at_the_same_time(site, config, one):
         threading.Thread(target=go, args=args)
         for args in (
             (owner, lambda con, who: bookings.redeem(con, who, plan["request"], at)),
-            ("walk-in", lambda con, who: bookings.hold(con, who, "demo-lot", 60, at)),
+            ("walk-in", lambda con, who: bookings.hold(con, who, "b7-lot", 60, at)),
         )
     ]
     for thread in threads:
@@ -706,18 +706,18 @@ def fill(client, path, action, **values):
 
 def test_full_visit_with_plain_forms(site, app):
     client = app.test_client()
-    page = fill(client, "/f/demo-lot", "holds", stay_minutes="20").text
+    page = fill(client, "/f/b7-lot", "holds", stay_minutes="20").text
     assert "Held for you until 10:05" in page and "second bay on your left" in page
-    assert "B02</strong> is held for you" in client.get("/f/demo-lot", **LOCAL).text
+    assert "B02</strong> is held for you" in client.get("/f/b7-lot", **LOCAL).text
     assert "Your planned end" in fill(client, "/me", "check-in").text
     refused = fill(client, "/me", "extend", add_minutes="3")
     assert refused.status_code == 400 and 'id="problem"' in refused.text
     assert "10:35" in fill(client, "/me", "extend", add_minutes="15").text
     assert "Thank you" in fill(client, "/me", "release").text
     second = app.test_client()
-    page = second.get("/f/demo-lot", **LOCAL).text
+    page = second.get("/f/b7-lot", **LOCAL).text
     assert "Hold a space" not in page and "No spaces confirmed" in page
-    receipt = fill(second, "/f/demo-lot/request", "requests").text
+    receipt = fill(second, "/f/b7-lot/request", "requests").text
     assert "not a reservation" in receipt
     code = re.search(r'class="bay">(\w{10})<', receipt).group(1)
     assert code not in second.get("/me", **LOCAL).text
@@ -730,9 +730,9 @@ def test_full_visit_with_plain_forms(site, app):
 
 def test_losing_visitor_sees_the_reason_on_the_page(site, app):
     first, second = app.test_client(), app.test_client()
-    page = second.get("/f/demo-lot", **LOCAL).text  # opened while a space was shown
+    page = second.get("/f/b7-lot", **LOCAL).text  # opened while a space was shown
     fields = dict(re.findall(r'type="hidden" name="(\w+)" value="([^"]*)"', page))
-    fill(first, "/f/demo-lot", "holds")
-    reply = second.post("/f/demo-lot/holds", data=fields | {"stay_minutes": "60"}, **LOCAL)
+    fill(first, "/f/b7-lot", "holds")
+    reply = second.post("/f/b7-lot/holds", data=fields | {"stay_minutes": "60"}, **LOCAL)
     assert reply.status_code == 409
     assert "That space was just taken" in reply.text and "Full" in reply.text

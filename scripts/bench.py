@@ -115,10 +115,10 @@ def run(report: Path, folder: Path) -> int:
         encoding="utf-8",
     )
     photos = sorted((ROOT / "media" / "calibration").glob("2013-03-09*.jpg"))
-    layout, vision = "layouts/demo-lot.json", "layouts/demo-lot.vision.json"
+    layout, vision = "layouts/b7-lot.json", "layouts/b7-lot.vision.json"
     reference = "media/calibration/2013-03-09_07_30_01.jpg"
     main(["migrate", "--config", str(toml)])
-    main(["import-layout", layout, "demo-lot", reference, "--vision", vision, "--config", str(toml)])
+    main(["import-layout", layout, "b7-lot", reference, "--vision", vision, "--config", str(toml)])
     config = load_config(toml)
     con = connect(config.db_path, "test")
     ReplayClock().start(con, START)
@@ -133,7 +133,7 @@ def run(report: Path, folder: Path) -> int:
             media = store_media(
                 con,
                 config.mode_dir / "media",
-                facility="demo-lot",
+                facility="b7-lot",
                 kind=kind,
                 source="operator",
                 stream=stream,
@@ -141,7 +141,7 @@ def run(report: Path, folder: Path) -> int:
                 now=now,
             )
         with write_tx(con):
-            request_job(con, Job("demo-lot", media, now, now, moment))
+            request_job(con, Job("b7-lot", media, now, now, moment))
         took, _ = timed(worker.tick)
         row = con.execute("SELECT status, reason FROM batch ORDER BY id DESC LIMIT 1").fetchone()
         states = con.execute(
@@ -185,7 +185,7 @@ def run(report: Path, folder: Path) -> int:
                 def hold(phone: Phone, turn: int = turn):
                     key = f"bench-phone-{phone.number:03d}-{turn}-hold"
                     return timed(
-                        phone.ask, "POST", "/api/f/demo-lot/holds", {"stay_minutes": 60}, key
+                        phone.ask, "POST", "/api/f/b7-lot/holds", {"stay_minutes": 60}, key
                     )
 
                 results = list(pool.map(hold, phones))
@@ -202,7 +202,7 @@ def run(report: Path, folder: Path) -> int:
                         key = f"bench-phone-{phone.number:03d}-{turn}-cancel"
                         phone.ask("POST", f"/api/allocations/{name}/cancel", {}, key)
             pages = {}
-            for name, path in (("sign", "/f/demo-lot/sign"), ("phone", "/f/demo-lot")):
+            for name, path in (("sign", "/f/b7-lot/sign"), ("phone", "/f/b7-lot")):
                 got = list(pool.map(lambda p, x=path: timed(p.ask, "GET", x), phones * 5))
                 assert all(r[0] == 200 for _, r in got)
                 pages[name] = [took for took, _ in got]

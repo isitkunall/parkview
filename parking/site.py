@@ -24,7 +24,7 @@ from .worker import worker_alive
 
 DATA = Path(__file__).parent / "data"
 LAYOUTS = Path(__file__).parents[1] / "layouts"
-DEMO = "demo-lot"
+MAIN = "b7-lot"
 SAID = {"vacant": "available", "occupied": "occupied", "uncertain": "uncertain"}
 LATE_MS = 30 * 60_000  # a search page may stay open for a while before it is sent
 
@@ -35,9 +35,9 @@ def stored(name: str) -> dict:
 
 
 @cache
-def demo_map() -> SiteMap:
+def main_map() -> SiteMap:
     """The approved layout from its file, so the pictures here do not need a database."""
-    data = json.loads((LAYOUTS / f"{DEMO}.json").read_text(encoding="utf-8"))
+    data = json.loads((LAYOUTS / f"{MAIN}.json").read_text(encoding="utf-8"))
     lanes = {n["id"]: [] for n in data["nodes"]}
     for lane in data["lanes"]:
         lanes[lane["from"]].append((lane["to"], lane["length"]))
@@ -57,14 +57,14 @@ def hero() -> dict:
     return {
         "taken": check["taken"],
         "bays": check["bays"],
-        "drawing": draw(load_scene(DEMO), demo_map(), states),
+        "drawing": draw(load_scene(MAIN), main_map(), states),
         "empty": sum(status == "available" for status, _ in states.values()),
     }
 
 
 def comparison(example: dict) -> dict:
     """Both drives of one stored trial, drawn on the plan."""
-    site, scene = demo_map(), load_scene(DEMO)
+    site, scene = main_map(), load_scene(MAIN)
     out = {}
     for arm in ("unguided", "guided"):
         bay, zone = example[arm]["bay"], example["preferred"]
@@ -96,7 +96,7 @@ def place_map(places: list[dict]) -> dict:
 
 def register(app: Flask, web: SimpleNamespace) -> None:
     def sites() -> list:
-        rows = database().execute("SELECT id FROM facility ORDER BY id = ? DESC, name", (DEMO,))
+        rows = database().execute("SELECT id FROM facility ORDER BY id = ? DESC, name", (MAIN,))
         return [web.current(r["id"]) for r in rows.fetchall()]
 
     def page(template: str, **values) -> str:
@@ -121,7 +121,7 @@ def register(app: Flask, web: SimpleNamespace) -> None:
     @app.get("/start")
     def start() -> Response:
         """The search strip and Book Now. It only chooses the right page."""
-        name = request.args.get("site") or DEMO
+        name = request.args.get("site") or MAIN
         web.facility(name)
         if not request.args.get("site"):
             return redirect(url_for("phone", name=name))
@@ -146,10 +146,10 @@ def register(app: Flask, web: SimpleNamespace) -> None:
         try:
             link = urlsplit(text[:200]) if re.match(r"https?://", text, re.I) else None
         except ValueError:
-            raise ApiError(422, "not_ours", "This is not a Khaali code.") from None
+            raise ApiError(422, "not_ours", "This is not a BaySense code.") from None
         if link:
             if (link.hostname or "") not in web.config.allowed_hosts:
-                raise ApiError(422, "not_ours", "This is not a Khaali code.")
+                raise ApiError(422, "not_ours", "This is not a BaySense code.")
             if link.path.startswith("/pass/"):
                 raise ApiError(422, "is_pass", "This is a parking pass. Scan the entrance sign.")
             text = m.group(1) if (m := re.fullmatch(r"/f/([^/]+)/?", link.path)) else ""

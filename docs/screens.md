@@ -6,14 +6,14 @@
 |---|---|---|
 |Home|`/`|Garage photo, phone, ticket and sign; search strip; spaces now; three steps|
 |Find Parking|`/find`|Search strip, car parks, area map|
-|Choose a bay|`/f/demo-lot`|Map with cars, lanes, entrance and exit, legend, nearest bay, stay and summary|
-|Plan a visit|`/f/demo-lot/request`|Time window and stay. Not a reservation|
+|Choose a bay|`/f/b7-lot`|Map with cars, lanes, entrance and exit, legend, nearest bay, stay and summary|
+|Plan a visit|`/f/b7-lot/request`|Time window and stay. Not a reservation|
 |My Booking|`/me`|Pass with QR, time left, change, end|
 |Navigate|`/me/route`|Drawn route, steps, next direction, help if the bay is taken|
 |How It Works|`/how-it-works`|Four steps. The phone changes while you scroll|
 |Technology|`/technology`|One checked photo, test results, trips saved, what we do not claim|
 |Scan QR|`/scan`|Camera, light, picture, typed code|
-|Entrance sign|`/f/demo-lot/sign`|Count, zones, arrows, map, QR, image time|
+|Entrance sign|`/f/b7-lot/sign`|Count, zones, arrows, map, QR, image time|
 |Scan a pass|`/operator/check`|Camera, picture or code, then **Confirm check-in**|
 
 ![Homepage](images/home.png)
@@ -24,7 +24,7 @@ Task 017 • snapshot `S-017` • approved in R1, 2026-12-26 • calls are in [a
 
 ```
 +--------------------------------------------------------------+
-| B7 Demo Car Park (schematic)         Replay - simulated 10:02 |
+| B7 Car Park (schematic)         Replay - simulated 10:02 |
 |                                                              |
 |      2  spaces available             +-----------+           |
 |                                      |    QR     |           |
@@ -42,7 +42,7 @@ The largest item is the count, then zones and arrows. The page reloads every 30 
 
 ```
 +------------------------------+
-| B7 Demo Car Park             |
+| B7 Car Park             |
 | 2 spaces available           |
 | Image taken 10:00, 2 min ago |
 |                              |
@@ -91,7 +91,7 @@ After release: "Thank you. A03 will be offered again after a new image shows it 
 
 ```
 | Request parking              |
-| Car park  [ B7 Demo      v ] |
+| Car park  [ B7 Car Park  v ] |
 | Arrive    [ date ] [ time ]  |
 | You can arrive within 30 min |
 | Stay      [ 60 ] minutes     |
@@ -140,7 +140,7 @@ Buttons are disabled while a batch runs. Reset asks the operator to type RESET a
 
 ## 8. Journeys
 
-1. **QR:** stop, scan, `/f/demo-lot`, set stay, hold, follow text, park, check in, extend or leave.
+1. **QR:** stop, scan, `/f/b7-lot`, set stay, hold, follow text, park, check in, extend or leave.
 2. **No phone:** read "Zone B 1" and its arrow, turn right, take the first empty bay. The camera sees the car in a later image.
 3. **Plan ahead:** open the link, send request, keep the code, arrive, "find a space", get a hold or an honest no-space reply.
 4. **Bay taken:** "This bay is taken", get B01 with a route from the current position, or leave.

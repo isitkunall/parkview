@@ -84,7 +84,7 @@ def picture(live, db, name, received, label=None):
     (live.mode_dir / "media" / name).write_bytes(name.encode())
     db.execute(
         "INSERT INTO media (facility_id, kind, source, sha256, stored_name, original_capture_ms, "
-        "received_ms, session_label) VALUES ('demo-lot', 'still', 'operator', ?, ?, ?, ?, ?)",
+        "received_ms, session_label) VALUES ('b7-lot', 'still', 'operator', ?, ?, ?, ?, ?)",
         (name, name, received, received, label),
     )
 
@@ -165,9 +165,9 @@ def test_restore_into_a_new_folder(site, config, app, tmp_path):
         assert rows(con, "SELECT id, bay_id, status, hold_expires_ms FROM allocation") == before
         assert rows(con, "PRAGMA integrity_check") == [("ok",)]
         now = ReplayClock().now(con)
-        assert snapshot(con, "demo-lot", now).bays[booking["bay"]][0] == "held"
+        assert snapshot(con, "b7-lot", now).bays[booking["bay"]][0] == "held"
         ReplayClock().advance(con, 8 * MIN)  # the old image must not be used again
-        assert snapshot(con, "demo-lot", now + 8 * MIN).site_status == "unknown"
+        assert snapshot(con, "b7-lot", now + 8 * MIN).site_status == "unknown"
     # The visitor's own browser still works with the restored data.
     same = create_app(new, lambda: START).test_client()
     same.set_cookie("pv", holder.client.get_cookie("pv").value)

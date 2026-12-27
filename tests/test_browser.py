@@ -36,7 +36,7 @@ def edge():
 @pytest.fixture
 def lot(demo, edge):  # noqa: F811
     con, worker, settings, media, folder = demo
-    plan = {"facility": "demo-lot", "start": "2026-12-26T10:00:00+05:30", "interval_min": 5}
+    plan = {"facility": "b7-lot", "start": "2026-12-26T10:00:00+05:30", "interval_min": 5}
     (folder / "plan.json").write_text(json.dumps(plan | {"steps": STEPS}))
     load_scenario(con, settings, media, folder / "plan.json")
     with service(create_app(settings)) as base:
@@ -84,12 +84,12 @@ class Lot:
         expect(page.get_by_text("Image checks: ready")).to_be_visible()
 
     def api(self, page, path="availability"):
-        return page.request.get(f"/api/f/demo-lot/{path}").json()
+        return page.request.get(f"/api/f/b7-lot/{path}").json()
 
     def check(self, sign, phone, words, count, **bays):
         """Sign, phone, API and list of bays must all say the same."""
         sign.reload()
-        phone.goto("/f/demo-lot")
+        phone.goto("/f/b7-lot")
         expect(sign.locator(".answer")).to_contain_text(words)
         expect(phone.locator("main")).to_contain_text(words)
         data = self.api(phone)
@@ -113,26 +113,26 @@ def press(page, name):
 def journey(lot, staff):
     """One full demonstration. Returns what was seen, for comparison with a second run."""
     seen = []
-    sign = lot.person("/f/demo-lot/sign", viewport={"width": 1366, "height": 768})
-    first = lot.person("/f/demo-lot", viewport={"width": 390, "height": 844})
-    second = lot.person("/f/demo-lot", viewport={"width": 320, "height": 640})
+    sign = lot.person("/f/b7-lot/sign", viewport={"width": 1366, "height": 768})
+    first = lot.person("/f/b7-lot", viewport={"width": 390, "height": 844})
+    second = lot.person("/f/b7-lot", viewport={"width": 320, "height": 640})
     lot.next(staff)
     seen.append(lot.check(sign, first, "available", 2, A03="available", B02="available"))
 
     # Two visitors hold at almost the same time. One keeps an old page open.
-    second.goto("/f/demo-lot")
+    second.goto("/f/b7-lot")
     stale = second.context.new_page()
     stale.errors = []
-    stale.goto("/f/demo-lot")
+    stale.goto("/f/b7-lot")
     press(second, "Hold a space")
     expect(second.locator(".held .bay")).to_have_text("A03")
-    first.goto("/f/demo-lot")
+    first.goto("/f/b7-lot")
     first.get_by_label("How many minutes").fill("20")
     press(first, "Hold a space")
     expect(first.locator(".held .bay")).to_have_text("B02")
     expect(first.locator(".held")).to_contain_text("Held for you until 10:05")
     assert lot.saved() == [("A03", "held"), ("B02", "held")]
-    watcher = lot.person("/f/demo-lot")
+    watcher = lot.person("/f/b7-lot")
     seen.append(lot.check(sign, watcher, "Full", 0, A03="held", B02="held"))
 
     press(second, "Cancel")
@@ -149,7 +149,7 @@ def journey(lot, staff):
     seen.append(lot.check(sign, watcher, "No spaces confirmed", 0, A03="waiting", B02="in_use"))
 
     # Plan ahead in one browser, arrive with the code in another.
-    second.goto("/f/demo-lot/request")
+    second.goto("/f/b7-lot/request")
     press(second, "Send request")
     expect(second.locator("main")).to_contain_text("not a reservation")
     code = second.locator("section .bay").first.inner_text()
@@ -203,7 +203,7 @@ def test_full_demonstration_twice_from_reset(lot):
 def test_network_loss_and_sleep_withdraw_advice(lot):
     staff = lot.operator()
     lot.next(staff)
-    sign, phone = lot.person("/f/demo-lot/sign", timed=True), lot.person("/f/demo-lot", timed=True)
+    sign, phone = lot.person("/f/b7-lot/sign", timed=True), lot.person("/f/b7-lot", timed=True)
     limit = lot.api(phone)["valid_for_seconds"]
     assert limit == 415
     for page in (sign, phone):
@@ -222,7 +222,7 @@ def test_network_loss_and_sleep_withdraw_advice(lot):
     expect(sign.locator(".count")).to_be_visible()  # recovers by itself
     expect(sign.locator("#offline")).to_be_hidden()
 
-    other = lot.person("/f/demo-lot", timed=True)
+    other = lot.person("/f/b7-lot", timed=True)
     other.context.set_offline(True)  # with a connection it would bring in the new page
     other.clock.fast_forward(3_600_000)  # the phone slept for an hour
     expect(other.locator(".when-expired").first).to_be_visible()

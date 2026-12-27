@@ -1,6 +1,6 @@
 [project]
-name = "b7-parking"
-version = "3.0.0"
+name = "baysense"
+version = "3.1.0"
 description = "Computer Vision Empty Parking Lot Slot Detection and Emissions Minimizer"
 requires-python = ">=3.12,<3.13"
 

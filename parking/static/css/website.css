@@ -7,7 +7,7 @@
 .plain { max-width: 68ch; } .plain-list { padding-left: 1.1em; } .plain-list li { margin-block: 8px; padding-left: 4px; } .plain-list li::marker { color: var(--marking-deep); content: "– "; }
 figcaption { margin-top: 12px; color: var(--soft); font-size: 0.9375rem; } .on-dark figcaption { color: var(--on-dark); }
 
-/* The phone that shows a real Khaali screen */
+/* The phone that shows a real BaySense screen */
 .device { position: relative; padding: 2.6%; border-radius: 13% / 6%; background: #0c0c0c; box-shadow: 0 0 0 2px #6a6558, 0 34px 60px -14px #000c, 0 8px 18px #0008; } .device img { width: 100%; border-radius: 10% / 4.7%; }
 
 /* Homepage opening */

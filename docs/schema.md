@@ -235,6 +235,10 @@ CREATE TABLE audit (
 ) STRICT;
 ```
 
+## Changed by migration 003 (D-020)
+
+No table changed. Every stored row of the car park moved from the code `demo-lot` to `b7-lot`, and its name is now "B7 Car Park".
+
 ## Added by migration 002 (D-017)
 
 When staff first checked a pass. The code is worked out from the booking ID and the secret key, so neither code nor picture is stored.
