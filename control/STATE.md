@@ -1,7 +1,8 @@
 # Resume here
-Revision • S-102, 2026-12-27, Git branch `khaali-3`. Last completed • 102. Next • 074 (team), then 077 and 096. Last passed gate • 071 (P08, software only). Hardware • unverified. Public release • NO-GO.
+Revision • S-103, 2026-12-27, Git branch `khaali-3`. Last completed • 103. Next • 074 (team), then 077 and 096. Last passed gate • 071 (P08, software only). Hardware • unverified. Public release • NO-GO.
 
 - **Candidate:** `1544b810921c`, BaySense 3.1 (D-020). Package in `release\`. The old ones, `4598980ab166` (3.0), `fd3f99946bf2` (2.0, Git tag `v2.0`) and `d8a46a103c82`, are kept there.
+- **Review 2 slides, 103: done.** `BaySense_Review2.pptx` is on the Desktop and in `release\`. The team must fill in slide 15.
 - **Version 3, 097 to 101: done** at the user's order (Concept A, D-019). What changed and what needs real devices: [docs/redesign/v3.md](../docs/redesign/v3.md).
 - **Verdicts:** NO-GO for the viva release, ESP32, EVS claims and public use. See [AUDIT.md](AUDIT.md).
 - **074 is UNVERIFIED:** it needs people, two phones and a projector. 075 and 076 went ahead because they do not depend on those checks.
