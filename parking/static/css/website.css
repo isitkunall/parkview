@@ -69,3 +69,7 @@ figcaption { margin-top: 10px; color: var(--soft); font-size: 0.9375rem; }
 @media (max-width: 480px) { .days { grid-template-columns: 1fr; } }
 .helps { display: grid; grid-template-columns: 6fr 5fr; gap: 48px clamp(28px, 5vw, 72px); } .helps > * + * { margin-top: 0; } .helps h2:not(:first-child) { margin-top: 40px; } .helps .fold { border-bottom: 1px solid var(--line); } .helps .fold > div { padding-bottom: 18px; } .meanings li { justify-content: flex-start; } .meanings li > span:last-child { flex: 1 1 220px; }
 @media (max-width: 860px) { .helps { grid-template-columns: 1fr; } }
+@media (max-width: 700px) {
+  .table-box thead { display: none; } .table-box table, .table-box tbody { display: block; } .table-box tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .table-box th, .table-box td { padding: 0; border: 0; white-space: normal; } .table-box th { grid-column: 1 / -1; font-size: var(--t-18); } .table-box td::before { content: attr(data-h); display: block; color: var(--soft); font-size: 0.875rem; font-weight: 400; }
+}

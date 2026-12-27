@@ -14,7 +14,7 @@
 <div class="advice"><p class="count"><strong>{{ s.count }}</strong> <span>{{ 'space' if s.count == 1 else 'spaces' }} available</span></p>
 <ul class="zones">{% for zone, count in s.zones.items() %}
 <li class="{{ 'some' if count else 'none' }}">{% if count %}<svg class="arrow {{ turns[zone] }}" viewBox="0 0 16 16" role="img" aria-label="{{ {'left': 'Turn left', 'right': 'Turn right'}.get(turns[zone], 'Straight ahead') }}"><path d="M8 14V3M3 8l5-5 5 5"/></svg>{% endif %}<span>Zone {{ zone }}</span> <strong>{{ count }}</strong></li>{% endfor %}</ul></div>
-{% elif s.site_status == 'full' %}<div class="advice"><p class="words">Full</p><p>No free bay in the latest image.</p></div>
+{% elif s.site_status == 'full' %}<div class="advice"><p class="words full-word">Full</p><p>No free bay in the latest image.</p></div>
 {% elif s.site_status == 'none_confirmed' %}<div class="advice"><p class="words">No spaces confirmed</p><p>Some bays could not be checked.</p></div>
 {% elif s.site_status == 'closed' %}<p class="words">Closed</p>
 {% else %}<p class="words">Availability unknown</p><p>{{ 'Drive with care.' if s.observed_ms else 'No image yet. Drive with care.' }}</p>{% endif %}
@@ -22,7 +22,7 @@
 </section>
 {% if drawing and known %}<section class="sign-map advice" aria-label="Map">{{ carpark(drawing, s.name, tools=False) }}</section>{% endif %}
 <aside class="scan">{% if link %}<h2>Choose your bay on your phone</h2><img src="{{ url_for('qr', name=s.facility, kind='svg') }}" alt="QR code for {{ link }}" width="330" height="330"><p class="url">{{ link|replace('http://', '') }}</p><p>Scan only when safely stopped</p>
-{% else %}<h2>Follow the arrows</h2><p>{{ 'Phone link is not set up.' if not phone.link else 'Phone link has stopped.' }} Staff: open Phone link on the laptop.</p>{% endif %}</aside>
+{% else %}<h2>{{ 'Follow the arrows' if s.site_status == 'available' else 'No QR code now' }}</h2><p>{{ 'Phone link is not set up.' if not phone.link else 'Phone link has stopped.' }} Staff: open Phone link on the laptop.</p>{% endif %}</aside>
 <footer>{% if s.observed_ms and s.site_status != 'closed' %}<p>{{ age(s, now) }}. Spaces can change after the image.</p>{% endif %}
 {% if s.last_attempt == 'failed' %}<p class="warn">Latest update failed</p>{% endif %}</footer>
 {% endblock %}

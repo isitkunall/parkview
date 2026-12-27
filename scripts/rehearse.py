@@ -38,7 +38,9 @@ class Show:
         self.began = now
         if picture:
             name, page = picture
+            page.wait_for_timeout(1800)  # page change and route line have finished
             page.screenshot(path=self.pictures / f"{name}.png")
+            self.began = time.perf_counter()
 
     def next(self, step):
         self.staff.goto("/operator")

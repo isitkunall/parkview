@@ -37,7 +37,7 @@ AUDIT = """() => {
   for (const e of document.querySelectorAll('input:not([type=hidden]),select')) if (seen(e) && !e.labels.length && !e.getAttribute('aria-label')) bad.push('no label ' + about(e));
   for (const e of document.querySelectorAll('a,button,summary')) if (seen(e) && !e.innerText.trim() && !e.getAttribute('aria-label')) bad.push('no name ' + about(e));
   for (const e of document.querySelectorAll('a.button,a.link,li > a,button,input:not([type=hidden]),select,summary')) {
-    if (!seen(e) || e.closest('.plain-list')) continue; const r = e.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) bad.push(`small ${Math.round(r.width)}x${Math.round(r.height)} ` + about(e)); }
+    if (!seen(e) || e.closest('.plain-list')) continue; const r = (e.type === 'checkbox' ? e.closest('label') : e).getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) bad.push(`small ${Math.round(r.width)}x${Math.round(r.height)} ` + about(e)); }
   const keys = [...document.querySelectorAll('button,.button')].filter(seen).map((e) => [e, e.getBoundingClientRect()]);
   keys.forEach(([a, p], i) => keys.slice(i + 1).forEach(([b, q]) => { const x = Math.max(p.left, q.left) - Math.min(p.right, q.right), y = Math.max(p.top, q.top) - Math.min(p.bottom, q.bottom); if (x < 7.5 && y < 7.5) bad.push('buttons too close ' + about(a) + ' / ' + about(b)); }));
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -169,6 +169,38 @@ def test_sign_fits_without_scrolling(page, con, theme):
         lowest = "Math.max(...[...document.querySelectorAll('main *:not(svg *)')].map(e => e.getBoundingClientRect().bottom))"
         assert page.evaluate(lowest) <= page.viewport_size["height"] + 1
     assert problems == []
+
+
+@pytest.mark.parametrize("words", ["Full", "No spaces confirmed", "Availability unknown"])
+def test_sign_words_are_large(page, con, words):
+    """A driver reads them from the car: letters at least 6% of the screen height."""
+    unsure = ["A01"] if words == "No spaces confirmed" else []
+    show(con, START, vacant=[], uncertain=unsure)
+    if words == "Availability unknown":
+        ReplayClock().advance(con, 60 * MIN)
+    problems = []
+    for width, height in ((1280, 720), (1366, 768), (1920, 1080)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.goto("/f/demo-lot/sign")
+        size = page.locator(".words:visible").evaluate(
+            "e => parseFloat(getComputedStyle(e).fontSize)"
+        )
+        assert size >= 0.06 * height, (words, width, size)
+        problems += look(page, words, [(width, height)])
+    assert problems == []
+
+
+def test_website_and_staff_pages_at_every_width(page, con):
+    show(con, START, vacant=["A03"])
+    problems = []
+    for name in ("find", "how-it-works", "impact", "help", "about"):
+        page.goto(f"/{name}")
+        problems += look(page, name)
+    login(page)
+    for name in ("vision", "bookings", "check", "phone"):
+        page.goto(f"/operator/{name}")
+        problems += look(page, name)
+    assert problems == [], "\n".join(problems)
 
 
 def tab_to(page, words):
