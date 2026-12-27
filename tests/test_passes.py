@@ -94,17 +94,17 @@ def test_cancelled_moved_and_ended(site, app):
     one = Phone(app)
     first = one.hold()
     code = code_of(site)
-    one.post(f"/api/allocations/{first['allocation']}/cancel")
+    one.do(first, "cancel")
     assert state(site, code) == "cancelled"
     second = one.hold()
     code = code_of(site)
-    new = one.post(f"/api/allocations/{second['allocation']}/taken").json
+    new = one.do(second, "taken")
     assert new["bay"] and state(site, code) == "moved"
     assert state(site, code_of(site)) == "valid"
     one.arrive(new)
     code = code_of(site)
     assert state(site, code) == "valid"
-    one.post(f"/api/allocations/{new['allocation']}/release")
+    one.do(new, "release")
     assert state(site, code) == "ended"
 
 
@@ -112,7 +112,7 @@ def test_only_a_valid_pass_is_recorded(site, app):
     one = Phone(app)
     first = one.hold()
     code = code_of(site)
-    one.post(f"/api/allocations/{first['allocation']}/cancel")
+    one.do(first, "cancel")
     assert passes.check_pass(site, SECRET, code, now(site)).state == "cancelled"
     assert rows(site, "SELECT count(*) FROM pass_check") == [(0,)]
 
@@ -122,7 +122,7 @@ def test_owner_sees_the_pass(site, app):
     held = one.hold()
     code = passes.show_code(code_of(site))
     page = one.client.get(f"/pass/{code}", **LOCAL).text
-    for words in (code, held["bay"], "Zone B", "B7 Demo Car Park", "10:05", "Show the route"):
+    for words in (code, held["bay"], "Zone B", "Test demo-lot", "10:05", "Show the route"):
         assert words in page
     assert "Another car can still park there" in page
 
@@ -162,7 +162,8 @@ def test_pass_code_cannot_change_a_booking(site, app):
     code, other = passes.show_code(code_of(site)), Phone(app)
     for name in (code, held["allocation"]):
         for action in ("cancel", "release", "taken"):
-            assert other.post(f"/api/allocations/{name}/{action}").status_code == 404
+            other.do({"allocation": name}, action)
+            assert other.status == 404
     assert rows(site, "SELECT status FROM allocation") == [("held",)]
     assert other.client.post(f"/pass/{code}", **LOCAL).status_code == 405
 

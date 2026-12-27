@@ -1,0 +1,11 @@
+{% extends "operator/layout.html" %}
+{% from "parts/ui.html" import staff_token with context %}
+{% block title %}Bookings{% endblock %}
+{% block name %}Bookings{% endblock %}
+{% set names = {'held': 'Held', 'active': 'Parked', 'cancelled': 'Cancelled', 'expired': 'Hold ended', 'released': 'Left', 'moved': 'Moved', 'ended': 'Ended', 'closed_by_camera': 'Closed by camera'} %}
+{% block desk %}{% if rows %}<div class="table-box" tabindex="0" role="region" aria-label="Bookings table"><table><thead><tr><th scope="col">Bay</th><th scope="col">State</th><th scope="col">Pass code</th><th scope="col">Booked</th><th scope="col">Until</th><th scope="col">Pass checked</th><th scope="col">Action</th></tr></thead><tbody>
+{% for r in rows %}{% set current = r.status in ('held', 'active') and not r.lapsed %}<tr class="{{ '' if current else 'past' }}"><th scope="row">{{ r.bay_id }}</th><td>{{ 'Hold ended' if r.lapsed else names[r.status] }}</td><td class="mono">{{ r.code }}</td><td>{{ r.held_ms|clock(now) if now }}</td><td>{{ (r.departure_ms or r.hold_expires_ms)|clock(now) if now }}</td><td>{{ r.first_checked_ms|clock(now) if r.first_checked_ms and now else 'No' }}</td>
+<td>{% if current %}<form class="row tight" method="post" action="{{ url_for('end_stay', name=r.id) }}">{{ staff_token('bookings') }}<input name="reason" aria-label="Reason for ending {{ r.bay_id }}" placeholder="Reason" required minlength="3" maxlength="200"><button class="second">End {{ r.bay_id }}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="tell">No bookings yet. They appear here when a visitor holds a bay.</p>{% endif %}
+<h2>Planned visits</h2><p class="soft">These are requests. They do not reserve a bay.</p>
+{% if plans %}<ul class="list">{% for r in plans %}<li><span><strong>{{ r.name|plain }}</strong></span> <span>arrive {{ r.window_start_ms|clock(now) }} to {{ r.window_end_ms|clock(now) }}, stay {{ r.stay_min }} minutes</span></li>{% endfor %}</ul>{% else %}<p>No planned visits.</p>{% endif %}{% endblock %}

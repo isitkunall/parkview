@@ -1,0 +1,8 @@
+{
+ "source": "OpenStreetMap contributors, positions read on 26 December 2026. See docs/local.md.",
+ "places": [
+  {"name": "The Galleria Mall", "areas": ["Yelahanka", "Ambedkar Colony"], "lat": 13.09431, "lon": 77.59512, "map": "https://www.openstreetmap.org/way/42655444"},
+  {"name": "Phoenix Mall of Asia", "areas": ["Bellary Road", "Hebbal", "Byatarayanapura"], "lat": 13.07094, "lon": 77.5903, "map": "https://www.openstreetmap.org/way/635509936"},
+  {"name": "Orion Mall", "areas": ["Rajajinagar", "Malleshwaram", "Dr Rajkumar Road"], "lat": 13.01098, "lon": 77.55522, "map": "https://www.openstreetmap.org/way/180837206"}
+ ]
+}

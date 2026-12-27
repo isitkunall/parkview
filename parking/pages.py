@@ -1,73 +1,22 @@
-"""Public pages: car park list, entrance sign, phone page and QR code."""
+"""Car park page, entrance display and QR code."""
 
 from __future__ import annotations
 
 import io
-import ipaddress
 from dataclasses import replace
 from types import SimpleNamespace
-from urllib.parse import urlsplit
 
 import segno
 from flask import Flask, Response, request, url_for
 
-from .availability import LABELS, Snapshot
-from .common import ApiError, database
+from . import network
+from .availability import LABELS
+from .common import ApiError
+from .network import phone_base
 from .route import Route, SiteMap, best_route, zone_turn
-from .worker import worker_alive
+from .scene import draw, load_scene
 
-
-def phone_base(url: str) -> str | None:
-    """The address phones can use, or None if it only works on this laptop."""
-    host = urlsplit(url).hostname if url else None
-    if not host or host == "localhost" or host.endswith(".localhost"):
-        return None
-    try:
-        address = ipaddress.ip_address(host)
-    except ValueError:
-        return url
-    return None if address.is_loopback or address.is_unspecified else url
-
-
-def draw_map(site: SiteMap, bays: dict, route: Route | None) -> dict:
-    """Shapes for the drawing. The y axis is turned over, because screens count downwards."""
-    xs = [x for x, _ in site.nodes.values()]
-    ys = [y for _, y in site.nodes.values()]
-    for info in site.bays.values():
-        x, y, w, h = info["map"]
-        xs += [x, x + w]
-        ys += [y, y + h]
-    left, top = min(xs) - 1, max(ys) + 1
-
-    def at(point: tuple[float, float]) -> tuple[float, float]:
-        return round(point[0] - left, 2), round(top - point[1], 2)
-
-    lanes = [
-        (*at(site.nodes[a]), *at(site.nodes[b])) for a, out in site.lanes.items() for b, _ in out
-    ]
-    shapes = []
-    for name, info in site.bays.items():
-        x, y, w, h = info["map"]
-        corner = at((x, y + h))
-        shapes.append(
-            {
-                "id": name,
-                "x": corner[0],
-                "y": corner[1],
-                "w": w,
-                "h": h,
-                "status": bays[name][0],
-                "chosen": route is not None and route.bay == name,
-            }
-        )
-    return {
-        "width": round(max(xs) - min(xs) + 2, 2),
-        "height": round(max(ys) - min(ys) + 2, 2),
-        "lanes": lanes,
-        "bays": shapes,
-        "entrance": at(site.nodes[site.entrance]),
-        "route": " ".join(f"{x},{y}" for x, y in (at(p) for p in route.points)) if route else "",
-    }
+STAYS = (30, 60, 120, 240)
 
 
 def to_zone(site: SiteMap, route: Route | None) -> Route | None:
@@ -85,17 +34,15 @@ def to_zone(site: SiteMap, route: Route | None) -> Route | None:
     )
 
 
+def wanted_stay(limits: tuple[int, int]) -> int:
+    """The time already chosen on another page or in a refused form, so it is not lost."""
+    text = request.form.get("stay_minutes") or request.args.get("stay") or ""
+    value = int(text[:4]) if text.isascii() and text.isdecimal() else 60
+    return value if limits[0] <= value <= limits[1] else 60
+
+
 def register(app: Flask, web: SimpleNamespace) -> None:
     config = web.config
-
-    @app.get("/")
-    def home() -> str:
-        db = database()
-        now = web.clock.now(db)
-        sites = [web.current(r["id"]) for r in db.execute("SELECT id FROM facility ORDER BY name")]
-        return web.page(
-            "home.html", now, sites=sites, checking=worker_alive(db, web.now()), labels=LABELS
-        )
 
     @app.get("/f/<name>")
     def phone(name: str) -> str:
@@ -103,16 +50,24 @@ def register(app: Flask, web: SimpleNamespace) -> None:
 
     def phone_page(name: str, problem: str | None) -> str:
         s = web.current(name)
+        mine = web.visitor_view(name, s)
+        booking = mine["booking"]
         route = to_zone(s.site, best_route(s.site, s.offerable)) if s.offerable else None
+        own = booking["bay_id"] if booking and booking["facility_id"] == name else None
         return web.page(
-            "phone.html",
+            "driver/facility.html",
             s.now,
             s=s,
             route=route,
-            drawing=draw_map(s.site, s.bays, route) if s.site else None,
+            drawing=draw(load_scene(name), s.site, s.bays, None if own else route, own)
+            if s.site
+            else None,
             labels=LABELS,
             problem=problem,
-            **web.visitor_view(name, s),
+            stays=STAYS,
+            stay=wanted_stay(mine["limits"]),
+            wanted=(request.args.get("bay") or "")[:8],
+            **mine,
         )
 
     web.phone_page = phone_page
@@ -120,29 +75,30 @@ def register(app: Flask, web: SimpleNamespace) -> None:
     @app.get("/f/<name>/sign")
     def sign(name: str) -> str:
         s = web.current(name)
-        base = phone_base(config.public_base_url)
+        status = network.phone_status(config)
         return web.page(
-            "sign.html",
+            "entrance/sign.html",
             s.now,
             s=s,
             turns={z: zone_turn(s.site, z) for z in s.zones},
-            link=base + url_for("phone", name=name) if base else None,
-            theme="dark" if request.args.get("theme") == "dark" else "light",
+            phone=status,
+            link=status.link + url_for("phone", name=name) if status.ok else None,
+            drawing=draw(load_scene(name), s.site, s.bays) if s.site else None,
+            labels=LABELS,
+            theme="light" if request.args.get("theme") == "light" else "dark",
         )
 
-    @app.get("/f/<name>/qr.png")
-    def qr(name: str) -> Response:
+    @app.get("/f/<name>/qr.<any(png, svg):kind>")
+    def qr(name: str, kind: str) -> Response:
         """Made only from the settings file, never from the address in the request."""
         web.facility(name)
         base = phone_base(config.public_base_url)
         if base is None:
             raise ApiError(404, "not_found", "The phone link is not set up yet.")
         picture = io.BytesIO()
-        segno.make(base + url_for("phone", name=name), error="m", micro=False).save(
-            picture, kind="png", scale=10, border=4
-        )
-        return Response(picture.getvalue(), mimetype="image/png")
-
-
-def age_minutes(s: Snapshot) -> int:
-    return max(0, s.now - s.observed_ms) // 60_000
+        code = segno.make(base + url_for("phone", name=name), error="m", micro=False)
+        if kind == "png":
+            code.save(picture, kind="png", scale=10, border=4)
+            return Response(picture.getvalue(), mimetype="image/png")
+        code.save(picture, kind="svg", scale=10, border=4, dark="#000", light="#fff")
+        return Response(picture.getvalue(), mimetype="image/svg+xml")

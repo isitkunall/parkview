@@ -14,7 +14,7 @@ import sqlite3
 from collections.abc import Callable
 
 from . import security as sec
-from .availability import Snapshot, snapshot
+from .availability import TAKEN, Snapshot, snapshot
 from .clock import in_period, ist_clock, to_iso
 from .common import ApiError
 from .db import write_tx
@@ -170,17 +170,25 @@ def hold(
     stay: int,
     now: int,
     seen: int | None = None,
+    bay: str | None = None,
 ) -> tuple[int, dict]:
-    """Give the nearest bay that can be offered at this moment. The server chooses it."""
+    """Hold the named bay, or the nearest one if none is named (D-016). Never another one."""
     s = _open_site(con, facility, now)
     if con.execute(
         "SELECT 1 FROM allocation WHERE visitor_id = ? AND status IN ('held', 'active')",
         (visitor,),
     ).fetchone():
         raise ApiError(409, "already_active", "You already have a bay. Open My booking.")
+    if bay is not None and (s.site is None or bay not in s.site.bays):
+        raise ApiError(404, "not_found", "We could not find that bay.")
     route = best_route(s.site, s.offerable) if s.offerable else None
     if route is None:
         raise _no_space(s, seen)
+    if bay is not None:
+        if bay not in s.offerable:
+            why = "was just taken" if s.bays[bay][0] in TAKEN else "cannot be offered now"
+            raise ApiError(409, "bay_taken", f"{bay} {why}. Choose another bay.")
+        route = best_route(s.site, [bay])
     if _too_many(con, visitor, now):
         raise ApiError(429, "slow_down", "You have made many holds. Try again later.", 600)
     changed = seen is not None and seen != s.version

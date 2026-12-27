@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% from "parts/ui.html" import logo %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/driver.css') }}">{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/map.js') }}"></script>{% endblock %}
+{% block header %}<header class="top"><div class="wrap">{{ logo(url_for('home')) }}
+<div class="end">{% block corner %}<a class="button second" href="{{ url_for('mine') }}">My booking</a>{% endblock %}</div></div></header>{% endblock %}

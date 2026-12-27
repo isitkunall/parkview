@@ -186,7 +186,7 @@ def test_bad_minutes(site, one, stay):
 
 
 def test_unknown_fields_and_missing_key(site, one):
-    one.hold(bay="A01")  # a phone cannot choose the bay
+    one.hold(zone="A")
     assert one.status == 400
     one.hold(key="short")
     assert one.status == 400
@@ -231,6 +231,86 @@ def test_hold_limit(site, one):
     wait(site, 0, 1)
     one.hold()
     assert one.error == "slow_down"
+
+
+# ---- 082 choose the bay (D-016) ------------------------------------------
+
+
+def test_chosen_bay_is_held(site, one, two):
+    show(site, START + 1, vacant=["A03", "B02", "B05"])
+    wait(site, 0, 1)
+    held = one.hold(bay="B05")  # not the nearest
+    assert (one.status, held["bay"]) == (201, "B05")
+    assert held["route"]["steps"][-1] == "B05 is the fifth bay on your left."
+    assert two.hold()["bay"] == "B02"  # nobody named: the nearest, as before
+
+
+def test_taken_bay_is_refused_not_swapped(site, one, two):
+    show(site, START + 1, vacant=["A03", "B02"])
+    wait(site, 0, 1)
+    one.hold(bay="A03")
+    two.hold(bay="A03", seen_version=0)
+    assert (two.status, two.error) == (409, "bay_taken")
+    assert "A03" in two.message and "another bay" in two.message
+    assert owners(site) == 1
+
+
+def test_uncertain_old_closed_bays_refused(site, one):
+    show(site, START + 1, vacant=["A03", "A04"], uncertain=["B02"])
+    wait(site, 0, 1)
+    site.execute("UPDATE bay_state SET is_blocked = 1 WHERE bay_id = 'A04'")
+    for name in ("A01", "B02", "A04"):
+        one.hold(bay=name)
+        assert (one.status, one.error) == (409, "bay_taken"), name
+    wait(site, 7)
+    one.hold(bay="A03")
+    assert one.error == "no_space" and "unknown" in one.message
+    assert owners(site) == 0
+
+
+@pytest.mark.parametrize(("name", "status"), [("Z99", 404), ("", 404), (5, 400), ("x" * 99, 400)])
+def test_unknown_bay_is_refused(site, one, name, status):
+    one.hold(bay=name)
+    assert one.status == status and owners(site) == 0
+
+
+def test_same_key_other_bay_is_refused(site, one):
+    show(site, START + 1, vacant=["A03", "B02"])
+    wait(site, 0, 1)
+    first = one.hold(bay="A03", key="same-key-000000002")
+    assert one.hold(bay="A03", key="same-key-000000002") == first
+    one.hold(bay="B02", key="same-key-000000002")
+    assert one.error == "key_reused" and owners(site) == 1
+
+
+def test_twenty_visitors_one_chosen_bay(site, config):
+    show(site, START + 1, vacant=["A03", "B02"])
+    gate, got = threading.Barrier(20), []
+
+    def go(n):
+        con = connect(config.db_path, "test")
+        gate.wait()
+        try:
+            _, answer = bookings.once(
+                con,
+                f"visitor-{n}",
+                "k" * 16,
+                {},
+                START + 1,
+                lambda who: bookings.hold(con, who, "demo-lot", 60, START + 1, bay="A03"),
+            )
+            got.append(answer["bay"])
+        except ApiError as error:
+            got.append(error.code)
+        con.close()
+
+    threads = [threading.Thread(target=go, args=(n,)) for n in range(20)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert sorted(got) == ["A03"] + ["bay_taken"] * 19
+    assert owners(site) == 1
 
 
 # ---- 051 expired and cancelled -------------------------------------------

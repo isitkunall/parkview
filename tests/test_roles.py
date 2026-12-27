@@ -13,13 +13,16 @@ from .test_bookings import Phone
 from .test_pages import operator
 
 PUBLIC = {
-    "/", "/healthz", "/readyz", "/me", "/operator/login",
+    "/", "/start", "/find", "/how-it-works", "/impact", "/help", "/about",
+    "/healthz", "/readyz", "/favicon.ico",
+    "/me", "/me/route", "/pass/<code>", "/operator/login",
     "/api/facilities", "/api/me", "/api/device/time",
     "/api/f/<name>/availability", "/api/f/<name>/route",
-    "/f/<name>", "/f/<name>/sign", "/f/<name>/qr.png", "/f/<name>/request",
+    "/f/<name>", "/f/<name>/sign", "/f/<name>/qr.<any(png, svg):kind>", "/f/<name>/request",
     "/static/<path:filename>",
 }  # fmt: skip
-VALUES = {"name": "demo-lot", "bay": "A03", "number": 1, "action": "cancel", "filename": "app.css"}
+VALUES = {"name": "demo-lot", "bay": "A03", "number": 1, "action": "cancel"}
+VALUES |= {"filename": "css/parts.css", "kind": "svg", "code": "ABCD-EFGH"}
 
 
 @pytest.fixture

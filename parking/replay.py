@@ -139,6 +139,7 @@ def reset(con: sqlite3.Connection) -> None:
         con.execute("UPDATE facility SET current_batch = NULL, is_open = 1, version = version + 1")
         for table in (
             "advance_request",
+            "pass_check",
             "allocation",
             "idempotency",
             "visitor",

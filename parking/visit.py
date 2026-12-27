@@ -8,16 +8,19 @@ from types import SimpleNamespace
 
 from flask import Flask, Response, g, jsonify, redirect, request, url_for
 
-from . import bookings
+from . import bookings, passes
 from . import security as sec
 from .availability import LABELS, Snapshot
 from .common import ApiError, database
+from .network import phone_base
 from .operate import parse_time
-from .pages import draw_map
+from .pages import STAYS, wanted_stay
 from .route import best_route
+from .scene import draw, load_scene
 
 KEY = re.compile(r"[A-Za-z0-9_-]{16,64}")
 RECENT_MS = 30 * 60_000
+BAY = re.compile(r"[A-Za-z0-9-]{0,16}")
 
 
 def number(body: dict, name: str, low: int, high: int) -> int:
@@ -34,6 +37,7 @@ def number(body: dict, name: str, low: int, high: int) -> int:
 
 def register(app: Flask, web: SimpleNamespace) -> None:
     config, clock = web.config, web.clock
+    strangers = sec.Limiter(20, 60_000)  # nobody can try many pass codes
 
     def form_values() -> dict:
         """Hidden fields. Each page view has a new key, so a double tap counts once."""
@@ -71,7 +75,8 @@ def register(app: Flask, web: SimpleNamespace) -> None:
     def answer(result: tuple[int, dict]) -> Response | tuple[Response, int]:
         if is_api():
             return jsonify(result[1]), result[0]
-        return redirect(url_for("mine"), 303)
+        where = "my_route" if request.form.get("from") == "route" else "mine"
+        return redirect(url_for(where), 303)
 
     def errors_on(page) -> None:
         if not is_api():
@@ -96,11 +101,21 @@ def register(app: Flask, web: SimpleNamespace) -> None:
 
     web.visitor_view = visitor_view
 
-    def my_page(problem: str | None, code: str | None = None) -> str:
+    def ticket(row: sqlite3.Row) -> dict:
+        """The pass of a current booking. Its QR holds the code or a link with it, nothing else."""
+        code = passes.show_code(passes.pass_code(config.secret_key, row["id"]))
+        base = phone_base(config.public_base_url)
+        text = base + url_for("show_pass", code=code) if base else code
+        return {"code": code, "qr": passes.qr_picture(text, "qr")}
+
+    def my_page(problem: str | None, code: str | None = None, page: str = "driver/mine.html"):
         db = database()
         now = clock.now(db)
         row, s, route = booking(db, now), None, None
-        conflict = False
+        conflict = moved = False
+        current = bool(row and row["status"] in ("held", "active") and not row["lapsed"])
+        if page != "driver/mine.html" and not (current and row["status"] == "held"):
+            return redirect(url_for("mine"))
         if row:
             s = web.current(row["facility_id"])
             if row["status"] == "held" and not row["lapsed"]:
@@ -127,13 +142,17 @@ def register(app: Flask, web: SimpleNamespace) -> None:
             (sec.visitor_id(db, g.visitor), now),
         ).fetchall()
         return web.page(
-            "mine.html",
+            page,
             now,
             b=row,
             s=s,
             route=route,
+            moved=moved["bay_id"] if moved else None,
             conflict=conflict,
-            drawing=draw_map(s.site, s.bays, route) if route else None,
+            ticket=ticket(row) if current else None,
+            drawing=draw(load_scene(s.facility), s.site, s.bays, route, row["bay_id"])
+            if current
+            else None,
             labels=LABELS,
             requests=requests,
             early=bookings.EARLY_MS,
@@ -150,6 +169,37 @@ def register(app: Flask, web: SimpleNamespace) -> None:
     def mine() -> str:
         return my_page(None)
 
+    @app.get("/me/route")
+    def my_route() -> str:
+        return my_page(None, page="driver/route.html")
+
+    # ---- pass ------------------------------------------------------------
+
+    @app.get("/pass/<code>")
+    def show_pass(code: str) -> str:
+        """Only the visitor who booked sees details. Everyone else gets the same plain page."""
+        letters = passes.read_code(code)
+        if letters is None:
+            raise ApiError(404, "not_found", "That is not a pass code.")
+        db = database()
+        now = clock.now(db)
+        row = booking(db, now)
+        if row and sec.same(passes.pass_code(config.secret_key, row["id"]), letters):
+            if row["status"] in ("held", "active") and not row["lapsed"]:
+                s = web.current(row["facility_id"])
+                return web.page(
+                    "driver/pass.html", now, b=row, s=s, ticket=ticket(row), labels=LABELS
+                )
+            return my_page(None)
+        if wait := strangers.take(request.remote_addr or "-", web.now()):
+            raise ApiError(429, "slow_down", "Too many attempts. Please wait.", wait // 1000 + 1)
+        return web.page(
+            "driver/pass_other.html",
+            now,
+            code=passes.show_code(letters),
+            staff=sec.use_operator(db, g.operator, web.now()),
+        )
+
     # ---- hold and stay ---------------------------------------------------
 
     @app.post("/api/f/<name>/holds")
@@ -158,13 +208,18 @@ def register(app: Flask, web: SimpleNamespace) -> None:
         start()
         web.facility(name)
         errors_on(lambda problem: web.phone_page(name, problem))
-        body = web.fields({"stay_minutes", "seen_version"})
+        body = web.fields({"stay_minutes", "seen_version", "bay"})
         stay = number(body, "stay_minutes", *bookings.STAY)
+        bay = body.get("bay")
+        if bay is not None and not (isinstance(bay, str) and BAY.fullmatch(bay)):
+            raise ApiError(400, "invalid_input", "'bay' must be a bay number such as A03.")
+        if bay == "" and not is_api():
+            bay = None  # "Choose for me"
         seen = number(body, "seen_version", 0, 999_999_999) if "seen_version" in body else None
         return answer(
             run(
-                {"stay": stay},
-                lambda db, who, now: bookings.hold(db, who, name, stay, now, seen),
+                {"stay": stay} | ({} if bay is None else {"bay": bay}),
+                lambda db, who, now: bookings.hold(db, who, name, stay, now, seen, bay),
             )
         )
 
@@ -211,9 +266,11 @@ def register(app: Flask, web: SimpleNamespace) -> None:
         s = web.current(name)
         low, high = (s.now + ahead for ahead in bookings.AHEAD_MS)
         return web.page(
-            "request.html",
+            "driver/request.html",
             s.now,
             s=s,
+            stays=STAYS,
+            stay=wanted_stay(bookings.STAY),
             low=low + 60_000 - low % 60_000,  # whole minutes, never too early
             high=high - high % 60_000,
             limits=bookings.STAY,

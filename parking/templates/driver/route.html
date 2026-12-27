@@ -1,0 +1,18 @@
+{% extends "driver/layout.html" %}
+{% from "parts/map.html" import carpark %}
+{% from "parts/ui.html" import hidden with context %}
+{% block title %}Route to {{ b.bay_id }}{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='js/route.js') }}"></script>{% endblock %}
+{% block attributes %}class="lot route-page"{% if ticking %} data-held-for="{{ (b.hold_expires_ms - now) // 1000 }}"{% endif %}{% endblock %}
+{% block main %}
+<section class="lot-status stack-s"><h1>{% if moved %}From {{ moved }} to {{ b.bay_id }}{% else %}Entrance to {{ b.bay_id }}{% endif %}</h1>
+<p class="held">Held for you until <strong>{{ b.hold_expires_ms|clock(now) }}</strong>{% if ticking %} (<span data-countdown></span> left){% endif %}</p>
+<p class="when-ended warn">Your hold has ended. <a href="{{ url_for('phone', name=s.facility) }}">Choose a bay again</a></p></section>
+<section class="lot-map" aria-label="Route map">{{ carpark(drawing, s.name, soft=False, css='with-route', core=None if drawing.plain else '-134 -140 268 360') }}</section>
+<div class="lot-side stack">{% if route %}<ol class="steps">{% for step in route.steps %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}
+<p class="soft">Drawn guide. It does not follow your car. The map is not to scale.</p>
+<div class="held stack"><form method="post" action="{{ url_for('check_in', name=b.id) }}">{{ hidden(b.version) }}<button class="big-button">I have parked in {{ b.bay_id }}</button></form>
+<div class="row"><button type="button" class="second" data-again hidden>Show again</button><form method="post" action="{{ url_for('finish', name=b.id, action='taken') }}">{{ hidden(None, 'route') }}<button class="second">This bay is taken</button></form></div></div>
+<p class="tell">Follow the signs first. Ask a passenger to read this, or stop safely.</p>
+<p><a class="link" href="{{ url_for('mine') }}">Back to my booking</a></p></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "website/layout.html" %}
+{% block title %}Operator login{% endblock %}
+{% block main %}<div class="wrap message"><div class="inner stack">
+<h1>Operator login</h1><p>For staff on this laptop. Visitors do not need an account.</p>
+{% if problem %}<p class="error" role="alert" id="problem" tabindex="-1">{{ problem }}</p>{% endif %}
+<form class="sheet stack" method="post" action="{{ url_for('login') }}">
+<input type="hidden" name="token" value="{{ token }}">
+<div><label for="passphrase">Passphrase</label>
+<input id="passphrase" name="passphrase" type="password" required maxlength="200" autocomplete="current-password"{% if problem %} aria-describedby="problem" aria-invalid="true"{% endif %}></div>
+<button class="big-button">Log in</button></form></div></div>{% endblock %}

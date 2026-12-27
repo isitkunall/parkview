@@ -1,0 +1,119 @@
+{
+ "photos": 420,
+ "observations": 4200,
+ "precision": 96.8,
+ "wrong_offers": 44,
+ "occupied": 2808,
+ "coverage": 93.7,
+ "found": 96.0,
+ "days": [
+  {
+   "day": "2013-03-15",
+   "weather": "cloudy",
+   "precision": 98.8
+  },
+  {
+   "day": "2013-04-13",
+   "weather": "rainy",
+   "precision": 100.0
+  },
+  {
+   "day": "2013-04-15",
+   "weather": "sunny",
+   "precision": 78.5
+  }
+ ],
+ "exact_taken": {
+  "0": 10.9,
+  "5": 23.7,
+  "10": 31.3
+ },
+ "zone_full": {
+  "0": 9.4,
+  "5": 18.3,
+  "10": 22.8
+ },
+ "saving": {
+  "30%": {
+   "median": 0.0,
+   "mean": 0.7,
+   "worst": 0.0,
+   "best": 7.5,
+   "shorter": 18,
+   "same": 82,
+   "longer": 0,
+   "trials": 50
+  },
+  "60%": {
+   "median": 0.0,
+   "mean": 0.95,
+   "worst": -2.5,
+   "best": 10.0,
+   "shorter": 26,
+   "same": 68,
+   "longer": 6,
+   "trials": 50
+  },
+  "90%": {
+   "median": 0.0,
+   "mean": 15.52,
+   "worst": -40.0,
+   "best": 40.0,
+   "shorter": 42,
+   "same": 50,
+   "longer": 8,
+   "trials": 48
+  },
+  "30-90%": {
+   "median": 0.0,
+   "mean": 5.59,
+   "worst": -40.0,
+   "best": 40.0,
+   "shorter": 28,
+   "same": 67,
+   "longer": 5,
+   "trials": 148
+  }
+ },
+ "examples": [
+  {
+   "trial": "S5-90%-06",
+   "title": "A better visit",
+   "note": "One bay is empty, on the right. Without the map the driver tries the left side first and must go around.",
+   "preferred": "A",
+   "empty": [
+    "B03"
+   ],
+   "unguided": {
+    "bay": "B03",
+    "metres": 57.0
+   },
+   "guided": {
+    "bay": "B03",
+    "metres": 17.0
+   }
+  },
+  {
+   "trial": "S5-90%-04",
+   "title": "A usual visit",
+   "note": "Both drivers reach the same bay on the same way. This was the most common result.",
+   "preferred": "A",
+   "empty": [
+    "A02"
+   ],
+   "unguided": {
+    "bay": "A02",
+    "metres": 14.5
+   },
+   "guided": {
+    "bay": "A02",
+    "metres": 14.5
+   }
+  }
+ ],
+ "real_days": {
+  "median": 0.0,
+  "mean": 3.44,
+  "trials": 237
+ }
+}

@@ -1,0 +1,65 @@
+{% extends "driver/layout.html" %}
+{% from "parts/ui.html" import badge %}
+{% from "parts/ui.html" import hidden with context %}
+{% from "parts/map.html" import carpark %}
+{% from "driver/ticket.html" import pass_ticket %}
+{% block title %}My booking{% endblock %}
+{% block corner %}<a class="button second" href="{{ url_for('find') }}">Find parking</a>{% endblock %}
+{% set held = b and b.status == 'held' and not b.lapsed %}
+{% set active = b and b.status == 'active' %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='js/booking.js') }}"></script>{% endblock %}
+{% block attributes %}{% if held and ticking %}data-held-for="{{ (b.hold_expires_ms - now) // 1000 }}"{% endif %}{% if held or active %} data-pass="{{ b.id }}"{% endif %}{% endblock %}
+{% block main %}<div class="wrap mine">
+<h1>My booking</h1>
+{% if problem %}<p class="error" role="alert" id="problem" tabindex="-1">{{ problem }}</p>{% endif %}
+{% if code %}<section class="sheet stack-s code-card"><h2>Request received, not a reservation</h2>
+<p>We check for a space when you arrive.</p><p>Your private code: <strong class="bay">{{ code }}</strong></p>
+<p>Write it down now. It is shown only once. You need it only to use this request in another browser. Anyone with this code can manage this request.</p></section>{% endif %}
+
+{% if held %}<div class="mine-grid held"><section class="stack" aria-label="Your pass">{{ pass_ticket(b, s, ticket, now) }}</section>
+<section class="stack next"><h2>Held for you until {{ b.hold_expires_ms|clock(now) }}{% if ticking %} <span class="left">(<span data-countdown></span> left)</span>{% endif %}</h2>
+<p>Another car can still park there. Check that the bay is empty before you park.</p>
+{% if conflict %}<p class="warn">The latest image shows a car in {{ b.bay_id }}. It may be yours. If it is not, choose "This bay is taken".</p>{% endif %}
+{% if s.bays[b.bay_id][0] == 'closed' %}<p class="warn">Staff have closed {{ b.bay_id }}. Choose "This bay is taken".</p>{% endif %}
+<a class="button big-button" href="{{ url_for('my_route') }}">Show the route</a>
+{% if route %}<ol class="steps">{% for step in route.steps %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}
+<form method="post" action="{{ url_for('check_in', name=b.id) }}">{{ hidden(b.version) }}<button class="big-button dark-button">I have parked in {{ b.bay_id }}</button></form>
+<div class="row"><form method="post" action="{{ url_for('finish', name=b.id, action='taken') }}">{{ hidden() }}<button class="second">This bay is taken</button></form>
+<form method="post" action="{{ url_for('finish', name=b.id, action='cancel') }}">{{ hidden() }}<button class="second">Cancel</button></form></div>
+<p class="tell">Follow the signs first. Ask a passenger to read this, or stop safely.</p></section></div>
+<section class="sheet when-ended stack-s"><h2>Your hold has ended</h2><p>Go back to the car park page to ask again.</p><p><a class="button" href="{{ url_for('phone', name=b.facility_id) }}">Choose a bay</a></p></section>
+
+{% elif active %}{% set state = s.bays[b.bay_id] %}
+<div class="mine-grid"><section class="stack next"><p>{{ badge(state[0], labels[state[0]]) }}</p>
+<h2>{{ {'overdue': 'Your planned time has passed', 'ending_soon': 'Your planned end is within 10 minutes'}.get(state[0], 'You are parked in ' ~ b.bay_id) }}</h2>
+<p class="end-time">Your planned end: <strong>{{ b.departure_ms|clock(now) }}</strong> <small class="soft">(your estimate)</small></p>
+{% if state[0] == 'overdue' %}<p class="warn">Extend or leave.</p>{% endif %}
+<p class="soft">Last image: {{ state[1]|lower if state[1] else 'shows a car in this bay, or could not tell' }}</p>
+{% if b.stay_min + extend[0] <= room %}<form class="sheet stack-s" method="post" action="{{ url_for('extend', name=b.id) }}">{{ hidden(b.version) }}
+<label for="add">Add minutes</label><div class="stay-chips row" hidden data-stays="add">{% for m in (15, 30, 60) if b.stay_min + m <= room %}<button type="button" data-stay="{{ m }}">{{ m }} min</button>{% endfor %}</div>
+<div class="stay-box"><input id="add" name="add_minutes" type="number" inputmode="numeric" min="{{ extend[0] }}" max="{{ extend[1] }}" value="15" required aria-describedby="add-help"><span id="add-help" class="soft">{{ extend[0] }} to {{ extend[1] }} minutes</span></div>
+<button class="big-button">Extend</button></form>{% else %}<p>This stay has reached the {{ room }}-minute limit.</p>{% endif %}
+{% if now < b.checked_in_ms + report %}<form method="post" action="{{ url_for('finish', name=b.id, action='taken') }}">{{ hidden() }}<button class="second">This bay is taken</button></form>{% endif %}
+<details class="fold leave"><summary>Leave now</summary><div class="stack-s"><p>This ends your stay in {{ b.bay_id }}.</p>
+<form method="post" action="{{ url_for('finish', name=b.id, action='release') }}">{{ hidden() }}<button class="danger">Yes, I am leaving</button></form></div></details></section>
+<section class="stack" aria-label="Your pass">{{ pass_ticket(b, s, ticket, now) }}</section></div>
+
+{% elif b %}<section class="sheet stack-s ended">{% if b.lapsed or b.status == 'expired' %}<h2>Your hold ended at {{ b.hold_expires_ms|clock(now) }}</h2><p>Request a space again.</p>
+{% elif b.status == 'released' %}<h2>Thank you</h2><p>{{ b.bay_id }} will be offered again after a new image shows it empty.</p>
+{% elif b.status == 'cancelled' %}<h2>Hold cancelled</h2><p>{{ b.bay_id }} is free for others after the next image.</p>
+{% elif b.status == 'closed_by_camera' %}<h2>Your stay in {{ b.bay_id }} was closed</h2><p>Your planned time had passed, and two images in a row showed the bay empty.</p>
+{% else %}<h2>Your booking for {{ b.bay_id }} ended</h2><p>No other space was confirmed. Leave by the exit arrow or ask staff.</p>{% endif %}
+<p><a class="button" href="{{ url_for('phone', name=b.facility_id) }}">Back to {{ s.name }}</a></p></section>
+{% elif not requests and not code %}<section class="none stack"><div class="empty-bay" aria-hidden="true"></div><p class="lead">You have no booking in this browser.</p><p><a class="button" href="{{ url_for('find') }}">Find a car park</a></p></section>{% endif %}
+
+{% for r in requests %}<section class="sheet stack-s request"><h2>Plan to visit {{ r.name|plain }}</h2>
+<p>Arrive {{ r.window_start_ms|clock(now) }} to {{ r.window_end_ms|clock(now) }}, stay {{ r.stay_min }} minutes. <strong>This does not reserve a space.</strong></p>
+<div class="row">{% if now >= r.window_start_ms - early %}<form method="post" action="{{ url_for('change_request', name=r.id, action='redeem') }}">{{ hidden() }}<button>I have arrived, find a space</button></form>
+{% else %}<p>You can use this from {{ (r.window_start_ms - early)|clock(now) }}.</p>{% endif %}
+<form method="post" action="{{ url_for('change_request', name=r.id, action='cancel') }}">{{ hidden() }}<button class="second">Cancel request</button></form></div></section>{% endfor %}
+
+{% if active %}<section class="mine-map" aria-label="Where you parked"><h2>Where you parked</h2>{{ carpark(drawing, s.name, soft=False) }}</section>{% endif %}
+<div class="more"><details class="fold"><summary>I have a code</summary><form class="stack-s" method="post" action="{{ url_for('recover') }}">{{ hidden() }}
+<label for="code">Code from your request</label><input id="code" name="code" required maxlength="40" autocomplete="off" autocapitalize="characters"><button>Find my request</button></form></details>
+<p><a class="link" href="{{ url_for('mine') }}">Refresh</a></p></div></div>
+{% endblock %}

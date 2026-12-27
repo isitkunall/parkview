@@ -1,6 +1,5 @@
-{% extends "base.html" %}
+{% extends "website/layout.html" %}
 {% block title %}{{ title }}{% endblock %}
-{% block main %}<h1>{{ title }}</h1><p role="alert">{{ message }}</p>
-{% if login %}<p><a class="link" href="{{ url_for('login_page') }}">Log in</a></p>
-{% else %}{% if again %}<p><a class="link" href="{{ again }}">Try again</a></p>{% endif %}
-<p><a class="link" href="{{ url_for('home') }}">All car parks</a></p>{% endif %}{% endblock %}
+{% block main %}<div class="wrap message"><div class="inner stack"><div class="empty-bay" aria-hidden="true"></div><h1>{{ title }}</h1><p class="lead" role="alert">{{ message }}</p>
+<p class="row">{% if login %}<a class="button" href="{{ url_for('login_page') }}">Log in</a>{% else %}{% if again %}<a class="button" href="{{ again }}">Try again</a>{% endif %}
+<a class="button second" href="{{ url_for('find') }}">Find parking</a>{% endif %}</p></div></div>{% endblock %}

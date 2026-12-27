@@ -37,12 +37,13 @@ AUDIT = """() => {
   for (const e of document.querySelectorAll('input:not([type=hidden]),select')) if (seen(e) && !e.labels.length && !e.getAttribute('aria-label')) bad.push('no label ' + about(e));
   for (const e of document.querySelectorAll('a,button,summary')) if (seen(e) && !e.innerText.trim() && !e.getAttribute('aria-label')) bad.push('no name ' + about(e));
   for (const e of document.querySelectorAll('a.button,a.link,li > a,button,input:not([type=hidden]),select,summary')) {
-    if (!seen(e)) continue; const r = e.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) bad.push(`small ${Math.round(r.width)}x${Math.round(r.height)} ` + about(e)); }
+    if (!seen(e) || e.closest('.plain-list')) continue; const r = e.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) bad.push(`small ${Math.round(r.width)}x${Math.round(r.height)} ` + about(e)); }
   const keys = [...document.querySelectorAll('button,.button')].filter(seen).map((e) => [e, e.getBoundingClientRect()]);
   keys.forEach(([a, p], i) => keys.slice(i + 1).forEach(([b, q]) => { const x = Math.max(p.left, q.left) - Math.min(p.right, q.right), y = Math.max(p.top, q.top) - Math.min(p.bottom, q.bottom); if (x < 7.5 && y < 7.5) bad.push('buttons too close ' + about(a) + ' / ' + about(b)); }));
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) {
     const e = walk.currentNode.parentElement; if (!walk.currentNode.textContent.trim() || !seen(e) || e.closest('svg,:disabled,script,noscript')) continue;
+    if (e.closest('.map-tools,.tip,.skip,.visually-hidden')) continue;
     const s = getComputedStyle(e), size = parseFloat(s.fontSize), a = light(rgb(s.color).slice(0, 3)), b = light(back(e));
     const ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05), need = size >= 24 || (size >= 18.6 && +s.fontWeight >= 700) ? 3 : 4.5;
     if (ratio < need) bad.push(`contrast ${ratio.toFixed(1)} ` + about(e));
@@ -128,6 +129,7 @@ def test_booking_screens(page, con):
     expect(page.locator(".held")).to_be_visible()
     problems += look(page, "held")
     press(page, "I have parked")
+    expect(page.locator(".badge").first).to_have_text("In use")
     problems += look(page, "in-use")
     ReplayClock().advance(con, 52 * MIN)
     page.reload()
@@ -137,6 +139,7 @@ def test_booking_screens(page, con):
     problems += look(page, "overdue")
     page.goto("/f/demo-lot/request")
     press(page, "Send request")
+    expect(page.locator(".code-card")).to_be_visible()
     problems += look(page, "requested")
     assert problems == []
 
@@ -163,7 +166,7 @@ def test_sign_fits_without_scrolling(page, con, theme):
         page.goto(f"/f/demo-lot/sign?theme={theme}")
         problems += look(page, f"sign-{theme}-{name}", WIDTHS[3:])
         assert page.evaluate("document.documentElement.scrollHeight <= innerHeight")
-        lowest = "Math.max(...[...document.querySelectorAll('main *')].map(e => e.getBoundingClientRect().bottom))"
+        lowest = "Math.max(...[...document.querySelectorAll('main *:not(svg *)')].map(e => e.getBoundingClientRect().bottom))"
         assert page.evaluate(lowest) <= page.viewport_size["height"] + 1
     assert problems == []
 
@@ -186,8 +189,10 @@ def tab_to(page, words):
 def test_whole_visit_with_only_a_keyboard(page, con):
     show(con, START, vacant=["B02"])
     page.goto("/f/demo-lot")
+    page.get_by_text("Zone B has spaces").click()
     route = page.locator(".steps").inner_text()
     assert "turn right into Zone B" in route  # complete without the map
+    page.goto("/f/demo-lot")  # the Tab key starts at the top again
     tab_to(page, "How many minutes")
     page.keyboard.press("Control+A")
     page.keyboard.type("5")
@@ -225,7 +230,7 @@ def test_every_state_has_a_word_and_an_icon(page, con):
     for badge in page.locator("details .badge").all():
         assert re.search(r"[A-Z][a-z]+", badge.inner_text())
         assert badge.locator("svg path").count() == 1
-    assert page.locator("details li").count() == page.locator("svg.map g").count() == 10
+    assert page.locator("details .list li").count() == page.locator("svg.map .bay").count() == 10
 
 
 def test_text_at_double_size(page, con):

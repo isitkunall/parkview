@@ -1,4 +1,4 @@
-"""Commands: init-config, migrate, serve, import-layout, show-layout, check-media,
+"""Commands: init-config, phone, migrate, serve, import-layout, show-layout, check-media,
 import-pklot, calibrate, measure, worker,
 load-replay, add-device, send-test-still,
 clean, backup, restore, export."""
@@ -61,19 +61,21 @@ def start_logs(config: Config, name: str) -> None:
 def serve(config: Config) -> None:
     from waitress import create_server
 
+    from .network import listen_on, phone_status
     from .web import create_app
 
     connect(config.db_path, config.mode).close()  # stop early with a clear message
     start_logs(config, "web")
     server = create_server(
         create_app(config),
-        host=config.host,
-        port=config.port,
+        listen=listen_on(config),
         threads=8,
         ident="",
         max_request_body_size=201 * 1024 * 1024,
     )
-    print(f"Running in {config.mode} mode at http://{config.host}:{config.port}", flush=True)
+    print(f"Running in {config.mode} mode at http://127.0.0.1:{config.port}", flush=True)
+    phone = phone_status(config)
+    print("Phones:", phone.link if phone.ok else f"{phone.problem} {phone.fix}", flush=True)
     print("Press Ctrl+C to stop.", flush=True)
     server.run()
 
@@ -179,7 +181,7 @@ def send_test_still(config: Config, device: str, photo: Path, seq: int) -> int:
         "X-Signature": device_signature(config.device_keys[device], device, str(seq), at, body),
         "User-Agent": "parking-protocol-test",
     }
-    url = f"http://{config.host}:{config.port}/api/device/stills"
+    url = f"http://127.0.0.1:{config.port}/api/device/stills"
     try:
         call = urllib.request.Request(url, body, headers)  # noqa: S310 - own local server
         with urllib.request.urlopen(call, timeout=10) as reply:  # noqa: S310
@@ -260,6 +262,10 @@ def main(arguments: list[str] | None = None) -> int:
     for name in ("init-config", "migrate", "serve", "worker"):
         command = commands.add_parser(name)
         command.add_argument("--config", type=Path, help="settings file, default config.toml")
+    command = commands.add_parser("phone", help="set the address that phones open, for the QR code")
+    command.add_argument("--address", help="one of this laptop's addresses")
+    command.add_argument("--yes", action="store_true", help="save without asking")
+    command.add_argument("--config", type=Path)
     for name in ("import-layout", "show-layout"):
         command = commands.add_parser(name)
         command.add_argument("file", type=Path)
@@ -332,6 +338,10 @@ def main(arguments: list[str] | None = None) -> int:
         if options.command == "init-config":
             init_config(path)
             return 0
+        if options.command == "phone":
+            from .network import set_up
+
+            return set_up(path, options.address, options.yes)
         config = load_config(path)
         if options.command == "migrate":
             count = migrate(config.db_path, config.mode)

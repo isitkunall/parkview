@@ -192,6 +192,7 @@ def test_full_demonstration_twice_from_reset(lot):
     staff = lot.operator()
     one = journey(lot, staff)
     staff.goto("/operator")
+    staff.get_by_text("Start again", exact=True).click()
     staff.get_by_label("To start again").fill("RESET")
     press(staff, "Reset replay")
     expect(staff.get_by_role("status").first).to_contain_text("Replay reset")
@@ -222,5 +223,6 @@ def test_network_loss_and_sleep_withdraw_advice(lot):
     expect(sign.locator("#offline")).to_be_hidden()
 
     other = lot.person("/f/demo-lot", timed=True)
+    other.context.set_offline(True)  # with a connection it would bring in the new page
     other.clock.fast_forward(3_600_000)  # the phone slept for an hour
     expect(other.locator(".when-expired").first).to_be_visible()

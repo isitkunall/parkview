@@ -1,0 +1,39 @@
+{% extends "website/layout.html" %}
+{% from "parts/map.html" import carpark, scenery, words, bays, car %}
+{% from "parts/ui.html" import age %}
+{% block title %}Find an empty bay before you drive in{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='vendor/gsap.min.js') }}" defer></script><script type="module" src="{{ url_for('static', filename='js/hero.js') }}"></script><script type="module" src="{{ url_for('static', filename='js/map.js') }}"></script>{% endblock %}
+{% block look %}home{% endblock %}
+{% block main %}
+<section class="hero on-dark"><div class="hero-grid">
+<div class="hero-words stack"><h1>Know which bay is empty before you drive in.</h1>
+<p class="lead">A camera photo every few minutes shows which bays have a car. Pick an empty one on the map, hold it for five minutes, and follow the route.</p></div>
+<figure class="stage" data-stage><svg class="map" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A real camera photo of a car park turns into a map. {{ hero.empty }} of its 10 bays are empty.">
+<g class="plan"><g transform="{{ hero.place }}">{{ scenery(hero.drawing) }}{{ words(hero.drawing) }}{{ bays(hero.drawing) }}
+<path class="drive drive-edge" d="{{ hero.drive }}" fill="none"/><path class="drive" d="{{ hero.drive }}" fill="none"/><g class="mover" data-end="{{ hero.target }}">{{ car() }}</g></g></g>
+<image class="shot" href="{{ url_for('static', filename='img/hero.jpg') }}" width="1280" height="720"/>
+<g class="outlines">{% for b in hero.bays %}<polygon class="o-{{ b.status }}" points="{{ b.photo }}" data-plan="{{ b.plan }}"/>{% endfor %}</g></svg>
+<figcaption><span data-caption>Ten bays from one camera photo, {{ hero.taken }}. PKLot dataset.</span> <button type="button" class="second" data-replay hidden>Play again</button></figcaption></figure></div>
+<form class="bay-bar" action="{{ url_for('start') }}" method="get"><div class="cell"><label for="bar-site">Car park</label><select id="bar-site" name="site">{% for s in sites %}<option value="{{ s.facility }}">{{ s.name }}</option>{% endfor %}</select></div>
+<div class="cell"><label for="bar-when">When</label><select id="bar-when" name="when"><option value="now">I am arriving now</option><option value="later">I am planning a visit</option></select></div>
+<div class="cell"><label for="bar-stay">How long</label><select id="bar-stay" name="stay">{% for m in stays %}<option value="{{ m }}"{% if m == 60 %} selected{% endif %}>{{ {30: '30 minutes', 60: '1 hour', 120: '2 hours', 240: '4 hours'}[m] }}</option>{% endfor %}</select></div>
+<div class="cell go"><button class="big-button"{% if not sites %} disabled{% endif %}>See the bays</button></div></form></section>
+
+{% if first %}<section class="now wrap"><div class="now-map">{% if drawing %}<a href="{{ url_for('phone', name=first.facility) }}" aria-label="Open the map of {{ first.name }}">{{ carpark(drawing, first.name, tools=False) }}</a>{% endif %}</div>
+<div class="now-words stack"><h2>{{ first.name }}</h2><p class="now-count">{{ first|sitetext }}</p>
+{% if first.observed_ms and first.site_status != 'closed' %}<p class="soft">{{ age(first, now) }}. Spaces can change after the image.</p>{% endif %}
+<p>This is our demonstration car park. Its photos are real, and are replayed at set times.</p>
+<p class="row"><a class="button" href="{{ url_for('phone', name=first.facility) }}">Choose a bay</a> <a class="button second" href="{{ url_for('request_page', name=first.facility) }}">Plan a visit</a></p>
+<ul class="list small">{% for s in sites[1:] %}<li><a class="link" href="{{ url_for('phone', name=s.facility) }}">{{ s.name }}</a> <span>{{ s|sitetext }}</span></li>{% endfor %}<li><span>Image checks</span> <strong>{{ 'Running' if checking else 'Stopped' }}</strong></li></ul></div></section>
+{% else %}<section class="wrap now"><p>No car park has been set up yet.</p></section>{% endif %}
+
+<section class="visit on-dark"><div class="wrap"><h2>A visit, from the gate to your bay</h2><ol class="road">
+<li><h3>Scan</h3><p>The code at the entrance opens the map on your phone. No app and no account.</p></li>
+<li><h3>Choose</h3><p>Green bays were empty in the newest photo. Tap one, or let us choose.</p></li>
+<li><h3>Hold</h3><p>The bay is yours in this app for five minutes, and you get a pass.</p></li>
+<li><h3>Park</h3><p>Follow the drawn route. Tell us when you are in, and when you leave.</p></li></ol></div></section>
+
+<section class="honest wrap"><div><h2>How far can you trust it?</h2><p class="claim">Of 100 bays we called empty, about {{ study.precision|round|int }} were empty. On a sunny day with hard shadows, only {{ study.days[2].precision|int }}.</p></div>
+<div class="stack"><p>We tested on {{ study.photos }} photos from three days that the program had never seen. When a photo is unclear, the bay is marked unsure and nobody is sent there.</p><p>A photo is also a moment in the past. A bay can fill before you reach it, so always look before you park.</p>
+<p class="row"><a class="link" href="{{ url_for('impact') }}">See all results, good and bad</a> <a class="link" href="{{ url_for('how') }}">How the camera decides</a></p></div></section>
+{% endblock %}

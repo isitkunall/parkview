@@ -1,0 +1,17 @@
+{% extends "website/layout.html" %}
+{% from "parts/ui.html" import badge %}
+{% block title %}Help{% endblock %}
+{% macro qa(q) %}<details class="fold"><summary>{{ q }}</summary><div class="stack-s">{{ caller() }}</div></details>{% endmacro %}
+{% block main %}<section class="page-head on-dark"><div class="wrap stack"><h1>Help</h1><p class="lead">Short answers for drivers. If you are driving now, stop safely first.</p></div></section>
+<div class="wrap long helps"><section><h2>Booking</h2>
+{% call qa('How do I hold a bay?') %}<p>Open the car park, tap a green bay, choose how long you will stay, and press Hold. You get a pass with the bay number.</p>{% endcall %}
+{% call qa('Is the bay really reserved?') %}<p>Other users of this website will not be sent there for five minutes. There is no gate, so another car can still park there.</p>{% endcall %}
+{% call qa('The bay is taken. What now?') %}<p>Press "This bay is taken" in My booking. If another bay is confirmed empty, we hold it and show the way from where you are.</p>{% endcall %}
+{% call qa('Can I book for tomorrow?') %}<p>You can send a request up to 24 hours ahead. It does not reserve a bay. We look for an empty one when you arrive.</p>{% endcall %}
+{% call qa('I lost my booking') %}<p>Bookings belong to the browser that made them. If you deleted your cookies, ask staff at the entrance. A planned visit can be found again with its private code.</p>{% endcall %}
+<h2>The pass</h2>
+{% call qa('What does the QR code contain?') %}<p>Only a link with your pass code. It has no name, no payment and no way to change the booking.</p>{% endcall %}
+{% call qa('Do I need internet?') %}<p>You need the same Wi-Fi as the car park's laptop. A pass or route that is already open stays readable if the connection drops.</p>{% endcall %}
+{% call qa('Does it cost anything?') %}<p>No. There is no payment and no account.</p>{% endcall %}</section>
+<section><h2>What the colours mean</h2><ul class="list meanings">
+{% for status, words in (('available', 'Empty in the newest photo. You can hold it.'), ('occupied', 'The photo shows a car.'), ('in_use', 'Somebody parked with this app.'), ('ending_soon', 'Planned to leave within 10 minutes. It is not free yet.'), ('overdue', 'The planned time has passed, but the car may still be there.'), ('held', 'Held for another visitor.'), ('waiting', 'Somebody left. We need a new photo before we offer it.'), ('uncertain', 'The photo is not clear. We do not offer it.'), ('out_of_date', 'The photo is too old.'), ('closed', 'Closed by staff.')) %}<li>{{ badge(status, labels[status]) }} <span>{{ words }}</span></li>{% endfor %}<li>{{ badge('own', 'Yours') }} <span>Your own bay.</span></li></ul></section></div>{% endblock %}

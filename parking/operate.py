@@ -1,25 +1,28 @@
-"""Operator page and actions: import, check, history, replay, close a bay."""
+"""Staff pages and actions: replay, photos, results, bookings, pass check and phone link."""
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
 import cv2
+import numpy as np
 from flask import Flask, Response, g, jsonify, redirect, request, url_for
 
-from . import bookings, replay
+from . import bookings, network, passes, replay
 from . import security as sec
-from .availability import camera_status
+from .availability import LABELS, camera_status, snapshot
 from .batch import BatchBusy, Job, slot_of
 from .clip import ClipError, last_moment
-from .clock import IST, ClockError, to_iso
+from .clock import IST, ClockError, ist_clock, to_iso
 from .common import ApiError, database
 from .db import write_tx
 from .intake import IntakeError, store_media
 from .keep import forget_file
+from .scene import draw, load_scene
 from .vision import METHOD
 from .worker import busy, request_job, worker_alive
 
@@ -36,6 +39,21 @@ REASONS = {
     "future_image": "the image time is in the future",
     "clock_moved_back": "the laptop clock moved backwards",
     "damaged_image": "the picture could not be read",
+}
+
+
+ANSWERS = {  # what staff see for each result of a pass check
+    "valid": {"title": "Valid pass", "todo": "Let the car in. Show the driver the bay."},
+    "already_checked": {
+        "title": "Already checked",
+        "todo": "Someone used this pass before. Ask the driver to show the live page.",
+    },
+    "expired": {"title": "Expired", "todo": "The hold ended. The driver can ask for a new bay."},
+    "cancelled": {"title": "Cancelled", "todo": "The visitor cancelled this booking."},
+    "moved": {"title": "Moved to another bay", "todo": "Ask the driver to open the new pass."},
+    "ended": {"title": "Ended", "todo": "This stay is over."},
+    "unknown": {"title": "Not our pass", "todo": "Check the code and try again."},
+    "no_code": {"title": "No QR found", "todo": "Hold the pass closer, or type the code."},
 }
 
 
@@ -60,11 +78,18 @@ def parse_time(text: object) -> int:
         raise ApiError(422, "bad_time", "Enter the date and time the image was taken.") from error
 
 
+PLACES = {  # the page a form came from, so staff stay where they were
+    "vision": "vision_page",
+    "bookings": "bookings_page",
+}
+
+
 def register(app: Flask, web: SimpleNamespace) -> None:
     config, clock, operator_only = web.config, web.clock, web.operator_only
 
     def back(message: str) -> Response:
-        return redirect(url_for("operator_page", done=message), 303)
+        place = PLACES.get(request.form.get("from", ""), "operator_page")
+        return redirect(url_for(place, done=message), 303)
 
     def answer(message: str, status: int = 200, /, **values) -> Response:
         """The API gets JSON, the page goes back to the operator screen."""
@@ -126,6 +151,10 @@ def register(app: Flask, web: SimpleNamespace) -> None:
                     "camera": camera_status(db, name, web.now()),
                     "batches": history(db, name),
                     "files": files(db, name),
+                    "s": (s := snapshot(db, name, moment)) if moment else None,
+                    "drawing": draw(load_scene(name), s.site, s.bays)
+                    if moment and s.site
+                    else None,
                     "bays": db.execute(
                         "SELECT s.*, a.id AS stay, a.status AS stay_status FROM bay_state s "
                         "LEFT JOIN allocation a ON a.facility_id = s.facility_id "
@@ -136,28 +165,251 @@ def register(app: Flask, web: SimpleNamespace) -> None:
                 }
             )
         done, total = replay.progress(db)
-        return web.page(
-            "operator.html",
+        return staff_page(
+            "operator/overview.html",
             moment,
-            token=sec.form_token(config.secret_key, g.operator),
+            problem,
             sites=sites,
-            busy=busy(db),
-            alive=worker_alive(db, web.now()),
             step=done,
             steps=total,
-            problem=problem,
-            done=DONE.get(request.args.get("done", "")),
+            labels=LABELS,
+            phone=network.phone_status(config),
         )
 
-    @app.get("/operator")
-    def operator_page() -> Response | str:
-        if not sec.use_operator(database(), g.operator, web.now()):
-            return redirect(url_for("login_page"))
-        return operator_html(None)
+    def staff_page(template: str, moment: int | None, problem: str | None, **values) -> str:
+        db = database()
+        return web.page(
+            template,
+            moment,
+            token=sec.form_token(config.secret_key, g.operator),
+            busy=busy(db),
+            alive=worker_alive(db, web.now()),
+            problem=problem,
+            done=DONE.get(request.args.get("done", "")),
+            **values,
+        )
+
+    def staff_get(address: str, name: str, html) -> None:
+        """One staff page. Without a login it goes to the login page."""
+
+        def view() -> Response | str:
+            if not sec.use_operator(database(), g.operator, web.now()):
+                return redirect(url_for("login_page"))
+            return html(None)
+
+        app.add_url_rule(address, name, view)
+
+    # ---- vision ----------------------------------------------------------
+
+    def picture_of(db: sqlite3.Connection, batch: sqlite3.Row) -> dict:
+        """One checked photo with the saved result of every bay. Nothing is worked out again."""
+        layout = db.execute("SELECT * FROM layout WHERE id = ?", (batch["layout_id"],)).fetchone()
+        bays = [
+            {
+                "id": r["bay_id"],
+                "state": r["state"],
+                "score": r["score"],
+                "points": " ".join(f"{x},{y}" for x, y in shape),
+                "at": [sum(p[i] for p in shape) / len(shape) for i in (0, 1)],
+            }
+            for r in db.execute(
+                "SELECT s.bay_id, s.polygon_json, o.state, o.score FROM bay_shape s "
+                "LEFT JOIN observation o ON o.bay_id = s.bay_id AND o.batch_id = ? "
+                "WHERE s.layout_id = ? ORDER BY s.bay_id",
+                (batch["id"], batch["layout_id"]),
+            )
+            for shape in [json.loads(r["polygon_json"])]
+        ]
+        media = db.execute("SELECT * FROM media WHERE id = ?", (batch["media_id"],)).fetchone()
+        return {
+            "id": batch["id"],
+            "at": batch["capture_ms"] or batch["slot_ms"],
+            "status": batch["status"],
+            "text": reason_text(batch["reason"]),
+            "size": (layout["image_w"], layout["image_h"]),
+            "bays": bays,
+            "photo": media["id"]
+            if media and media["kind"] == "still" and not media["deleted_ms"]
+            else None,
+            "kind": media["kind"] if media else None,
+        }
+
+    def vision_html(problem: str | None) -> str:
+        db = database()
+        try:
+            moment = clock.now(db)
+        except ClockError:
+            moment = None
+        sites = [
+            r
+            for r in db.execute("SELECT * FROM facility ORDER BY name").fetchall()
+            if r["current_layout"]
+        ]
+        asked = request.args.get("site", "")
+        site = next((r for r in sites if r["id"] == asked), sites[0] if sites else None)
+        found, before, s = None, None, None
+        if site and moment:
+            s = snapshot(db, site["id"], moment)
+            number = request.args.get("check", "")
+            wanted = int(number[:9]) if number.isascii() and number.isdecimal() else None
+            rows = db.execute(
+                "SELECT * FROM batch WHERE facility_id = ? AND status <> 'running' "
+                "AND (? IS NULL OR id <= ?) ORDER BY id DESC LIMIT 12",
+                (site["id"], wanted, wanted),
+            ).fetchall()
+            if rows and wanted in (None, rows[0]["id"]):
+                found = picture_of(db, rows[0])
+                older = [r for r in rows[1:] if r["status"] in ("published", "superseded")]
+                before = picture_of(db, older[0]) if older else None
+        changes = {}
+        if found and before:
+            old = {b["id"]: b["state"] for b in before["bays"]}
+            changes = {
+                b["id"]: old.get(b["id"]) for b in found["bays"] if old.get(b["id"]) != b["state"]
+            }
+        return staff_page(
+            "operator/vision.html",
+            moment,
+            problem,
+            sites=sites,
+            site=site,
+            s=s,
+            found=found,
+            before=before,
+            changes=changes,
+            method=METHOD,
+            batches=history(db, site["id"]) if site else [],
+            files=files(db, site["id"]) if site else [],
+            drawing=draw(load_scene(s.facility), s.site, s.bays) if s and s.site else None,
+            labels=LABELS,
+        )
+
+    # ---- bookings and pass check -----------------------------------------
+
+    def bookings_html(problem: str | None) -> str:
+        db = database()
+        try:
+            moment = clock.now(db)
+        except ClockError:
+            moment = None
+        rows = [
+            dict(r)
+            | {"code": passes.show_code(passes.pass_code(config.secret_key, r["id"]))}
+            | {"lapsed": bool(moment and r["status"] == "held" and r["hold_expires_ms"] <= moment)}
+            for r in db.execute(
+                "SELECT a.*, f.name, p.first_checked_ms FROM allocation a "
+                "JOIN facility f ON f.id = a.facility_id "
+                "LEFT JOIN pass_check p ON p.allocation_id = a.id "
+                "ORDER BY a.status IN ('held', 'active') DESC, a.rowid DESC LIMIT 40"
+            )
+        ]
+        plans = db.execute(
+            "SELECT r.*, f.name FROM advance_request r JOIN facility f ON f.id = r.facility_id "
+            "WHERE r.status = 'pending' AND r.window_end_ms > ? "
+            "ORDER BY r.window_start_ms LIMIT 40",
+            (moment or 0,),
+        ).fetchall()
+        return staff_page("operator/bookings.html", moment, problem, rows=rows, plans=plans)
+
+    def check_html(problem: str | None, result: dict | None = None) -> str:
+        db = database()
+        try:
+            moment = clock.now(db)
+        except ClockError:
+            moment = None
+        typed = request.args.get("code", "") if request.method == "GET" else ""
+        return staff_page(
+            "operator/check.html", moment, problem, result=result, typed=typed[:20], phrases=ANSWERS
+        )
+
+    def read_picture(data: bytes) -> str | None:
+        """Read a QR in memory. The picture is not written anywhere by this program."""
+        image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR) if data else None
+        if image is None:
+            raise ApiError(415, "unsupported_media", "Use a JPEG or PNG picture of the pass.")
+        if max(image.shape[:2]) > 1600:
+            k = 1600 / max(image.shape[:2])
+            image = cv2.resize(image, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+        reader = cv2.QRCodeDetector()
+        for trial in (image, cv2.resize(image, None, fx=2, fy=2)):
+            if text := reader.detectAndDecode(trial)[0]:
+                return text
+        return None
+
+    def pass_answer(text: str | None) -> dict:
+        if not text:
+            return {"state": "no_code", **ANSWERS["no_code"]}
+        code = passes.read_code(text)
+        if code is None:
+            return {"state": "unknown", **ANSWERS["unknown"]}
+        db = database()
+        now = clock.now(db)
+        found = passes.check_pass(db, config.secret_key, code, now)
+        answer = {"state": found.state, **ANSWERS[found.state], "code": passes.show_code(code)}
+        if row := found.allocation:
+            name = web.facility(row["facility_id"])["name"]
+            zone = db.execute(
+                "SELECT zone FROM bay WHERE facility_id = ? AND id = ?",
+                (row["facility_id"], row["bay_id"]),
+            ).fetchone()["zone"]
+            end = row["departure_ms"] or row["hold_expires_ms"]
+            answer |= {
+                "bay": row["bay_id"],
+                "zone": zone,
+                "facility": name,
+                "stay_minutes": row["stay_min"],
+                "until": ist_clock(end, now),
+                "arrived": row["status"] == "active",
+                "checked_at": ist_clock(found.checked_ms, now) if found.checked_ms else None,
+            }
+            if found.state == "valid":
+                web.record("check_pass", row["facility_id"], row["bay_id"])
+        return answer
+
+    @app.post("/api/operator/check")
+    @app.post("/operator/check", endpoint="check_pass_action")
+    @operator_only
+    def check_pass_action() -> Response | str:
+        """A typed code, an uploaded picture, or one webcam picture as the whole body."""
+        if not request.path.startswith("/api/"):
+            g.page = check_html
+        web.limited_scan()
+        if request.mimetype.startswith("image/"):
+            return jsonify(pass_answer(read_picture(request.get_data(cache=False))))
+        file = request.files.get("picture")
+        if file and file.filename:
+            text = read_picture(file.read(8 * 1024 * 1024))
+        else:
+            text = web.fields({"code", "picture"}).get("code")
+            if not isinstance(text, str) or not text.strip():
+                raise ApiError(400, "invalid_input", "Type the code or choose a picture.")
+        answer = pass_answer(text)
+        if request.path.startswith("/api/"):
+            return jsonify(answer)
+        return check_html(None, answer)
+
+    def phone_html(problem: str | None) -> str:
+        sites = database().execute("SELECT id, name FROM facility ORDER BY name").fetchall()
+        return staff_page(
+            "operator/phone.html",
+            None,
+            problem,
+            phone=network.phone_status(config),
+            here=network.wifi_addresses(),
+            sites=sites,
+            command=network.COMMAND,
+        )
+
+    staff_get("/operator", "operator_page", operator_html)
+    staff_get("/operator/vision", "vision_page", vision_html)
+    staff_get("/operator/bookings", "bookings_page", bookings_html)
+    staff_get("/operator/check", "check_page", check_html)
+    staff_get("/operator/phone", "phone_link_page", phone_html)
 
     def show_errors_here() -> None:
         if not request.path.startswith("/api/"):
-            g.page = operator_html
+            place = request.form.get("from", "")
+            g.page = {"vision": vision_html, "bookings": bookings_html}.get(place, operator_html)
 
     # ---- images ----------------------------------------------------------
 
@@ -222,7 +474,8 @@ def register(app: Flask, web: SimpleNamespace) -> None:
         image = cv2.imread(str(media_path(row))) if row["kind"] == "still" else None
         if image is None:
             raise ApiError(404, "not_found", "There is no preview for this file.")
-        small = cv2.resize(image, (640, round(640 * image.shape[0] / image.shape[1])))
+        wide = 640 if request.args.get("small") else 1280
+        small = cv2.resize(image, (wide, round(wide * image.shape[0] / image.shape[1])))
         return Response(cv2.imencode(".jpg", small)[1].tobytes(), mimetype="image/jpeg")
 
     @app.delete("/api/operator/media/<int:number>")

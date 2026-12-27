@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 import pytest
 
-from parking import replay
+from parking import network, replay
 from parking.clock import ReplayClock
 from parking.db import set_meta
 from parking.web import create_app
@@ -95,7 +95,7 @@ def test_every_link_on_public_pages_works(client, site):
         assert reply.status_code == 200, path
         if reply.mimetype == "text/html":
             todo += [p for p in re.findall(r'(?:href|src)="(/[^"#]*)"', reply.text)]
-    assert {"/f/demo-lot", "/f/sample-two", "/static/app.js"} <= seen
+    assert {"/f/demo-lot", "/f/sample-two", "/static/js/fresh.js", "/impact"} <= seen
 
 
 # ---- sign and phone ------------------------------------------------------
@@ -161,7 +161,9 @@ def test_unknown_site_opens_no_other(client):
 # ---- QR ------------------------------------------------------------------
 
 
-def test_qr_opens_the_same_site_as_the_sign(config, site):
+def test_qr_opens_the_same_site_as_the_sign(config, site, monkeypatch):
+    monkeypatch.setattr(network, "wifi_addresses", lambda: ["192.168.1.20"])
+    monkeypatch.setattr(network, "answers", lambda host, port: True)
     client = create_app(
         replace(config, public_base_url=PHONE_URL, allowed_hosts=("localhost", "192.168.1.20")),
         lambda: START,
@@ -184,7 +186,8 @@ def test_qr_opens_the_same_site_as_the_sign(config, site):
 def test_no_qr_for_an_address_phones_cannot_open(config, site, url):
     client = create_app(replace(config, public_base_url=url), lambda: START).test_client()
     assert client.get("/f/demo-lot/qr.png", **LOCAL).status_code == 404
-    assert "qr.png" not in text(client, "/f/demo-lot/sign")[1]
+    words, html = text(client, "/f/demo-lot/sign")
+    assert "/qr." not in html and "Phone link" in words
 
 
 # ---- operator ------------------------------------------------------------

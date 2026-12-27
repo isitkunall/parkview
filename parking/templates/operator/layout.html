@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "parts/ui.html" import logo %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/operator.css') }}">{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/map.js') }}"></script><script type="module" src="{{ url_for('static', filename='js/staff.js') }}"></script>{% endblock %}
+{% block look %}staff{% endblock %}
+{% set tabs = [('operator_page', 'Overview'), ('vision_page', 'Vision'), ('bookings_page', 'Bookings'), ('check_page', 'Pass check'), ('phone_link_page', 'Phone link')] %}
+{% block header %}<header class="top"><div class="wrap">{{ logo(url_for('home')) }}
+<nav aria-label="Staff"><ul>{% for page, words in tabs %}<li><a href="{{ url_for(page) }}"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ words }}</a></li>{% endfor %}</ul></nav>
+<div class="end"><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="token" value="{{ token }}"><button class="second">Log out</button></form></div></div></header>{% endblock %}
+{% block attributes %}{% if busy and alive %}data-reload="2" data-from="{{ url_for(request.endpoint if request.method == 'GET' else 'operator_page', **(request.args.to_dict() if request.method == 'GET' else {})) }}"{% endif %}{% endblock %}
+{% block main %}<div class="wrap desk">
+<div class="desk-top"><h1>{% block name %}{% endblock %}</h1>
+<p class="lamp {{ 'off' if not alive else 'work' if busy else 'on' }}">Image checks: <strong>{% if not alive %}stopped{% elif busy %}checking an image…{% else %}ready{% endif %}</strong>{% if not alive %}. Start them in a second window: <code>python -m parking worker</code>{% endif %}</p></div>
+{% if problem %}<p class="error" role="alert" id="problem" tabindex="-1">{{ problem }}</p>
+{% elif done %}<p class="done" role="status">{{ done }}</p>{% endif %}
+{% block desk %}{% endblock %}</div>{% endblock %}
+{% block footer %}<footer class="staff-foot wrap"><p class="soft">Version {{ program }}</p></footer>{% endblock %}

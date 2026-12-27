@@ -16,11 +16,11 @@ def tables(path):
 
 def test_apply_twice(tmp_path):
     path = tmp_path / "a.db"
-    assert migrate(path, "test") == 1
+    assert migrate(path, "test") == 2
     before = tables(path)
     assert migrate(path, "test") == 0
     assert tables(path) == before
-    assert len(before) == 19
+    assert len(before) == 20
 
 
 def test_schema_matches_the_approved_design():
@@ -39,11 +39,11 @@ def test_upgrade_keeps_data_and_makes_backup(tmp_path):
     migrate(path, "test", steps)
     with sqlite3.connect(path) as db:
         db.execute("INSERT INTO facility (id, name) VALUES ('old', 'Old site')")
-    (steps / "002_note.sql").write_text("ALTER TABLE facility ADD COLUMN note TEXT;")
+    (steps / "003_note.sql").write_text("ALTER TABLE facility ADD COLUMN note TEXT;")
     assert migrate(path, "test", steps) == 1
     with sqlite3.connect(path) as db:
         assert db.execute("SELECT id, note FROM facility").fetchall() == [("old", None)]
-    assert "facility" in tables(tmp_path / "before-002.db")
+    assert "facility" in tables(tmp_path / "before-003.db")
 
 
 def test_failed_step_is_undone_completely(tmp_path):
@@ -51,11 +51,11 @@ def test_failed_step_is_undone_completely(tmp_path):
     shutil.copytree(MIGRATIONS, steps)
     migrate(path, "test", steps)
     before = tables(path)
-    (steps / "002_bad.sql").write_text("CREATE TABLE extra (id INTEGER); SELECT * FROM nowhere;")
+    (steps / "003_bad.sql").write_text("CREATE TABLE extra (id INTEGER); SELECT * FROM nowhere;")
     with pytest.raises(sqlite3.OperationalError):
         migrate(path, "test", steps)
     assert tables(path) == before
-    (steps / "002_bad.sql").write_text("CREATE TABLE extra (id INTEGER);")
+    (steps / "003_bad.sql").write_text("CREATE TABLE extra (id INTEGER);")
     assert migrate(path, "test", steps) == 1
 
 

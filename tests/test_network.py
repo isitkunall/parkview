@@ -77,7 +77,8 @@ def test_changed_wifi_address_is_reported(linked, wifi):
     assert network.phone_status(linked) == network.PhoneStatus(True, LINK, None, None)
     wifi[:] = ["192.168.1.77"]
     status = network.phone_status(linked)
-    assert not status.ok and "192.168.1.77" in status.fix and "python -m parking phone" in status.fix
+    assert not status.ok and "192.168.1.77" in status.fix
+    assert "python -m parking phone" in status.fix
     wifi[:] = []
     assert "Wi-Fi" in network.phone_status(linked).problem
 

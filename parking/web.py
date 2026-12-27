@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import logging
 import re
 import secrets
@@ -12,20 +13,22 @@ import time
 from collections.abc import Callable
 from datetime import datetime
 from functools import wraps
+from pathlib import Path
 from types import SimpleNamespace
 
 from flask import Flask, Response, g, jsonify, redirect, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
 from werkzeug.security import check_password_hash
 
-from . import operate, pages, visit
+from . import operate, pages, site, visit
 from . import security as sec
-from .availability import Snapshot, snapshot
+from .availability import Snapshot, plain_name, snapshot
 from .clock import IST, ClockError, clock_for, ist_clock, to_iso, wall_ms
 from .common import ApiError, database
 from .config import Config
 from .db import DatabaseError
 from .intake import IntakeError, store_media
+from .network import on_laptop
 from .route import best_route
 
 log = logging.getLogger("parking")
@@ -46,6 +49,17 @@ SITE_TEXT = {
 }
 VISITOR = re.compile(r"[A-Za-z0-9_-]{43}")
 UPLOAD_LIMIT = 201 * 1024 * 1024
+SCAN_LIMIT = 8 * 1024 * 1024  # one picture of a pass
+STAFF = re.compile(r"/(api/)?operator(/|$)")
+VERSION = Path(__file__).parents[1] / "VERSION.json"
+
+
+def candidate() -> str:
+    """The ID of the installed package. A development copy has none."""
+    try:
+        return json.loads(VERSION.read_text(encoding="utf-8"))["candidate"]
+    except (OSError, ValueError, KeyError):
+        return "development copy"
 
 
 def create_app(config: Config, now: Callable[[], int] = wall_ms) -> Flask:
@@ -53,8 +67,10 @@ def create_app(config: Config, now: Callable[[], int] = wall_ms) -> Flask:
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
     app.json.sort_keys = False
     clock = clock_for(config.mode)
+    program = candidate()
     failed_logins = sec.Limiter(5, 15 * 60_000)
     changes = sec.Limiter(30, 60_000)
+    scans = sec.Limiter(240, 60_000)  # a webcam sends a few pictures each second
 
     def site_text(s: Snapshot) -> str:
         if s.site_status == "available":
@@ -62,6 +78,7 @@ def create_app(config: Config, now: Callable[[], int] = wall_ms) -> Flask:
         return SITE_TEXT[s.site_status]
 
     app.jinja_env.filters.update(
+        plain=plain_name,
         iso=to_iso,
         clock=ist_clock,
         minutes=lambda ms: max(0, ms) // 60_000,
@@ -78,8 +95,16 @@ def create_app(config: Config, now: Callable[[], int] = wall_ms) -> Flask:
         host = request.host.rsplit(":", 1)[0] if ":" in request.host else request.host
         if host.lower() not in config.allowed_hosts:
             raise ApiError(400, "invalid_input", "This address is not allowed.")
+        # D-018: both must say "this laptop". A false Host header alone does not help.
+        if STAFF.match(request.path) and not (on_laptop(host) and on_laptop(request.remote_addr)):
+            raise ApiError(
+                403, "laptop_only", "Staff pages open only on the laptop that runs the website."
+            )
         if request.endpoint == "add_media":
             request.max_content_length = UPLOAD_LIMIT  # each kind has its own lower limit
+        elif request.endpoint == "check_pass_action":
+            request.max_content_length = SCAN_LIMIT
+            request.max_form_memory_size = SCAN_LIMIT
         given = request.cookies.get(sec.VISITOR_COOKIE, "")
         g.visitor = given if VISITOR.fullmatch(given) else None
         g.operator = request.cookies.get(sec.OPERATOR_COOKIE)
@@ -140,6 +165,7 @@ def create_app(config: Config, now: Callable[[], int] = wall_ms) -> Flask:
             title="Something needs attention",
             message=message,
             mode=config.mode,
+            program=program,
             login=code == "login_required",
             again=request.path if request.method == "GET" and status >= 500 else None,
         )
@@ -186,6 +212,10 @@ def create_app(config: Config, now: Callable[[], int] = wall_ms) -> Flask:
     def limited() -> None:
         if wait := changes.take(request.remote_addr or "-", now()):
             raise ApiError(429, "slow_down", "Too many attempts. Please wait.", wait // 1000 + 1)
+
+    def limited_scan() -> None:
+        if wait := scans.take(request.remote_addr or "-", now()):
+            raise ApiError(429, "slow_down", "Too many pictures. Please wait.", wait // 1000 + 1)
 
     def operator_only(view: Callable) -> Callable:
         @wraps(view)
@@ -413,7 +443,9 @@ def create_app(config: Config, now: Callable[[], int] = wall_ms) -> Flask:
     def login_form(status: int, problem: str | None) -> Response:
         session = g.visitor or sec.new_token()
         token = sec.form_token(config.secret_key, session)
-        page = render_template("login.html", token=token, problem=problem, mode=config.mode)
+        page = render_template(
+            "operator/login.html", token=token, problem=problem, mode=config.mode, program=program
+        )
         response = Response(page, status, mimetype="text/html")
         if not g.visitor:
             cookie(response, sec.VISITOR_COOKIE, session, 24 * 3600)
@@ -484,7 +516,7 @@ def create_app(config: Config, now: Callable[[], int] = wall_ms) -> Flask:
         if request.path.startswith("/api/"):
             body = request.get_json()
         else:
-            body = {k: v for k, v in request.form.items() if k not in ("token", "key")}
+            body = {k: v for k, v in request.form.items() if k not in ("token", "key", "from")}
         if not isinstance(body, dict) or not set(body) <= allowed:
             raise ApiError(400, "invalid_input", "The request has fields we do not know.")
         return body
@@ -503,7 +535,7 @@ def create_app(config: Config, now: Callable[[], int] = wall_ms) -> Flask:
         )
 
     def page(template: str, moment: int | None, **values) -> str:
-        return render_template(template, mode=config.mode, now=moment, **values)
+        return render_template(template, mode=config.mode, now=moment, program=program, **values)
 
     web = SimpleNamespace(
         config=config,
@@ -512,6 +544,7 @@ def create_app(config: Config, now: Callable[[], int] = wall_ms) -> Flask:
         current=current,
         facility=facility,
         limited=limited,
+        limited_scan=limited_scan,
         operator_only=operator_only,
         check_form_token=check_form_token,
         cookie=cookie,
@@ -524,6 +557,7 @@ def create_app(config: Config, now: Callable[[], int] = wall_ms) -> Flask:
     pages.register(app, web)
     operate.register(app, web)
     visit.register(app, web)
+    site.register(app, web)
     return app
 
 

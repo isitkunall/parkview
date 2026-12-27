@@ -1,0 +1,12 @@
+{% extends "operator/layout.html" %}
+{% from "parts/ui.html" import staff_token with context %}
+{% block title %}Pass check{% endblock %}
+{% block name %}Check a parking pass{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="{{ url_for('static', filename='js/scan.js') }}"></script>{% endblock %}
+{% block desk %}<div class="check"><section class="camera js-only" data-scan="{{ url_for('check_pass_action') }}" data-api="/api/operator/check" data-token="{{ token }}"><div class="view"><video playsinline muted hidden></video><div class="frame" aria-hidden="true"></div><p data-camera-text>The camera is off.</p></div>
+<div class="row"><button type="button" data-camera>Start camera</button><p class="soft">Pictures are read and thrown away. They are not saved.</p></div></section>
+<section class="stack"><div class="result r-{{ result.state if result else 'none' }}" role="status" aria-live="assertive" data-result>{% if result %}<h2>{{ result.title }}</h2>
+{% if result.bay %}<p class="result-bay">{{ result.bay }} <span>Zone {{ result.zone }}, until {{ result.until }}</span></p>{% endif %}
+{% if result.checked_at and result.state == 'already_checked' %}<p>First checked at {{ result.checked_at }}.</p>{% endif %}<p>{{ result.todo }}</p>{% else %}<h2>Ready</h2><p>Hold the pass in front of the camera, or type its code.</p>{% endif %}</div>
+<form class="sheet stack-s" method="post" action="{{ url_for('check_pass_action') }}">{{ staff_token() }}<label for="pass-code">Pass code</label><div class="row tight"><input id="pass-code" name="code" value="{{ typed }}" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="K7QM-2XWP"{% if typed %} autofocus{% endif %}><button>Check code</button></div></form>
+<form class="sheet stack-s" method="post" enctype="multipart/form-data" action="{{ url_for('check_pass_action') }}">{{ staff_token() }}<label for="pass-picture">Or choose a picture of the pass</label><div class="row tight"><input id="pass-picture" name="picture" type="file" accept="image/jpeg,image/png" required><button class="second">Read picture</button></div></form></section></div>{% endblock %}

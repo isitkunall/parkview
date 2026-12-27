@@ -1,18 +1,28 @@
-<!doctype html>
+{% from "parts/map.html" import defs %}<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Parking{% endblock %}</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
-<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+<meta name="theme-color" content="#2a3138">
+<title>{% block title %}Khaali{% endblock %} | Khaali</title>
+<link rel="icon" href="{{ url_for('static', filename='img/icon.svg') }}">
+<link rel="preload" href="{{ url_for('static', filename='fonts/overpass.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/parts.css') }}">
+{% block styles %}{% endblock %}
+<script src="{{ url_for('static', filename='js/on.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/fresh.js') }}"></script>
+{% block scripts %}{% endblock %}
 {% block head %}{% endblock %}
 </head>
 <body class="{% block look %}{% endblock %}">
-{% if mode == 'replay' %}<p class="mode">Replay – simulated time{% if now %} {{ now|clock(now) }}{% endif %}</p>
+<a class="skip" href="#main">Skip to content</a>
+{{ defs() }}
+{% block header %}{% endblock %}
+{% if mode == 'replay' %}<p class="mode">Demo with stored photos{% if now %}, simulated time {{ now|clock(now) }}{% endif %}</p>
 {% elif mode == 'test' %}<p class="mode">Test data</p>{% endif %}
 <p id="offline" class="offline" role="status" hidden>Connection lost. This page may be out of date.</p>
-<main {% block attributes %}{% endblock %}>{% block main %}{% endblock %}</main>
+<main id="main" {% block attributes %}{% endblock %}>{% block main %}{% endblock %}</main>
+{% block footer %}{% endblock %}
 </body>
 </html>

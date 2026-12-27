@@ -1,0 +1,10 @@
+{% extends "operator/layout.html" %}
+{% block title %}Phone link{% endblock %}
+{% block name %}Phone link{% endblock %}
+{% block desk %}{% if phone.ok %}<p class="done">The website answers on the Wi-Fi address. Phones on the same network can open it.</p>
+<div class="link-grid">{% for r in sites %}<section class="sheet"><h2>{{ r.name|plain }}</h2><img src="{{ url_for('qr', name=r.id, kind='svg') }}" alt="QR code for {{ phone.link }}{{ url_for('phone', name=r.id) }}" width="280" height="280"><p class="url"><strong>{{ phone.link }}{{ url_for('phone', name=r.id) }}</strong></p></section>{% endfor %}</div>
+{% else %}<p class="error">{{ phone.problem }}</p><p class="lead"><strong>What to do:</strong> {{ phone.fix }}</p>{% endif %}
+<section class="sheet stack-s"><h2>If a phone cannot open the link</h2><ol class="steps"><li>Put the phone and this laptop on the same Wi-Fi or hotspot.</li>
+<li>On this laptop open Windows Settings, Network &amp; internet, Wi-Fi, and your network. Choose <strong>Private network</strong>.</li><li>If Windows asks about Python, allow it on private networks.</li><li>College Wi-Fi often stops phones from reaching a laptop. Use a phone hotspot instead.</li></ol>
+<p class="soft">This check runs on the laptop. Only a real phone can prove that Windows lets phones in.</p></section>
+<p class="soft">Addresses of this laptop now: {{ here|join(', ') if here else 'none, not connected' }}. To change the link run <code>{{ command }}</code>. Staff pages never open on the Wi-Fi address.</p>{% endblock %}

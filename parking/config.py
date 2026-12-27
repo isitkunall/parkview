@@ -125,5 +125,5 @@ def address(path: Path) -> int:
     except ConfigError as error:
         print(error)
         return 1
-    print(f"http://{config.host}:{config.port}")
+    print(f"http://127.0.0.1:{config.port}")
     return 0

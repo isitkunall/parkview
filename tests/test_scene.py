@@ -58,7 +58,7 @@ def test_turns_match_the_layout(lot, bay):
         return "straight"
 
     assert first_turn(route.points, 1) == first_turn(way, -1)  # screens count downwards
-    (x, y), (cx, _) = way[-1], drawn.centre(bay)
+    (x, _), (cx, _) = way[-1], drawn.centre(bay)
     side = "left" if cx < x else "right"  # every aisle is driven upwards
     assert way[-1][1] < way[-2][1]
     assert route.steps[-1].endswith(f"on your {side}.")

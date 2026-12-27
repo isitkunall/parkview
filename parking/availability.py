@@ -116,6 +116,11 @@ def _site_status(is_open: bool, fresh: bool, statuses: list[str]) -> str:
     return "full" if all(s in TAKEN for s in statuses) else "none_confirmed"
 
 
+def plain_name(name: str) -> str:
+    """The layout files add a remark for staff. Visitors read it beside the map instead."""
+    return name.removesuffix(" (schematic)")
+
+
 def snapshot(con: sqlite3.Connection, facility: str, now: int) -> Snapshot | None:
     """Current state of one site, or None if the site does not exist.
 
@@ -177,7 +182,7 @@ def snapshot(con: sqlite3.Connection, facility: str, now: int) -> Snapshot | Non
     known = state not in ("unknown", "closed")
     return Snapshot(
         facility=facility,
-        name=site_row["name"],
+        name=plain_name(site_row["name"]),
         site_status=state,
         count=sum(zones.values()) if known else None,
         zones=zones if known else {},

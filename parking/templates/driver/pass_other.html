@@ -1,0 +1,7 @@
+{% extends "driver/layout.html" %}
+{% block title %}Parking pass{% endblock %}
+{% block main %}<div class="wrap message"><div class="inner stack"><div class="empty-bay" aria-hidden="true"></div>
+<h1>This is a parking pass</h1><p class="lead">It belongs to the phone that made the booking. For privacy, nothing else is shown here.</p>
+<p>Is it your booking? Open this website on that phone and choose My booking. If you deleted your cookies, ask staff at the entrance.</p>
+<p class="soft">Pass code: <strong>{{ code }}</strong></p>
+{% if staff %}<p><a class="button" href="{{ url_for('check_page', code=code) }}">Check this pass</a></p>{% endif %}</div></div>{% endblock %}

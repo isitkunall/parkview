@@ -1,0 +1,25 @@
+{% from "parts/ui.html" import shapes %}
+{% macro car(k=1) %}<g{% if k != 1 %} transform="scale({{ k }})"{% endif %}><path class="car-body" d="M-21-6Q-21-9.6-17-9.6H11Q20.500-9.2 20.500 0T11 9.600H-17Q-21 9.600-21 6Z"/><path class="car-glass" d="M8-7.600Q12.500 0 8 7.600L2.500 6.400Q5 0 2.500-6.400ZM-16.500-6.800Q-18.500 0-16.500 6.800L-12.500 6V-6Z"/><path class="car-line" d="M-10-6.200H0M-10 6.200H0"/></g>{% endmacro %}
+{% macro sign_mark(status, x, y, size=17, css='mark') %}<svg x="{{ x - size / 2 }}" y="{{ y - size / 2 }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 16 16"><path class="{{ css }}" d="{{ shapes[status] }}"/></svg>{% endmacro %}
+{% macro scenery(d) %}<rect class="ground" x="-3000" y="-3000" width="6000" height="6000"/>
+{% for r in d.roads %}<path class="kerb" d="{{ r.d }}" stroke-width="{{ r.width + 5 }}"/>{% endfor %}
+{% if not d.plain %}<path class="yard" d="M-108-116H108V116H-108Z"/>{% endif %}
+{% for r in d.roads %}<path class="road" d="{{ r.d }}" stroke-width="{{ r.width }}"/>{% endfor %}
+{% for shape in d.islands %}<polygon class="island" points="{{ shape }}"/>{% endfor %}
+{% for x, y, r in d.plants %}<circle class="leaf" cx="{{ x }}" cy="{{ y }}" r="{{ r }}"/><circle class="leaf-top" cx="{{ x - r * 0.22 }}" cy="{{ y - r * 0.25 }}" r="{{ r * 0.56 }}"/>{% endfor %}
+{% for x, y, a in d.marks %}<path class="arrow-mark" d="M-9 0H8M2.500-5 8 0 2.500 5" transform="translate({{ x }} {{ y }}) rotate({{ a }})"/>{% endfor %}{% endmacro %}
+{% macro bays(d, can=False) %}{% set L, W = d.size %}{% for b in d.bays %}{% set shown = 'own' if b.own else b.status %}
+<g class="bay s-{{ b.status }}{{ ' own' if b.own }}{{ ' can' if can }}" data-bay="{{ b.id }}" data-zone="{{ b.zone }}" data-status="{{ b.status }}" data-label="{{ 'Yours' if b.own else b.label }}"{% if b.note %} data-note="{{ b.note }}"{% endif %}{% if can %} role="button" tabindex="{{ 0 if loop.first else -1 }}" aria-label="{{ b.id }}, Zone {{ b.zone }}, {{ 'your bay' if b.own else b.label }}"{% endif %}>
+<g transform="translate({{ b.x }} {{ b.y }}) rotate({{ b.angle }})"><rect class="floor" x="{{ -L / 2 }}" y="{{ -W / 2 }}" width="{{ L }}" height="{{ W }}" rx="2.500"/><rect class="edge" x="{{ -L / 2 + 1 }}" y="{{ -W / 2 + 1 }}" width="{{ L - 2 }}" height="{{ W - 2 }}" rx="2"/>
+{% if not d.plain %}<path class="line" d="M{{ -L / 2 - 4 }} {{ -W / 2 - 2 }}H{{ L / 2 }}M{{ -L / 2 - 4 }} {{ W / 2 + 2 }}H{{ L / 2 }}"/>{% endif %}
+{% if not b.own and b.status in ('occupied', 'in_use', 'ending_soon', 'overdue') %}<g transform="translate({{ L * 0.19 }} 0)">{{ car(1 if L > 60 else 0.55) }}</g>{% endif %}
+<rect class="ring" x="{{ -L / 2 - 1 }}" y="{{ -W / 2 - 1 }}" width="{{ L + 2 }}" height="{{ W + 2 }}" rx="4"/></g>
+<text class="number" x="{{ b.text[0] }}" y="{{ b.text[1] + 4 }}">{{ b.id }}</text>
+{% if b.own or b.status not in ('occupied', 'in_use', 'ending_soon', 'overdue') %}{{ sign_mark(shown, b.sign[0], b.sign[1]) }}{% elif b.status in ('ending_soon', 'overdue') %}<circle class="badge-spot" cx="{{ b.sign[0] }}" cy="{{ b.sign[1] }}" r="8"/>{{ sign_mark(b.status, b.sign[0], b.sign[1], 11, 'mark on-badge') }}{% endif %}</g>{% endfor %}{% endmacro %}
+{% macro words(d) %}{% for w in d.words %}<text class="word{{ ' zone' if w.big }}" x="{{ w.at[0] }}" y="{{ w.at[1] }}" text-anchor="{{ w.side }}">{{ w.text }}</text>{% endfor %}{% endmacro %}
+{% macro route_line(d, soft=False) %}{% if d.route %}<g class="{{ 'route-soft' if soft else 'route' }}"><path class="route-back" d="{{ d.route }}"/><path class="route-line path" d="{{ d.route }}"/></g><circle class="start" cx="{{ d.entrance[0] }}" cy="{{ d.entrance[1] }}" r="5.500"/>{% endif %}{% endmacro %}
+{% macro defs() %}<svg class="patterns" width="0" height="0" aria-hidden="true"><defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#5f6a70"/><rect width="3" height="7" fill="#454f55"/></pattern></defs></svg>{% endmacro %}
+{% macro carpark(d, name, can=False, soft=True, tools=True, css='', core=None) %}<div class="carpark {{ css }}" data-map{% if d.core != d.view %} data-core="{{ core or d.core }}"{% endif %}>
+<svg class="map" viewBox="{{ d.view }}" {% if can %}role="group"{% else %}role="img"{% endif %} aria-label="Map of {{ name }}. The list of bays has the same information.">{{ scenery(d) }}{{ words(d) }}{{ route_line(d, True) if soft }}{{ bays(d, can) }}{{ route_line(d) if not soft }}</svg>
+{% if tools %}<div class="map-tools"><button type="button" data-zoom="in" aria-label="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="mark" d="M8 3v10M3 8h10"/></svg></button><button type="button" data-zoom="out" aria-label="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="mark" d="M3 8h10"/></svg></button><button type="button" data-zoom="all" aria-label="Show the whole car park"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="mark" d="M2.500 6V2.500H6M10 2.500h3.500V6M13.500 10v3.500H10M6 13.500H2.500V10"/></svg></button></div>{% endif %}
+<div class="tip" aria-hidden="true"></div></div>{% endmacro %}

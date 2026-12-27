@@ -1,0 +1,25 @@
+{% extends "operator/layout.html" %}
+{% from "parts/ui.html" import badge %}
+{% from "parts/ui.html" import staff_token with context %}
+{% from "parts/map.html" import carpark %}
+{% block title %}Operator{% endblock %}
+{% block name %}Operator{% endblock %}
+{% block desk %}{% set off = busy or not alive %}
+{% if not phone.ok %}<p class="warn">{{ phone.problem }} Phones cannot open the website now. <a href="{{ url_for('phone_link_page') }}">See how to fix it</a></p>{% endif %}
+{% if mode == 'replay' %}<section class="bar replay">{% if steps %}<div class="grow"><h2>Replay</h2><p>Snapshot {{ step }} of {{ steps }}. These are stored photos shown at simulated times.</p>
+<progress max="{{ steps }}" value="{{ step }}" aria-label="Snapshots shown"></progress></div>
+<form method="post" action="{{ url_for('replay_next') }}">{{ staff_token() }}<button{% if off or step >= steps %} disabled{% endif %}>Next snapshot</button></form>
+<details class="fold reset"><summary>Start again</summary><form class="stack-s" method="post" action="{{ url_for('replay_reset') }}">{{ staff_token() }}
+<label for="confirm">To start again, type RESET. This deletes replay results and bookings. Photos and layouts stay.</label>
+<input id="confirm" name="confirm" autocomplete="off" required pattern="RESET"><button class="danger"{% if busy %} disabled{% endif %}>Reset replay</button></form></details>
+{% else %}<p>No replay is loaded. Run <code>python -m parking load-replay</code>.</p>{% endif %}</section>{% endif %}
+{% for site in sites %}{% set id = site.row.id %}<section class="site{{ ' quiet' if not site.batches and not loop.first }}">
+<div class="site-head"><h2>{{ site.row.name|plain }}</h2><p>{% if site.s %}<strong>{{ site.s|sitetext }}</strong>{% if site.s.observed_ms %}, image of {{ site.s.observed_ms|clock(now) }}{% endif %}{% endif %}{% if site.camera %}. Camera: <strong>{{ {'online': 'online', 'offline': 'offline', 'never_seen': 'not seen yet'}[site.camera] }}</strong>{% endif %}</p>
+<p class="row"><a class="link" href="{{ url_for('sign', name=id) }}">Entrance sign</a> <a class="link" href="{{ url_for('phone', name=id) }}">Phone page</a> <a class="link" href="{{ url_for('vision_page', site=id) }}">Vision</a></p></div>
+<div class="site-body">{% if site.drawing %}<div class="site-map">{{ carpark(site.drawing, site.row.name|plain, can=True, soft=False) }}</div>{% endif %}
+<div class="site-side"><h3>Bays</h3><p class="soft js-only" data-bay-hint>Choose a bay on the map or here.</p>
+<ul class="bay-list">{% for bay in site.bays %}<li><details class="fold" data-bay-tools="{{ bay.bay_id }}"><summary><strong>{{ bay.bay_id }}</strong> {% if site.s and bay.bay_id in site.s.bays %}{{ badge(site.s.bays[bay.bay_id][0], labels[site.s.bays[bay.bay_id][0]]) }}{% endif %}</summary><div class="stack-s">
+{% if bay.stay %}<form method="post" action="{{ url_for('end_stay', name=bay.stay) }}">{{ staff_token() }}<label for="why-{{ id }}-{{ bay.bay_id }}">Reason for ending this {{ 'hold' if bay.stay_status == 'held' else 'stay' }}</label><div class="row tight"><input id="why-{{ id }}-{{ bay.bay_id }}" name="reason" required minlength="3" maxlength="200"><button class="second">End {{ bay.bay_id }}</button></div></form>{% endif %}
+<form method="post" action="{{ url_for('set_block', name=id, bay=bay.bay_id, action='unblock' if bay.is_blocked else 'block') }}">{{ staff_token() }}<button class="second">{{ 'Reopen' if bay.is_blocked else 'Close' }} {{ bay.bay_id }}</button></form></div></details></li>{% endfor %}</ul></div>
+<div class="site-checks"><h3>Recent checks</h3>{% if site.batches %}<ul class="list">{% for b in site.batches[:6] %}<li><span>{{ b.at|clock(now) }}</span> <span>{% if b.status == 'published' %}<strong>Published</strong>, {{ b.decided }} of {{ b.bays }} bays decided{% elif b.status == 'superseded' %}<strong>Saved as history</strong>, a newer image is in use{% elif b.status == 'running' %}<strong>Checking…</strong>{% else %}<strong class="bad">Failed</strong>, {{ b.text }}{% endif %}</span></li>{% endfor %}</ul>{% else %}<p>No checks yet.</p>{% endif %}</div></div></section>
+{% else %}<p>No car park has been set up yet.</p>{% endfor %}{% endblock %}

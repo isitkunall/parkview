@@ -1,0 +1,5 @@
+{% macro pass_ticket(b, s, ticket, now, ticking=False) %}<article class="ticket" aria-label="Parking pass"><div class="stub"><p>{{ s.name }}</p><div class="stub-row"><p class="bay">{{ b.bay_id }}</p><p class="zone">Zone {{ s.site.bays[b.bay_id].zone }}</p></div></div>
+<dl class="facts"><div><dt>{{ 'Held until' if b.status == 'held' else 'Planned end' }}</dt><dd>{{ (b.hold_expires_ms if b.status == 'held' else b.departure_ms)|clock(now) }}</dd></div>
+<div><dt>Stay</dt><dd>{{ b.stay_min }} min</dd></div></dl>
+<div class="tear"></div>
+<div class="proof">{{ ticket.qr|safe }}<div class="stack-s"><p class="code">{{ ticket.code }}</p><p class="soft">Show this to staff if they ask.</p></div></div></article>{% endmacro %}
