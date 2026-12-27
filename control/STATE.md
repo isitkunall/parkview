@@ -8,7 +8,7 @@ Revision • S-102, 2026-12-27, Git branch `khaali-3`. Last completed • 102. N
 - **077 and 096 are BLOCKED** by 074. **042 is OPEN-HW.**
 
 - **Website redesign, 078 to 095: done.** Before and after, journeys and the ten questions: [docs/redesign/result.md](../docs/redesign/result.md). Rulings: [docs/redesign/log.md](../docs/redesign/log.md). The branch is not merged into `main`.
-- **Installed copy on the laptop:** BaySense 3.1, build `1544b810921c`, since 2026-12-27, at the user's request. 10 bays, 20 observations, 10 photos, 2 planned visits and 5 audit lines were kept. The 3.0 folder is the way back. The phone link is not set up.
+- **Installed copy on the laptop:** BaySense 3.1, build `1544b810921c`, since 2026-12-27, at the user's request. 10 bays, 20 observations, 10 photos, 2 planned visits and 5 audit lines were kept. The 3.0 folder is the way back. The phone link is set to this laptop's Wi-Fi address. The desktop shortcut BaySense opens `C:\b7\Start-BaySense.ps1`, which starts the site and the browser. Real phones are still untested (074).
 
 ## Needed from the team
 1. Rehearse docs/demo.md with two phones and a projector. Write the times and problems in evidence/074.md.
