@@ -83,6 +83,18 @@ def test_hero_ends_with_the_finished_map(client, edge, still):  # noqa: F811
         context.close()
 
 
+def test_home_works_without_scripts(client, edge):  # noqa: F811
+    with service(client.application) as base:
+        context = edge.new_context(base_url=base, java_script_enabled=False)
+        page = context.new_page()
+        page.goto("/")
+        expect(page.locator(".plan").first).to_be_visible()
+        assert page.locator(".shot").evaluate("e => getComputedStyle(e).opacity") == "0"
+        page.get_by_role("button", name="See the bays").click()
+        expect(page).to_have_url(re.compile("/f/demo-lot"))
+        context.close()
+
+
 # ---- find ----------------------------------------------------------------
 
 

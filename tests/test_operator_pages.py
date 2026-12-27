@@ -77,6 +77,22 @@ def test_every_staff_page_opens(staff):
             assert f'href="{other}"' in reply.text
 
 
+def test_every_link_on_staff_pages_works(staff):
+    seen, todo = set(), ["/operator"]
+    while todo:
+        path = todo.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        reply = staff.get(path, **LOCAL)
+        # The made-up photo of this test has a row but no file.
+        made_up = path.startswith("/api/operator/media/1/preview")
+        assert reply.status_code == (404 if made_up else 200), path
+        if reply.mimetype == "text/html" and path.startswith("/operator"):
+            todo += re.findall(r'(?:href|src)="(/[^"#]*)"', reply.text.replace("&amp;", "&"))
+    assert {"/operator/vision", "/operator/bookings", "/operator/check"} <= seen
+
+
 def test_pages_without_any_check(config, con):
     add_layouts(con)
     client = create_app(config, lambda: START + MIN).test_client()

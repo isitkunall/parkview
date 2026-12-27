@@ -1,0 +1,25 @@
+{
+ "opening": {
+  "frames": 481,
+  "median_ms": 16.7,
+  "p95_ms": 16.9,
+  "over_50_ms": 1,
+  "worst_ms": 66.7
+ },
+ "/": {
+  "busy_percent": 0.17,
+  "running_animations": 0
+ },
+ "/f/demo-lot": {
+  "busy_percent": 0.16,
+  "running_animations": 0
+ },
+ "/f/demo-lot/sign": {
+  "busy_percent": 0.27,
+  "running_animations": 0
+ },
+ "reduced motion": {
+  "running_animations": 0,
+  "caption": "Ten bays from one camera photo, 5 March 2013, 07:10. PKLot dataset."
+ }
+}

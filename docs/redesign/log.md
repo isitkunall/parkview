@@ -12,3 +12,7 @@ Plan: [plan.md](plan.md). A ruling is a small decision made while building, with
 - 083 Ruling: an open page brings in a new result within 30 seconds and keeps the visitor's choice. Cost: one small request every 30 seconds.
 - 087 Ruling: the picture of a pass is read by OpenCV on the laptop, not in the browser. Cost: none, the laptop is the server.
 - 090 Ruling: the hero shows one stored check from the calibration photos, and the map below it shows the current state. Cost: a visitor may compare the two.
+- 090 Ruling: no special stop for a hidden tab, because the opening ends by itself after about 8 seconds. Cost: none seen.
+- 093 Ruling: on phones the results table becomes blocks with every number. Cost: a longer page.
+- 094 Ruling: several planned tests have shorter names or were joined. The list of journeys in result.md uses the real names. Cost: none.
+- Final review: self-review by Claude. A team member should review before the branch is merged.
