@@ -6,7 +6,7 @@ Group B7, BMSIT&M. A student prototype that runs on one Windows laptop. The webs
 
 |Choose a bay|Entrance sign|What the camera check decided|
 |---|---|---|
-|![Map with bays and booking panel](docs/images/lot.png)|![Sign with 9 spaces, arrows and QR](docs/images/sign.png)|![Photo with outlines and scores](docs/images/vision.png)|
+|![Map with bays and booking panel](docs/images/lot.png)|![Sign with 7 spaces, arrows and QR](docs/images/sign.png)|![Photo with outlines and scores](docs/images/vision.png)|
 
 ## What it does, and what it does not
 
