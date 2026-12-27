@@ -95,3 +95,8 @@ ID,Phase,Task,Requires,Lead,Status,Revision,Evidence,Blocker,Next action
 094,P10,Full testing,093,PM,PASS,S-094,evidence/094.md,,Real devices in 074
 095,P10,Release 2.0 and guides,094,PM,PASS,S-095,evidence/095.md,,Next 096
 096,P10,Gate • Redesign,"078, 079, 080, 081, 082, 083, 084, 085, 086, 087, 088, 089, 090, 091, 092, 093, 094, 095",PM,BLOCKED,S-096,evidence/096.md,074,"After 074, review again"
+097,P11,Version 3 design on every page,095,Experience,PASS,S-097,evidence/097.md,,Next 098
+098,P11,"QR scanner, sign and pass",097,Experience,PASS,S-098,evidence/098.md,,Real devices in 074
+099,P11,"Booking, navigation and staff check-in",097,Platform,PASS,S-099,evidence/099.md,,Next 100
+100,P11,Version 3 testing,"097, 098, 099",PM,PASS,S-100,evidence/100.md,,Real devices in 074
+101,P11,Release 3.0,100,PM,PASS,S-101,evidence/101.md,,Next 074 with real devices
