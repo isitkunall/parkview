@@ -3,7 +3,7 @@
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/operator.css') }}">{% endblock %}
 {% block scripts %}<script type="module" src="{{ url_for('static', filename='js/map.js') }}"></script><script type="module" src="{{ url_for('static', filename='js/staff.js') }}"></script>{% endblock %}
 {% block look %}staff{% endblock %}
-{% set tabs = [('operator_page', 'Overview'), ('vision_page', 'Vision'), ('bookings_page', 'Bookings'), ('check_page', 'Pass check'), ('phone_link_page', 'Phone link')] %}
+{% set tabs = [('operator_page', 'Overview'), ('vision_page', 'Vision'), ('bookings_page', 'Bookings'), ('check_page', 'Scan a pass'), ('phone_link_page', 'Phone link')] %}
 {% block header %}<header class="top"><div class="wrap">{{ logo(url_for('home')) }}
 <nav aria-label="Staff"><ul>{% for page, words in tabs %}<li><a href="{{ url_for(page) }}"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ words }}</a></li>{% endfor %}</ul></nav>
 <div class="end"><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="token" value="{{ token }}"><button class="second">Log out</button></form></div></div></header>{% endblock %}
@@ -14,4 +14,4 @@
 {% if problem %}<p class="error" role="alert" id="problem" tabindex="-1">{{ problem }}</p>
 {% elif done %}<p class="done" role="status">{{ done }}</p>{% endif %}
 {% block desk %}{% endblock %}</div>{% endblock %}
-{% block footer %}<footer class="staff-foot wrap"><p class="soft">Version {{ program }}</p></footer>{% endblock %}
+{% block footer %}<footer class="staff-foot"><div class="wrap"><p>Version {{ program }}</p></div></footer>{% endblock %}

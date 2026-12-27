@@ -1,39 +1,39 @@
 {% extends "website/layout.html" %}
-{% from "parts/map.html" import carpark, scenery, words, bays, car %}
-{% from "parts/ui.html" import age %}
-{% block title %}Find an empty bay before you drive in{% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='vendor/gsap.min.js') }}" defer></script><script type="module" src="{{ url_for('static', filename='js/hero.js') }}"></script><script type="module" src="{{ url_for('static', filename='js/map.js') }}"></script>{% endblock %}
+{% from "parts/map.html" import carpark %}
+{% from "parts/ui.html" import age, icon, search_strip %}
+{% block title %}Find your space{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/map.js') }}"></script>{% endblock %}
 {% block look %}home{% endblock %}
 {% block main %}
-<section class="hero on-dark"><div class="hero-grid">
-<div class="hero-words stack"><h1>Know which bay is empty before you drive in.</h1>
-<p class="lead">A camera photo every few minutes shows which bays have a car. Pick an empty one on the map, hold it for five minutes, and follow the route.</p></div>
-<figure class="stage" data-stage><svg class="map" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A real camera photo of a car park turns into a map. {{ hero.empty }} of its 10 bays are empty.">
-<g class="plan"><g transform="{{ hero.place }}">{{ scenery(hero.drawing) }}{{ words(hero.drawing) }}{{ bays(hero.drawing) }}
-<path class="drive drive-edge" d="{{ hero.drive }}" fill="none"/><path class="drive" d="{{ hero.drive }}" fill="none"/><g class="mover" data-end="{{ hero.target }}">{{ car() }}</g></g></g>
-<image class="shot" href="{{ url_for('static', filename='img/hero.jpg') }}" width="1280" height="720"/>
-<g class="outlines">{% for b in hero.bays %}<polygon class="o-{{ b.status }}" points="{{ b.photo }}" data-plan="{{ b.plan }}"/>{% endfor %}</g></svg>
-<figcaption><span data-caption>Ten bays from one camera photo, {{ hero.taken }}. PKLot dataset.</span> <button type="button" class="second" data-replay hidden>Play again</button></figcaption></figure></div>
-<form class="bay-bar" action="{{ url_for('start') }}" method="get"><div class="cell"><label for="bar-site">Car park</label><select id="bar-site" name="site">{% for s in sites %}<option value="{{ s.facility }}">{{ s.name }}</option>{% endfor %}</select></div>
-<div class="cell"><label for="bar-when">When</label><select id="bar-when" name="when"><option value="now">I am arriving now</option><option value="later">I am planning a visit</option></select></div>
-<div class="cell"><label for="bar-stay">How long</label><select id="bar-stay" name="stay">{% for m in stays %}<option value="{{ m }}"{% if m == 60 %} selected{% endif %}>{{ {30: '30 minutes', 60: '1 hour', 120: '2 hours', 240: '4 hours'}[m] }}</option>{% endfor %}</select></div>
-<div class="cell go"><button class="big-button"{% if not sites %} disabled{% endif %}>See the bays</button></div></form></section>
+<section class="hero on-dark"><div class="wrap hero-grid">
+<div class="say">
+<h1><span class="l1">Find your</span> <span class="l2">space.</span> <span class="l3">Skip the search.</span></h1>
+<p class="lead">See which bays are empty before you drive in. Hold one for five minutes, then follow the route on your phone.</p>
+<p class="acts"><a class="button big" href="{{ url_for('start') }}">Find parking {{ icon('go') }}</a> <a class="button second big" href="{{ url_for('scan') }}">{{ icon('scan') }} Scan the entrance QR</a></p>
+</div>
+<div class="scene">
+<svg class="bay-lines" viewBox="0 0 700 700" fill="none" aria-hidden="true"><path d="M60 690 190 40M330 690 392 40M610 690 596 40" stroke-width="9"/><path d="M190 40H596" stroke-width="7"/></svg>
+<figure class="shot"><img src="{{ url_for('static', filename='img/garage.webp') }}" width="1600" height="1200" alt="A black car parked in a wide, almost empty garage"></figure>
+<div class="board" aria-hidden="true"><span>Zone B</span><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h36M29 5l13 11-13 11"/></svg></div>
+<div class="device phone"><img src="{{ url_for('static', filename='img/screen-route.webp') }}" width="780" height="1688" alt="Khaali on a phone: the route from the entrance to bay B02"></div>
+<div class="pass-move"><div class="pass" role="img" aria-label="Sample parking pass for bay B02, zone B, held until 10:10"><div class="pass-main"><p class="pass-top"><b>Khaali</b> Parking pass</p><p class="pass-bay">B02</p><p class="pass-facts"><span>Zone B</span><span>Held until 10:10</span></p></div><div class="pass-stub"><span>Sample</span></div></div></div>
+</div></div>
+<div class="wrap strip-row">{{ search_strip(sites, now, stays) }}</div></section>
 
-{% if first %}<section class="now wrap"><div class="now-map">{% if drawing %}<a href="{{ url_for('phone', name=first.facility) }}" aria-label="Open the map of {{ first.name }}">{{ carpark(drawing, first.name, tools=False) }}</a>{% endif %}</div>
-<div class="now-words stack"><h2>{{ first.name }}</h2><p class="now-count">{{ first|sitetext }}</p>
-{% if first.observed_ms and first.site_status != 'closed' %}<p class="soft">{{ age(first, now) }}. Spaces can change after the image.</p>{% endif %}
-<p>This is our demonstration car park. Its photos are real, and are replayed at set times.</p>
-<p class="row"><a class="button" href="{{ url_for('phone', name=first.facility) }}">Choose a bay</a> <a class="button second" href="{{ url_for('request_page', name=first.facility) }}">Plan a visit</a></p>
-<ul class="list small">{% for s in sites[1:] %}<li><a class="link" href="{{ url_for('phone', name=s.facility) }}">{{ s.name }}</a> <span>{{ s|sitetext }}</span></li>{% endfor %}<li><span>Image checks</span> <strong>{{ 'Running' if checking else 'Stopped' }}</strong></li></ul></div></section>
-{% else %}<section class="wrap now"><p>No car park has been set up yet.</p></section>{% endif %}
+{% if first %}{% set known = first.site_status in ('available', 'full', 'none_confirmed') %}<section class="space"><div class="wrap">
+<h2 class="count-line{{ '' if first.site_status == 'available' else ' plain-words' }}">{% if first.site_status == 'available' %}<strong>{{ first.count }}</strong> <span>{{ 'space' if first.count == 1 else 'spaces' }} available{% if first.observed_ms %} at {{ first.observed_ms|clock(now) }}{% endif %}</span>{% else %}{{ first|sitetext }}{% endif %}</h2>
+<div class="lot-row"><div class="lot-photo"><img src="{{ url_for('static', filename='img/three-cars.webp') }}" width="1600" height="983" alt="Three parked cars in a garage" loading="lazy">
+<div class="lot-card stack-s"><h3>{{ first.name }}</h3><p>Our demonstration car park, with stored photos of a real one. {% if known %}{{ age(first, now) }}. A bay can fill after a photo.{% endif %}</p>
+<p class="row"><a class="button dark-button" href="{{ url_for('phone', name=first.facility) }}">Choose a bay {{ icon('go') }}</a> <a class="link" href="{{ url_for('request_page', name=first.facility) }}">Plan a visit</a></p>
+<ul class="list">{% for s in sites[1:] %}<li><a class="link" href="{{ url_for('phone', name=s.facility) }}">{{ s.name }}</a> <span>{{ s|sitetext }}</span></li>{% endfor %}<li><span>Image checks</span> <strong>{{ 'Running' if checking else 'Stopped' }}</strong></li></ul></div></div>
+<div class="lot-live">{% if drawing %}<a href="{{ url_for('phone', name=first.facility) }}" aria-label="Open the map of {{ first.name }} and choose a bay">{{ carpark(drawing, first.name, tools=False) }}</a>{% endif %}</div></div></div></section>
+{% else %}<section class="space"><div class="wrap"><p>No car park has been set up yet.</p></div></section>{% endif %}
 
-<section class="visit on-dark"><div class="wrap"><h2>A visit, from the gate to your bay</h2><ol class="road">
-<li><h3>Scan</h3><p>The code at the entrance opens the map on your phone. No app and no account.</p></li>
-<li><h3>Choose</h3><p>Green bays were empty in the newest photo. Tap one, or let us choose.</p></li>
-<li><h3>Hold</h3><p>The bay is yours in this app for five minutes, and you get a pass.</p></li>
-<li><h3>Park</h3><p>Follow the drawn route. Tell us when you are in, and when you leave.</p></li></ol></div></section>
-
-<section class="honest wrap"><div><h2>How far can you trust it?</h2><p class="claim">Of 100 bays we called empty, about {{ study.precision|round|int }} were empty. On a sunny day with hard shadows, only {{ study.days[2].precision|int }}.</p></div>
-<div class="stack"><p>We tested on {{ study.photos }} photos from three days that the program had never seen. When a photo is unclear, the bay is marked unsure and nobody is sent there.</p><p>A photo is also a moment in the past. A bay can fill before you reach it, so always look before you park.</p>
-<p class="row"><a class="link" href="{{ url_for('impact') }}">See all results, good and bad</a> <a class="link" href="{{ url_for('how') }}">How the camera decides</a></p></div></section>
+<section class="visit on-dark"><div class="wrap">
+<h2>Three moves.<br>Then you are parked.</h2>
+<article class="move"><figure><img src="{{ url_for('static', filename='img/gate.webp') }}" width="1400" height="1050" alt="Garage entrance with yellow and black kerb stripes" loading="lazy"></figure><div><h3>Scan at the gate</h3><p>Stop safely and scan the code on the entrance sign. It opens this car park on your phone. No app, no account.</p><p class="aside">No phone? The sign shows the free count and an arrow to each zone.</p></div></article>
+<article class="move flip"><figure><img src="{{ url_for('static', filename='img/phone-hand.webp') }}" width="1400" height="934" alt="A phone in a passenger's hand inside a car" loading="lazy"></figure><div><h3>Hold an empty bay</h3><p>Choose one on the plan, or take the one nearest the entrance. It is held for five minutes and you get a pass with a short code.</p><p class="aside">There is no barrier. Another car can still park there, and then you get a new bay.</p></div></article>
+<article class="move"><figure><img src="{{ url_for('static', filename='img/aisle.webp') }}" width="2400" height="1600" alt="A garage aisle with warm light" loading="lazy"></figure><div><h3>Follow the drawn route</h3><p>Short directions and one line, from the entrance to your bay. Tell Khaali when you have parked and when you leave.</p><p class="aside">The route is a drawing. It does not follow your car.</p></div></article>
+<p class="after"><a class="button big" href="{{ url_for('how') }}">See each step on a phone {{ icon('go') }}</a></p>
+</div></section>
 {% endblock %}

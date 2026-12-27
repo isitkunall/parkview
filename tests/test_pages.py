@@ -92,10 +92,13 @@ def test_every_link_on_public_pages_works(client, site):
             continue
         seen.add(path)
         reply = client.get(path, **LOCAL)
+        if path == "/start":  # Book Now
+            assert (reply.status_code, reply.headers["Location"]) == (302, "/f/demo-lot")
+            continue
         assert reply.status_code == 200, path
         if reply.mimetype == "text/html":
             todo += [p for p in re.findall(r'(?:href|src)="(/[^"#]*)"', reply.text)]
-    assert {"/f/demo-lot", "/f/sample-two", "/static/js/fresh.js", "/impact"} <= seen
+    assert {"/f/demo-lot", "/f/sample-two", "/static/js/fresh.js", "/technology", "/scan"} <= seen
 
 
 # ---- sign and phone ------------------------------------------------------

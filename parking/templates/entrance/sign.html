@@ -7,6 +7,7 @@
 {% block look %}sign {{ theme }}{% endblock %}
 {% set known = s.site_status in ('available', 'full', 'none_confirmed') %}
 {% block attributes %}data-reload="30"{% if known %} data-valid-for="{{ s.valid_for_s }}"{% endif %}{% endblock %}
+{% block header %}{% endblock %}
 {% block main %}
 <header class="sign-top"><h1>{{ s.name }}</h1><button type="button" class="full second" data-full hidden>Full screen</button></header>
 <section class="answer">
@@ -21,8 +22,9 @@
 {% if known %}<div class="when-expired"><p class="words">Availability unknown</p><p>Drive with care.</p></div>{% endif %}
 </section>
 {% if drawing and known %}<section class="sign-map advice" aria-label="Map">{{ carpark(drawing, s.name, tools=False) }}</section>{% endif %}
-<aside class="scan">{% if link %}<h2>Choose your bay on your phone</h2><img src="{{ url_for('qr', name=s.facility, kind='svg') }}" alt="QR code for {{ link }}" width="330" height="330"><p class="url">{{ link|replace('http://', '') }}</p><p>Scan only when safely stopped</p>
+<aside class="scan">{% if link %}<h2>Scan to Book &amp; Navigate</h2><img src="{{ url_for('qr', name=s.facility, kind='svg') }}" alt="QR code for {{ link }}" width="330" height="330"><p class="url">{{ link|replace('http://', '')|replace('https://', '') }}</p><p>Car park code: <strong>{{ s.facility }}</strong></p><p>Scan only when safely stopped</p>
 {% else %}<h2>{{ 'Follow the arrows' if s.site_status == 'available' else 'No QR code now' }}</h2><p>{{ 'Phone link is not set up.' if not phone.link else 'Phone link has stopped.' }} Staff: open Phone link on the laptop.</p>{% endif %}</aside>
 <footer>{% if s.observed_ms and s.site_status != 'closed' %}<p>{{ age(s, now) }}. Spaces can change after the image.</p>{% endif %}
 {% if s.last_attempt == 'failed' %}<p class="warn">Latest update failed</p>{% endif %}</footer>
 {% endblock %}
+{% block footer %}{% endblock %}

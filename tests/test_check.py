@@ -148,3 +148,30 @@ def test_no_camera_shows_typed_code(app, con):
         expect(page.locator("[data-result] h2")).to_have_text("Valid pass")
 
     browse(app, work)
+
+
+def test_live_camera_reads_the_sign(app, tmp_path):
+    """The camera is simulated with a film of the sign. A real phone is a separate check."""
+    with service(app) as base, sync_playwright() as play:
+        grey = cv2.imdecode(np.frombuffer(picture(f"{base}/f/demo-lot"), np.uint8), 0)
+        frame = np.full((480, 640), 120, np.uint8)
+        frame[40:440, 120:520] = cv2.resize(grey, (400, 400), interpolation=0)
+        rest = np.full(480 * 640 // 2, 128, np.uint8).tobytes()
+        film = tmp_path / "sign.y4m"
+        film.write_bytes(
+            b"YUV4MPEG2 W640 H480 F10:1 Ip A1:1 C420jpeg\n"
+            + (b"FRAME\n" + frame.tobytes() + rest) * 10
+        )
+        browser = play.chromium.launch(
+            channel="msedge",
+            args=[
+                "--use-fake-ui-for-media-stream",
+                "--use-fake-device-for-media-stream",
+                f"--use-file-for-fake-video-capture={film}",
+            ],
+        )
+        page = browser.new_context(base_url=base).new_page()
+        page.goto("/scan")
+        page.get_by_role("button", name="Start camera").click()
+        expect(page).to_have_url(f"{base}/f/demo-lot", timeout=15000)
+        browser.close()

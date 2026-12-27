@@ -1,5 +1,8 @@
-{% macro pass_ticket(b, s, ticket, now, ticking=False) %}<article class="ticket" aria-label="Parking pass"><div class="stub"><p>{{ s.name }}</p><div class="stub-row"><p class="bay">{{ b.bay_id }}</p><p class="zone">Zone {{ s.site.bays[b.bay_id].zone }}</p></div></div>
-<dl class="facts"><div><dt>{{ 'Held until' if b.status == 'held' else 'Planned end' }}</dt><dd>{{ (b.hold_expires_ms if b.status == 'held' else b.departure_ms)|clock(now) }}</dd></div>
-<div><dt>Stay</dt><dd>{{ b.stay_min }} min</dd></div></dl>
-<div class="tear"></div>
-<div class="proof">{{ ticket.qr|safe }}<div class="stack-s"><p class="code">{{ ticket.code }}</p><p class="soft">Show this to staff if they ask.</p></div></div></article>{% endmacro %}
+{# The digital pass. The QR holds only the pass code, or a link with it. #}
+{% macro pass_ticket(b, s, ticket, now, go=True) %}{% set held = b.status == 'held' %}<article class="ticket" aria-label="Parking pass"><div class="main"><div class="from"><p><strong>Khaali</strong> {{ s.name }}</p><p class="state">{{ 'Held' if held else 'Parked' }}</p></div>
+<div class="bay-row"><p class="bay">{{ b.bay_id }}</p><p class="zone">Zone {{ s.site.bays[b.bay_id].zone }}</p></div>
+<dl class="facts"><div><dt>{{ 'Arrive by' if held else 'Arrived' }}</dt><dd>{{ (b.hold_expires_ms if held else b.checked_in_ms)|clock(now) }}</dd></div>
+<div><dt>Stay</dt><dd>{{ b.stay_min }} min</dd></div>
+<div><dt>{{ 'Pass is valid until' if held else 'Planned end' }}</dt><dd>{{ (b.hold_expires_ms if held else b.departure_ms)|clock(now) }}</dd></div>
+<div><dt>Booked at</dt><dd>{{ b.held_ms|clock(now) }}</dd></div></dl></div>
+<div class="stub">{{ ticket.qr|safe }}<p class="code">{{ ticket.code }}</p><p class="show">Your booking code. Show it to staff if they ask.</p>{% if held and go %}<a class="button dark-button" href="{{ url_for('my_route') }}">Navigate to {{ b.bay_id }}</a>{% endif %}</div></article>{% endmacro %}

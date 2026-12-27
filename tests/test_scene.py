@@ -58,9 +58,9 @@ def test_turns_match_the_layout(lot, bay):
         return "straight"
 
     assert first_turn(route.points, 1) == first_turn(way, -1)  # screens count downwards
-    (x, _), (cx, _) = way[-1], drawn.centre(bay)
-    side = "left" if cx < x else "right"  # every aisle is driven upwards
-    assert way[-1][1] < way[-2][1]
+    (x0, y0), (x, y), (cx, cy) = way[-2], way[-1], drawn.centre(bay)
+    assert x > x0 and abs(y - y0) < 1  # every aisle is driven from left to right
+    side = "right" if (x - x0) * (cy - y) - (y - y0) * (cx - x) > 0 else "left"
     assert route.steps[-1].endswith(f"on your {side}.")
 
 
@@ -69,7 +69,7 @@ def test_bays_are_passed_in_the_same_order(lot, bay):
     drawn = scene.load_scene("demo-lot")
     zone = [b for b in BAYS if b[0] == bay[0]]
     from_layout = sorted(zone, key=lambda b: best_route(lot.site, [b]).metres)
-    from_drawing = sorted(zone, key=lambda b: -drawn.centre(b)[1])
+    from_drawing = sorted(zone, key=lambda b: drawn.centre(b)[0])
     assert from_layout == from_drawing
 
 
@@ -96,7 +96,7 @@ def test_drawing_shows_status_own_and_route(lot):
     # The line ends at the mouth of the bay, not in the middle of the car.
     end = points(picture["route"])[-1]
     x, y = scene.load_scene("demo-lot").centre("B02")
-    assert 20 < abs(end[0] - x) < 60 and abs(end[1] - y) < 25
+    assert 20 < abs(end[1] - y) < 60 and abs(end[0] - x) < 25
     plain = scene.draw(scene.load_scene("demo-lot"), lot.site, lot.bays)
     assert plain["route"] == "" and not any(b["own"] for b in plain["bays"])
 

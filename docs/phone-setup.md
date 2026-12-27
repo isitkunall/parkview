@@ -1,6 +1,6 @@
 # Phones, QR code and Wi-Fi
 
-Tasks 048 and 079 • 2026-12-27
+Tasks 048, 079 and 098 • 2026-12-27
 
 ## Connect a phone
 
@@ -34,6 +34,31 @@ Tasks 048 and 079 • 2026-12-27
 |---|---|---|
 |Car park, booking, pass, route, website pages|Yes|Yes|
 |Staff pages (`/operator`)|**No, always refused**|Yes, at `http://127.0.0.1:8000/operator`|
+
+## Which scanner works where
+
+|Way to scan|Phone on the Wi-Fi link (http)|Laptop (`127.0.0.1`)|
+|---|---|---|
+|The phone's own camera app, pointed at the entrance sign|**Yes. This is the main way**|–|
+|**Scan QR** page: live camera and light|No. Browsers allow a page to use the camera only on https or on the laptop itself. The page says so|Yes. A laptop has no light|
+|**Scan QR** page: take or choose a picture|Yes|Yes|
+|**Scan QR** page: type `demo-lot`|Yes|Yes|
+|**Pass check** for staff|No, always refused|Yes: camera, picture or typed code|
+
+The scanner reads pictures on the visitor's own device and does not send them. It accepts only car park codes of this website. A parking pass or another website's code is refused with a reason.
+
+To use the live camera on phones you would need https with a certificate that the phones trust. This project does not set that up.
+
+## Check it with real phones
+
+Write the results in `evidence/074.md`. No automatic test can replace these.
+
+- [ ] Android: camera app reads the sign and opens the car park
+- [ ] iPhone: the same
+- [ ] Phone: **Scan QR** → take a picture of the sign
+- [ ] Phone: hold a bay, open the pass, follow **Navigate**, confirm parking, end
+- [ ] Laptop camera reads the pass from the phone's screen, then **Confirm check-in**
+- [ ] Sign on the projector: the QR is read from 1.5 m, the count from 5 m
 
 ## Limits
 

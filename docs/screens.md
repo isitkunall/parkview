@@ -1,6 +1,22 @@
 # Screens and journeys
 
-> **D-015 replaced the look and the page order.** See [redesign/plan.md](redesign/plan.md). The rules here on colour with a word and an icon, text size, focus and honest wording still hold.
+> **D-019 replaced the look and added screens (version 3).** The journeys, states and wording below still hold.
+
+|Page|Address|What is on it|
+|---|---|---|
+|Home|`/`|Garage photo, phone, ticket and sign; search strip; spaces now; three steps|
+|Find Parking|`/find`|Search strip, car parks, area map|
+|Choose a bay|`/f/demo-lot`|Map with cars, lanes, entrance and exit, legend, nearest bay, stay and summary|
+|Plan a visit|`/f/demo-lot/request`|Time window and stay. Not a reservation|
+|My Booking|`/me`|Pass with QR, time left, change, end|
+|Navigate|`/me/route`|Drawn route, steps, next direction, help if the bay is taken|
+|How It Works|`/how-it-works`|Four steps. The phone changes while you scroll|
+|Technology|`/technology`|One checked photo, test results, trips saved, what we do not claim|
+|Scan QR|`/scan`|Camera, light, picture, typed code|
+|Entrance sign|`/f/demo-lot/sign`|Count, zones, arrows, map, QR, image time|
+|Pass check|`/operator/check`|Camera, picture or code, then **Confirm check-in**|
+
+![Homepage](images/home.png)
 
 Task 017 • snapshot `S-017` • approved in R1, 2026-12-26 • calls are in [api.md](api.md)
 

@@ -1,12 +1,2 @@
 {% extends "base.html" %}
-{% from "parts/ui.html" import logo %}
-{% set links = [('find', 'Find parking'), ('how', 'How it works'), ('impact', 'Impact'), ('help', 'Help')] %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/website.css') }}">{% endblock %}
-{% macro menu() %}<ul>{% for page, words in links %}<li><a href="{{ url_for(page) }}"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ words }}</a></li>{% endfor %}</ul>{% endmacro %}
-{% block header %}<header class="top"><div class="wrap">{{ logo(url_for('home')) }}
-<nav class="wide" aria-label="Main">{{ menu() }}</nav>
-<div class="end"><a class="button second" href="{{ url_for('mine') }}">My booking</a>
-<details class="menu"><summary class="button second">Menu</summary><nav aria-label="Menu">{{ menu() }}</nav></details></div></div></header>{% endblock %}
-{% block footer %}<footer class="bottom"><div class="wrap"><div class="stack-s"><p><strong>Computer Vision Empty Parking Lot Slot Detection and Emissions Minimizer</strong></p>
-<p>Student project by Group B7, BMS Institute of Technology and Management, Bengaluru. This is a demonstration. It does not run a real car park.</p></div>
-<ul><li><a href="{{ url_for('about') }}">About and credits</a></li><li><a href="{{ url_for('help') }}">Help</a></li><li><a href="{{ url_for('login_page') }}">Staff login</a></li></ul></div></footer>{% endblock %}

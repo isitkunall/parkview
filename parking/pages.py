@@ -52,13 +52,15 @@ def register(app: Flask, web: SimpleNamespace) -> None:
         s = web.current(name)
         mine = web.visitor_view(name, s)
         booking = mine["booking"]
-        route = to_zone(s.site, best_route(s.site, s.offerable)) if s.offerable else None
+        nearest = best_route(s.site, s.offerable) if s.offerable else None
+        route = to_zone(s.site, nearest)
         own = booking["bay_id"] if booking and booking["facility_id"] == name else None
         return web.page(
             "driver/facility.html",
             s.now,
             s=s,
             route=route,
+            near=nearest.bay if nearest and not booking else "",  # a suggestion, D-019
             drawing=draw(load_scene(name), s.site, s.bays, None if own else route, own)
             if s.site
             else None,

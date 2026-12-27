@@ -147,6 +147,22 @@ D-001 and D-007 to D-010 were approved with design R1 on 2026-12-26. D-002 to D-
 - **Still true:** the Wi-Fi link is plain http. Use a private hotspot for the demonstration.
 - **Affects:** security.md, manual.md, 079, 095.
 
+## D-019 • Version 3: Concept A in the real website
+- **Status:** Approved by the user on 2026-12-27, who chose Concept A and ordered the full build.
+- **Choice:**
+  1. New look on every page: black, ivory and gold, a real garage photo, wide bold type (Archivo). Status colours appear only on the map. This replaces the look of D-015.
+  2. A search strip under the opening picture: car park, date, time and stay. Now opens the map. A later time, up to 24 hours ahead, opens the advance request.
+  3. The camera photo with outlines moved from the homepage to the new Technology page, which also takes over the Impact page. `/impact` leads there.
+  4. The car park drawing is turned: cars drive from left to right. Bays, lanes, distances and routes in the layout did not change.
+  5. The map marks the nearest bay that can be offered. This is only a suggestion. It holds nothing, and D-016 still applies.
+  6. A public scanner at `/scan` reads entrance codes. Pictures are read in the browser and never sent. The server accepts only its own car park links and names.
+  7. Staff can confirm a check-in from the pass check. It uses the same rules as the visitor's "I have parked", works once, and is written to the audit list.
+  8. GSAP was removed. Motion uses CSS and small scripts.
+- **Alternatives:** Concept B as the whole design (the user chose A, with parts of B); scanning on the server (would send pictures from a visitor's camera).
+- **Risk:** at check-in staff confirm that the car is let in, not that it stands in the bay. A photo still decides if a bay is empty.
+- **Tests changed:** the ones that named the old homepage outlines, the old driving direction, old labels and old colours. Each still checks the same rule. No limit was made weaker.
+- **Affects:** design.md, screens.md, api.md, manual.md, phone-setup.md, credits.md, 097 to 101. Nothing in detection, database or booking rules.
+
 ## Questions for the team or guide
 
 |Question|Who answers|Needed by|

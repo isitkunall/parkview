@@ -13,7 +13,8 @@ from .test_bookings import Phone
 from .test_pages import operator
 
 PUBLIC = {
-    "/", "/start", "/find", "/how-it-works", "/impact", "/help", "/about",
+    "/", "/start", "/find", "/how-it-works", "/technology", "/impact", "/scan", "/api/scan",
+    "/help", "/about",
     "/healthz", "/readyz", "/favicon.ico",
     "/me", "/me/route", "/pass/<code>", "/operator/login",
     "/api/facilities", "/api/me", "/api/device/time",

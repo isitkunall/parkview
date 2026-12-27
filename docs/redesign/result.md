@@ -1,5 +1,7 @@
 # Redesign result: before and after
 
+> This page describes version 2.0. Version 3.0 replaced the look: see D-019 in [decisions.md](../decisions.md) and [v3.md](v3.md).
+
 Task 095 • 2026-12-27 • version 2.0 • tests and limits are in [evidence/094.md](../../evidence/094.md)
 
 ## 1. Before and after

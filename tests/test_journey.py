@@ -87,7 +87,7 @@ def test_map_with_only_a_keyboard(visit):
     page = visit(viewport={"width": 1366, "height": 768})
     page.locator(".map .bay").first.focus()
     seen = set()
-    for key in ("ArrowUp", "ArrowUp", "ArrowRight", "ArrowDown"):
+    for key in ("ArrowRight", "ArrowRight", "ArrowDown", "ArrowLeft"):
         page.keyboard.press(key)
         seen.add(page.evaluate("document.activeElement.dataset.bay"))
     assert seen == {"A02", "A03", "B03", "B02"}
@@ -114,7 +114,7 @@ def test_book_without_scripts(visit, con):
     page.get_by_label("How many minutes").fill("45")
     press(page, "Hold a space")
     expect(page.locator(".held .bay")).to_have_text("B02")
-    page.get_by_role("link", name="Show the route").click()
+    page.get_by_role("link", name="Navigate to").click()
     expect(page.locator(".steps")).to_contain_text("B02")
     press(page, "I have parked in B02")
     press(page, "Extend")
@@ -177,7 +177,7 @@ def test_old_image_disables_choice(visit, con):
 def hold(page, bay):
     on_map(page, bay).tap()
     page.locator("[data-hold]").click()
-    page.get_by_role("link", name="Show the route").click()
+    page.get_by_role("link", name="Navigate to").click()
     expect(page.get_by_role("heading", level=1)).to_contain_text(bay)
 
 

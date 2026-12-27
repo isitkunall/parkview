@@ -2,7 +2,7 @@
 
 Group B7, BMSIT&M. A student prototype that runs on one Windows laptop. The website is called **Khaali** ("empty"). It checks a photo of a small car park every 5 minutes, shows free spaces on an entrance screen, and lets visitors choose a bay on their phone.
 
-![Homepage: a camera photo becomes a map with a route to an empty bay](docs/images/home.png)
+![Homepage: garage photo with a phone, a parking pass and a zone sign](docs/images/home.png)
 
 |Choose a bay|Entrance sign|What the camera check decided|
 |---|---|---|
@@ -25,7 +25,7 @@ Group B7, BMSIT&M. A student prototype that runs on one Windows laptop. The webs
 Stop it, unpack this version beside it, open PowerShell in the **new** folder and run this. Your passphrase, bookings and results come with you. The old folder still works.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\upgrade.ps1 -Old C:\b7\b7-parking-d8a46a103c82
+powershell -ExecutionPolicy Bypass -File scripts\upgrade.ps1 -Old C:\b7\b7-parking-fd3f99946bf2
 ```
 
 ## Set up (once)
@@ -76,6 +76,8 @@ This starts the image checker and the web pages together. Press Ctrl+C to stop b
 |Staff, only on this laptop|<http://127.0.0.1:8000/operator>|
 |Entrance sign|<http://127.0.0.1:8000/f/demo-lot/sign>|
 |Car park and booking|<http://127.0.0.1:8000/f/demo-lot>|
+|Scan an entrance code|<http://127.0.0.1:8000/scan>|
+|Check a parking pass (staff)|<http://127.0.0.1:8000/operator/check>|
 
 ## Open it on a phone
 

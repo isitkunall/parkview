@@ -1,7 +1,7 @@
 // Draws a route line once from its start to its end.
 export function drawLine(group) {
   group.classList.remove("drawing");
-  for (const line of group.querySelectorAll("path")) {
+  for (const line of group.querySelectorAll(".route-back, .route-line")) {
     const long = Math.ceil(line.getTotalLength());
     line.style.setProperty("--long", long);
     line.style.strokeDasharray = long;

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from datetime import datetime
 from types import SimpleNamespace
 
 from flask import Flask, Response, g, jsonify, redirect, request, url_for
@@ -11,6 +12,7 @@ from flask import Flask, Response, g, jsonify, redirect, request, url_for
 from . import bookings, passes
 from . import security as sec
 from .availability import LABELS, Snapshot
+from .clock import IST
 from .common import ApiError, database
 from .network import phone_base
 from .operate import parse_time
@@ -265,15 +267,19 @@ def register(app: Flask, web: SimpleNamespace) -> None:
     def request_html(name: str, problem: str | None) -> str:
         s = web.current(name)
         low, high = (s.now + ahead for ahead in bookings.AHEAD_MS)
+        low, high = low + 60_000 - low % 60_000, high - high % 60_000  # whole minutes
+        begin, end = (datetime.fromtimestamp(m / 1000, IST).isoformat() for m in (low, high))
+        asked = (request.form.get("window_start") or request.args.get("when") or "")[:16]
         return web.page(
             "driver/request.html",
             s.now,
             s=s,
             stays=STAYS,
             stay=wanted_stay(bookings.STAY),
-            low=low + 60_000 - low % 60_000,  # whole minutes, never too early
-            high=high - high % 60_000,
+            low=low,
+            high=high,
             limits=bookings.STAY,
+            when=asked if begin[:16] <= asked <= end[:16] else begin[:16],
             problem=problem,
             **form_values(),
         )

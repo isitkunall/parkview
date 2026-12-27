@@ -73,6 +73,11 @@ def look(page, name, widths=WIDTHS):
     for width, height in widths:
         page.set_viewport_size({"width": width, "height": height})
         page.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")
+        # Entrances run once. The finished page is judged, not a moment on the way.
+        page.evaluate(
+            "for (const a of document.getAnimations())"
+            " if (a.timeline === document.timeline) a.finish()"
+        )
         found += [f"{name} at {width}: {problem}" for problem in page.evaluate(AUDIT)]
         if folder := os.environ.get("SCREENS"):
             page.screenshot(path=Path(folder) / f"{name}-{width}.png", full_page=True)
@@ -193,7 +198,7 @@ def test_sign_words_are_large(page, con, words):
 def test_website_and_staff_pages_at_every_width(page, con):
     show(con, START, vacant=["A03"])
     problems = []
-    for name in ("find", "how-it-works", "impact", "help", "about"):
+    for name in ("find", "how-it-works", "technology", "scan", "help", "about"):
         page.goto(f"/{name}")
         problems += look(page, name)
     login(page)

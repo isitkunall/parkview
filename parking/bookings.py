@@ -235,20 +235,26 @@ def _same_version(row: sqlite3.Row, expected: int) -> None:
         raise ApiError(409, "version_changed", "Your stay already changed. Check the new time.")
 
 
-def check_in(
-    con: sqlite3.Connection, visitor: int, name: str, expected: int, now: int
-) -> tuple[int, dict]:
-    row = _own(con, visitor, name)
+def _arrive(con: sqlite3.Connection, row: sqlite3.Row, now: int) -> dict:
+    """Start the stay of a hold that still counts."""
     if row["status"] == "expired":
         raise _hold_ended(row, now)
     if row["status"] != "held":
         raise ApiError(409, "wrong_state", "This booking is not waiting for arrival.")
-    _same_version(row, expected)
     leaves = now + row["stay_min"] * MIN
     answer = _change(con, row, status="active", checked_in_ms=now, departure_ms=leaves)
     con.execute("UPDATE facility SET version = version + 1 WHERE id = ?", (row["facility_id"],))
     answer["message"] = f"Your stay is set to end at {ist_clock(leaves, now)}."
-    return 200, answer
+    return answer
+
+
+def check_in(
+    con: sqlite3.Connection, visitor: int, name: str, expected: int, now: int
+) -> tuple[int, dict]:
+    row = _own(con, visitor, name)
+    if row["status"] == "held":
+        _same_version(row, expected)
+    return 200, _arrive(con, row, now)
 
 
 def extend(
@@ -331,6 +337,18 @@ def taken(con: sqlite3.Connection, visitor: int, name: str, now: int) -> tuple[i
     stay = min(row["stay_min"], STAY[1])
     new = _insert_hold(con, visitor, row["facility_id"], route.bay, stay, now)
     return 200, _held(new, route, now, f"{row['bay_id']} is taken. Go to {route.bay}. ")
+
+
+def check_in_by_operator(con: sqlite3.Connection, name: str, now: int) -> sqlite3.Row:
+    """Staff confirm an arrival at the entrance (D-019). The same rules as for the visitor."""
+    with write_tx(con):
+        expire_lapsed(con, now)
+        row = con.execute("SELECT * FROM allocation WHERE id = ?", (name,)).fetchone()
+        if row is None:
+            raise ApiError(404, "not_found", "We could not find that booking.")
+        _arrive(con, row, now)
+        con.execute("INSERT OR IGNORE INTO pass_check VALUES (?, ?)", (name, now))
+    return row
 
 
 def end_by_operator(con: sqlite3.Connection, name: str, now: int) -> sqlite3.Row:

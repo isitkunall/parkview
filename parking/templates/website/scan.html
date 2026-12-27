@@ -1,0 +1,12 @@
+{% extends "website/layout.html" %}
+{% from "parts/ui.html" import icon %}
+{% block title %}Scan the entrance QR{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='vendor/jsQR.js') }}" defer></script><script type="module" src="{{ url_for('static', filename='js/entrance.js') }}"></script>{% endblock %}
+{% block look %}night{% endblock %}
+{% block main %}<div class="wrap scan-page"><section class="viewer js-only" data-scan><div class="view"><video playsinline muted hidden></video><div class="frame" aria-hidden="true"><i></i></div><p data-camera-text role="status">The camera is off.</p></div>
+<div class="row"><button type="button" data-camera>{{ icon('scan') }}<span>Start camera</span></button><button type="button" class="second" data-light aria-pressed="false" hidden>{{ icon('lamp') }}<span>Light on</span></button></div></section>
+<section class="scan-side stack"><h1>Scan the entrance QR</h1><p class="lead">Point the camera at the code on the entrance sign. The car park opens by itself.</p>
+<p class="tell" data-no-camera hidden>This browser does not allow a live camera on this address. Use the button below to take a photo of the sign, or scan it with your phone's own camera app.</p>
+<p class="error" role="alert" id="problem" tabindex="-1" data-problem{% if not problem %} hidden{% endif %}>{{ problem or '' }}</p>
+<div class="js-only"><label class="button second pick-file">{{ icon('picture') }}<span>Choose or take a picture</span><input type="file" accept="image/*" data-picture></label><p class="soft small-print">The picture is read on this device. It is not sent anywhere.</p></div>
+<form class="code-form" action="{{ url_for('scan') }}" method="get"><label for="site-code">Or type the car park code</label><div class="row tight"><input id="site-code" name="code" value="{{ typed }}" required maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="demo-lot"><button>Open</button></div><p class="soft small-print">The code is printed under the QR on the entrance sign.</p></form></section></div>{% endblock %}

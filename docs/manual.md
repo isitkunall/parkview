@@ -1,6 +1,6 @@
 # Manual
 
-Tasks 073 and 095 • 2026-12-27 • setup is in the [README](../README.md)
+Tasks 073, 095 and 101 • 2026-12-27 • setup is in the [README](../README.md)
 
 ## 1. Operator
 
@@ -15,6 +15,7 @@ Tasks 073 and 095 • 2026-12-27 • setup is in the [README](../README.md)
 |Add a photo or clip|Vision: choose the file, its type and the **real time it was taken**, then **Check**|
 |Close a bay|Overview: choose the bay on the map or in the list, then **Close A01**. It is not offered until you reopen it|
 |Check a parking pass|Pass check: laptop camera, a picture, or the typed code|
+|Let a visitor in|After a valid check: **Confirm check-in**. The stay starts now. It works once. A pass that has ended, was cancelled or was used is refused with the reason|
 |Show the QR for phones|Phone link. It also says if the link works|
 |End a stay|Bookings: write a reason, then **End A01**. This is recorded|
 |Delete a file|Vision: **Delete**. It also goes from the backups. Results stay|
@@ -26,9 +27,10 @@ A clip time is when the clip **started**. The last moment of the clip is checked
 ## 2. Visitor
 
 1. Read the sign: number of spaces, then the zone and arrow. **No phone is needed.**
-2. When safely stopped, scan the QR or type the address.
-3. Follow the zone and take the first empty bay. Or tap a green bay on the map, choose how long, and hold it for 5 minutes.
-4. **Show the route** draws the way. It does not follow your car.
+2. When safely stopped, scan the QR with the phone's camera app. Or open **Scan QR** on the website and take a picture, or type the code under the QR.
+   From home, use the search on the homepage: car park, date, time and stay.
+3. Follow the zone and take the first empty bay. Or tap a bay marked empty, choose how long, and hold it for 5 minutes. The map marks the nearest one.
+4. **Navigate** draws the way and shows the next direction. It does not follow your car.
 5. Your pass has a QR and a code. Show it if staff ask.
 6. After parking, press **I have parked**. When you go, press **Leave now**.
 
@@ -98,7 +100,7 @@ Details are in `data\<mode>\logs`. Give the request number from the error, not a
 **To update:** stop the old version. Unpack the new one in another folder and run this there. It makes a backup, installs, and copies settings, bookings and results.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\upgrade.ps1 -Old C:\b7\b7-parking-d8a46a103c82
+powershell -ExecutionPolicy Bypass -File scripts\upgrade.ps1 -Old C:\b7\b7-parking-fd3f99946bf2
 ```
 
 **By hand:** make a backup, copy `config.toml` to the new folder, then `restore` and `migrate`. **To go back,** stop the new version and start the old folder again. Its data was not touched, but later changes are not in it.
@@ -109,6 +111,16 @@ Changes after the last backup are lost if the laptop fails. Copy one backup to a
 
 ```powershell
 .venv\Scripts\python.exe scripts\package.py C:\b7out --wheels
+```
+
+**Commands to go back from version 3 to version 2:** press Ctrl+C in the window of version 3. Then:
+
+```powershell
+Set-Location C:\b7\b7-parking-fd3f99946bf2
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
 ## 6. Data
@@ -147,3 +159,4 @@ All times are UTC in milliseconds. Screens show Indian time. Full definitions ar
 |2026-12-27|Results on unseen days. Guidance without a hold now names a zone (D-013)|
 |2026-12-27|Retention, backup, restore, export, package and start script|
 |2026-12-27|Version 2: new website, choice of bay, pass, route page, phone link, vision page (D-015 to D-018)|
+|2026-12-27|Version 3: new design, search strip, public scanner, nearest bay, check-in by staff, Technology page (D-019)|

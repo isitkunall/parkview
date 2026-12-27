@@ -67,6 +67,7 @@ function book(form) {
     form.querySelector("[data-review]").textContent =
       `${id || "The closest empty bay"}${time}. Held for 5 minutes. Tell us when you have parked.`;
     form.querySelector("[data-hold]").textContent = id ? `Hold ${id}` : "Hold a space";
+    form.querySelector("[data-sum-bay]").textContent = id || "Nearest";
     save(place, [id, field.value]);
     if (bar) {
       bar.querySelector("[data-pick-name]").textContent = id;

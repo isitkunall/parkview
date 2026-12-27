@@ -1,18 +1,20 @@
 {% extends "website/layout.html" %}
-{% from "parts/ui.html" import age %}
+{% from "parts/ui.html" import age, search_strip %}
 {% block title %}Find parking{% endblock %}
-{% block main %}<section class="page-head on-dark"><div class="wrap stack"><h1>Find parking</h1>
-<form class="finder" method="get" action="{{ url_for('find') }}"><div><label for="area">Area or place in Bengaluru</label><input id="area" name="area" type="search" value="{{ area }}" maxlength="60" list="areas" placeholder="Yelahanka"><datalist id="areas">{% for a in areas %}<option value="{{ a }}">{% endfor %}</datalist></div>
-<label class="tick"><input type="checkbox" name="free" value="1"{% if only_free %} checked{% endif %}><span>Only with free bays now</span></label><button>Search</button></form></div></section>
+{% block main %}<section class="page-head on-dark"><div class="wrap stack"><h1>Find parking</h1>{% if problem %}<p class="error" role="alert" id="problem" tabindex="-1">{{ problem }}</p>{% endif %}
+{{ search_strip(all_sites, now, stays, request.args.get('site', '')) }}</div></section>
 <div class="wrap find"><div class="stack">
 {% if nothing %}<p class="tell">We have no car park near "{{ area }}". No mall is connected yet, but you can try the demonstration.</p>{% endif %}
 <h2>You can use these now</h2>
 {% for s in sites %}<article class="spot live"><div class="stack-s"><h3>{{ s.name }}</h3><p class="now-count">{{ s|sitetext }}</p><p class="soft">{% if s.observed_ms and s.site_status != 'closed' %}{{ age(s, now) }}. {% endif %}Demonstration with stored photos. It has no address in Bengaluru.</p></div>
 <p class="row"><a class="button" href="{{ url_for('phone', name=s.facility) }}">Open the map</a>{% if s.site_status != 'closed' %} <a class="button second" href="{{ url_for('request_page', name=s.facility) }}">Plan a visit</a>{% endif %}</p></article>
 {% else %}<p>No car park has a free bay that we can confirm now. <a href="{{ url_for('find') }}">Show all</a></p>{% endfor %}
-{% if places %}<h2>Real places we looked at</h2><p class="soft">These malls are not connected to this project. We do not know how full they are.</p>
-{% for p in places %}<article class="spot"><div><h3>{{ p.name }}</h3><p>{{ p.areas[0] }}</p></div><p class="unknown">Not connected</p></article>{% endfor %}{% endif %}</div>
-<aside class="geo"><svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Positions of three malls in north Bengaluru"><rect width="100%" height="100%" class="geo-back"/>{% for x in range(0, 401, 80) %}<path class="grid" d="M{{ x }} 0V480"/>{% endfor %}{% for y in range(0, 481, 80) %}<path class="grid" d="M0 {{ y }}H400"/>{% endfor %}
+<div class="geo"><svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Positions of three malls in north Bengaluru"><rect width="100%" height="100%" class="geo-back"/>{% for x in range(0, 401, 80) %}<path class="grid" d="M{{ x }} 0V480"/>{% endfor %}{% for y in range(0, 481, 80) %}<path class="grid" d="M0 {{ y }}H400"/>{% endfor %}
 {% for p in chart.places %}<g transform="translate({{ p.x }} {{ p.y }})"><circle r="9"/><text x="0" y="-18" text-anchor="{{ 'end' if p.x > 260 else 'middle' }}">{{ p.name }}</text><text class="sub" x="0" y="28" text-anchor="{{ 'end' if p.x > 260 else 'middle' }}">Not connected</text></g>{% endfor %}
 <path class="scale" d="M24 452H104M24 446v12M104 446v12"/><text class="sub" x="114" y="457">2 km</text><path class="scale" d="M372 54V22M363 32l9-10 9 10"/><text class="sub" x="372" y="74" text-anchor="middle">North</text></svg>
-<p class="soft">Positions only, on a 2 km grid. Map data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></aside></div>{% endblock %}
+<p class="soft">Positions only, on a 2 km grid. Map data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></div></div>
+<aside class="stack"><h2>Search by area</h2><form class="seek" method="get" action="{{ url_for('find') }}"><div><label for="area">Area or place in Bengaluru</label><input id="area" name="area" type="search" value="{{ area }}" maxlength="60" list="areas" placeholder="Yelahanka"><datalist id="areas">{% for a in areas %}<option value="{{ a }}">{% endfor %}</datalist></div>
+<label class="tick"><input type="checkbox" name="free" value="1"{% if only_free %} checked{% endif %}><span>Only with free bays now</span></label><button class="dark-button">Search</button></form>
+{% if places %}<h3>Real places we looked at</h3><p class="soft">These malls are not connected to this project. We do not know how full they are.</p>
+{% for p in places %}<article class="spot"><div><h3>{{ p.name }}</h3><p>{{ p.areas[0] }}</p></div><p class="unknown">Not connected</p></article>{% endfor %}{% endif %}
+</aside></div>{% endblock %}

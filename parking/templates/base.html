@@ -1,11 +1,12 @@
-{% from "parts/map.html" import defs %}<!doctype html>
+{% from "parts/map.html" import defs %}{% from "parts/ui.html" import logo, icon %}<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2a3138">
+<meta name="theme-color" content="#191919">
 <title>{% block title %}Khaali{% endblock %} | Khaali</title>
 <link rel="icon" href="{{ url_for('static', filename='img/icon.svg') }}">
+<link rel="preload" href="{{ url_for('static', filename='fonts/archivo.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ url_for('static', filename='fonts/overpass.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/parts.css') }}">
@@ -18,11 +19,18 @@
 <body class="{% block look %}{% endblock %}">
 <a class="skip" href="#main">Skip to content</a>
 {{ defs() }}
-{% block header %}{% endblock %}
-{% if mode == 'replay' %}<p class="mode">Demo with stored photos{% if now %}, simulated time {{ now|clock(now) }}{% endif %}</p>
-{% elif mode == 'test' %}<p class="mode">Test data</p>{% endif %}
+{% block header %}{% set links = [('find', 'Find Parking'), ('how', 'How It Works'), ('mine', 'My Booking'), ('technology', 'Technology')] %}
+<header class="top"><div class="wrap">{{ logo(url_for('home')) }}
+<nav class="wide" aria-label="Main"><ul>{% for page, words in links %}<li><a href="{{ url_for(page) }}"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ words }}</a></li>{% endfor %}</ul></nav>
+<div class="end"><a class="button second scan-go" href="{{ url_for('scan') }}" aria-label="Scan QR"{% if request.endpoint == 'scan' %} aria-current="page"{% endif %}>{{ icon('scan') }}<span>Scan QR</span></a>
+<a class="button book-go" href="{{ url_for('start') }}">Book Now</a>
+<details class="menu"><summary class="button second" aria-label="Menu">{{ icon('menu') }}</summary><nav aria-label="Menu"><ul>{% for page, words in links + [('scan', 'Scan QR'), ('start', 'Book Now'), ('help', 'Help')] %}<li><a href="{{ url_for(page) }}"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ words }}</a></li>{% endfor %}</ul></nav></details></div></div></header>{% endblock %}
+{% if mode == 'replay' %}<p class="mode"><span>Demo mode: stored photos{% if now %}, simulated time {{ now|clock(now) }}{% endif %}</span></p>
+{% elif mode == 'test' %}<p class="mode"><span>Test data</span></p>{% endif %}
 <p id="offline" class="offline" role="status" hidden>Connection lost. This page may be out of date.</p>
 <main id="main" {% block attributes %}{% endblock %}>{% block main %}{% endblock %}</main>
-{% block footer %}{% endblock %}
+{% block footer %}<footer class="bottom"><div class="wrap"><div class="stack-s"><p><strong>Computer Vision Empty Parking Lot Slot Detection and Emissions Minimizer</strong></p>
+<p>Student project by Group B7, BMS Institute of Technology and Management, Bengaluru. This is a demonstration. It does not run a real car park.</p></div>
+<ul><li><a href="{{ url_for('about') }}">About and credits</a></li><li><a href="{{ url_for('help') }}">Help</a></li><li><a href="{{ url_for('login_page') }}">Staff login</a></li></ul></div></footer>{% endblock %}
 </body>
 </html>

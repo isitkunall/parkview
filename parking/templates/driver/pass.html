@@ -1,8 +1,8 @@
 {% extends "driver/layout.html" %}
 {% from "driver/ticket.html" import pass_ticket %}
 {% block title %}Parking pass{% endblock %}
-{% block look %}pass-page{% endblock %}
+{% block look %}night pass-page{% endblock %}
 {% block main %}<div class="wrap pass-only stack"><h1 class="visually-hidden">Parking pass for {{ b.bay_id }}</h1>
 {{ pass_ticket(b, s, ticket, now) }}
 {% if b.status == 'held' %}<p>Another car can still park there. Check that the bay is empty before you park.</p>{% endif %}
-<p class="row">{% if b.status == 'held' %}<a class="button" href="{{ url_for('my_route') }}">Show the route</a>{% endif %}<a class="button second" href="{{ url_for('mine') }}">My booking</a></p></div>{% endblock %}
+<p class="row"><a class="button second" href="{{ url_for('mine') }}">My booking</a></p></div>{% endblock %}

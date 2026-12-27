@@ -14,8 +14,9 @@ Task 015 • snapshot `S-015` • approved in R1, 2026-12-26
 
 |Page|Shows|
 |---|---|
-|`GET /`, `/find`, `/how-it-works`, `/impact`, `/help`, `/about`|Website|
-|`GET /start?site=&when=&stay=`|Sends the homepage form to the right page|
+|`GET /`, `/find`, `/how-it-works`, `/technology`, `/help`, `/about`|Website. `/impact` leads to `/technology`|
+|`GET /start?site=&date=&time=&stay=`|Sends the search strip to the map, or to the advance request for a later time. 400 outside the next 24 hours|
+|`GET /scan?code=`|Scanner for entrance codes. With a valid `code` it opens the car park|
 |`GET /f/{facility}`|Phone page|
 |`GET /f/{facility}/sign`|Entrance sign with QR|
 |`GET /f/{facility}/qr.png`, `qr.svg`|Phone link as QR. 404 without a phone link|
@@ -31,6 +32,7 @@ Task 015 • snapshot `S-015` • approved in R1, 2026-12-26
 |`GET /healthz`|200 if the process runs|
 |`GET /readyz`|200, or 503 if database or migrations are not ready. Lists only named checks|
 |`GET /api/facilities`|ID, name, open|
+|`GET /api/scan?code=`|Car park behind an entrance code. 422 `not_ours` or `is_pass`, 404 for an unknown car park (D-019)|
 |`GET /api/f/{facility}/availability`|See below|
 |`GET /api/f/{facility}/route`|Route to the recommended bay, or `null` with a reason|
 
@@ -94,6 +96,7 @@ Task 015 • snapshot `S-015` • approved in R1, 2026-12-26
 |`POST /api/operator/f/{facility}/bays/{id}/block`, `/unblock`|Close or reopen a bay|
 |`POST /api/operator/allocations/{id}/end`|End a stay for support, with a reason|
 |`POST /api/operator/check`|Check a pass: `code`, or a `picture` that is read and not kept (D-017)|
+|`POST /api/operator/check-in`|Start the stay of a held bay: `code`. Works once, and is audited (D-019)|
 
 In live mode the replay calls return 409 `wrong_mode`. While a batch runs, a second request returns 409 `batch_running`.
 

@@ -43,7 +43,8 @@ REASONS = {
 
 
 ANSWERS = {  # what staff see for each result of a pass check
-    "valid": {"title": "Valid pass", "todo": "Let the car in. Show the driver the bay."},
+    "valid": {"title": "Valid pass", "todo": "Let the car in, then confirm the check-in."},
+    "checked_in": {"title": "Checked in", "todo": "The stay has started. Show the driver the bay."},
     "already_checked": {
         "title": "Already checked",
         "todo": "Someone used this pass before. Ask the driver to show the live page.",
@@ -360,6 +361,8 @@ def register(app: Flask, web: SimpleNamespace) -> None:
                 "stay_minutes": row["stay_min"],
                 "until": ist_clock(end, now),
                 "arrived": row["status"] == "active",
+                "can_confirm": row["status"] == "held"
+                and found.state in ("valid", "already_checked"),
                 "checked_at": ist_clock(found.checked_ms, now) if found.checked_ms else None,
             }
             if found.state == "valid":
@@ -387,6 +390,28 @@ def register(app: Flask, web: SimpleNamespace) -> None:
         if request.path.startswith("/api/"):
             return jsonify(answer)
         return check_html(None, answer)
+
+    @app.post("/api/operator/check-in")
+    @app.post("/operator/check-in", endpoint="confirm_check_in")
+    @operator_only
+    def confirm_check_in() -> Response | str:
+        """Staff start the stay of a checked pass. A second try is refused, never repeated."""
+        if not request.path.startswith("/api/"):
+            g.page = check_html
+        web.limited_scan()
+        text = web.fields({"code"}).get("code")
+        code = passes.read_code(text) if isinstance(text, str) else None
+        db = database()
+        now = clock.now(db)
+        found = passes.find_pass(db, config.secret_key, code, now) if code else None
+        if found is None or found.allocation is None:
+            raise ApiError(404, "not_found", "That is not a pass of this website.")
+        row = bookings.check_in_by_operator(db, found.allocation["id"], now)
+        web.record("check_in", row["facility_id"], row["bay_id"])
+        result = pass_answer(code) | {"state": "checked_in", **ANSWERS["checked_in"]}
+        if request.path.startswith("/api/"):
+            return jsonify(result)
+        return check_html(None, result)
 
     def phone_html(problem: str | None) -> str:
         sites = database().execute("SELECT id, name FROM facility ORDER BY name").fetchall()

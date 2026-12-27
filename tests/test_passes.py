@@ -122,7 +122,7 @@ def test_owner_sees_the_pass(site, app):
     held = one.hold()
     code = passes.show_code(code_of(site))
     page = one.client.get(f"/pass/{code}", **LOCAL).text
-    for words in (code, held["bay"], "Zone B", "Test demo-lot", "10:05", "Show the route"):
+    for words in (code, held["bay"], "Zone B", "Test demo-lot", "10:05", "Navigate to"):
         assert words in page
     assert "Another car can still park there" in page
 

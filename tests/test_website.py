@@ -40,13 +40,14 @@ def test_homepage_uses_the_live_result(client, con):
     assert "1 space available" in text(client, "/")[0]
 
 
-def test_hero_shows_one_stored_result(client):
+def test_technology_shows_one_stored_result(client):
     check = json.loads((ROOT / "parking/data/hero.json").read_text(encoding="utf-8"))
-    _, html = text(client, "/")
-    outlines = re.findall(r'<polygon class="o-(\w+)" points="([^"]+)"', html)
+    words, html = text(client, "/technology")
+    photo = html[html.index("img/hero.jpg") : html.index("img/sunny.jpg")]
+    outlines = re.findall(r'<polygon class="p-(\w+)"', photo)
     assert len(outlines) == len(check["bays"]) == 10
     empty = [b for b in check["bays"].values() if b["state"] == "vacant"]
-    assert sum(s == "available" for s, _ in outlines) == len(empty) == 6
+    assert outlines.count("vacant") == len(empty) == 6 and "6 of 10 bays empty" in words
     layout = json.loads((ROOT / "layouts/demo-lot.json").read_text(encoding="utf-8"))
     assert set(check["bays"]) == {b["id"] for b in layout["bays"]}
 
@@ -65,7 +66,7 @@ def test_booking_bar_opens_the_right_page(client):
 
 
 @pytest.mark.parametrize("still", [False, True])
-def test_hero_ends_with_the_finished_map(client, edge, still):  # noqa: F811
+def test_hero_ends_with_the_finished_picture(client, edge, still):  # noqa: F811
     with service(client.application) as base:
         context = edge.new_context(
             base_url=base, reduced_motion="reduce" if still else "no-preference"
@@ -73,12 +74,11 @@ def test_hero_ends_with_the_finished_map(client, edge, still):  # noqa: F811
         page, errors = context.new_page(), []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto("/")
-        if still:
-            expect(page.get_by_role("button", name="Play animation")).to_be_visible()
-        else:
-            expect(page.locator("[data-caption]")).to_contain_text("route leads", timeout=12000)
-            page.wait_for_timeout(3200)
-        assert page.locator(".shot").evaluate("e => getComputedStyle(e).opacity") == "0"
+        page.wait_for_timeout(300 if still else 1800)
+        parts = page.locator(".shot, .phone, .board, .pass-move").evaluate_all(
+            "all => all.map(e => [getComputedStyle(e).opacity, getComputedStyle(e).transform])"
+        )
+        assert parts == [["1", "none"]] * 4  # everything lies in its place
         assert errors == []
         context.close()
 
@@ -88,9 +88,8 @@ def test_home_works_without_scripts(client, edge):  # noqa: F811
         context = edge.new_context(base_url=base, java_script_enabled=False)
         page = context.new_page()
         page.goto("/")
-        expect(page.locator(".plan").first).to_be_visible()
-        assert page.locator(".shot").evaluate("e => getComputedStyle(e).opacity") == "0"
-        page.get_by_role("button", name="See the bays").click()
+        expect(page.locator(".shot img")).to_be_visible()
+        page.get_by_role("button", name="Search availability").click()
         expect(page).to_have_url(re.compile("/f/demo-lot"))
         context.close()
 
@@ -103,8 +102,9 @@ def test_find_by_area(client):
     assert "The Galleria Mall" in words and "Orion Mall Rajajinagar" not in words
     words, _ = text(client, "/find?area=Mysuru")
     assert 'no car park near "Mysuru"' in words and "Test demo-lot" in words
-    words, _ = text(client, "/find?free=1")
-    assert "Test demo-lot" in words and "Test sample-two" not in words
+    _, html = text(client, "/find?free=1")
+    found = " ".join(re.findall(r'<article class="spot live">.*?</article>', html, re.S))
+    assert "Test demo-lot" in found and "Test sample-two" not in found
 
 
 def test_real_malls_never_get_a_number(client):
@@ -143,7 +143,7 @@ def test_impact_numbers_equal_the_stored_evidence(client):
         if "-90%-" in t and len(d) == 2 and d["guided"]["bay"] and d["unguided"]["bay"]
     ]
     assert sorted(saved)[len(saved) // 2] == study["saving"]["90%"]["median"] == 0
-    words, _ = text(client, "/impact")
+    words, _ = text(client, "/technology")
     for value in (
         study["precision"],
         study["days"][2]["precision"],
@@ -155,7 +155,7 @@ def test_impact_numbers_equal_the_stored_evidence(client):
 
 
 def test_no_carbon_or_popularity_claims(client):
-    for path in ("/", "/find", "/how-it-works", "/impact", "/help", "/about"):
+    for path in ("/", "/find", "/how-it-works", "/technology", "/help", "/about"):
         words = text(client, path)[0].lower()
         for claim in (
             "kg co",
@@ -197,7 +197,7 @@ def test_everything_is_stored_on_the_laptop():
             r'(?:src|<link[^>]*href)="([^"]+)"', file.read_text(encoding="utf-8")
         ):
             assert link.startswith("{{ url_for("), (file, link)
-    for name in ("fonts/overpass.woff2", "fonts/overpass-LICENSE.txt", "vendor/gsap.min.js"):
+    for name in ("fonts/overpass.woff2", "fonts/overpass-LICENSE.txt", "vendor/jsQR.js"):
         assert (STATIC / name).stat().st_size > 1000
 
 

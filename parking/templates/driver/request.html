@@ -2,6 +2,7 @@
 {% from "parts/ui.html" import stay_field %}
 {% block title %}Plan a visit{% endblock %}
 {% block scripts %}<script type="module" src="{{ url_for('static', filename='js/booking.js') }}"></script>{% endblock %}
+{% block look %}night{% endblock %}
 {% block main %}<div class="wrap plan"><div class="stack">
 <h1>Plan a visit to {{ s.name }}</h1>
 {% if problem %}<p class="error" role="alert" id="problem" tabindex="-1">{{ problem }}</p>{% endif %}
@@ -10,9 +11,9 @@
 <p class="warn">This is a request. It does not reserve a space.</p>
 <form class="sheet stack" method="post" action="{{ url_for('ask_ahead', name=s.facility) }}"><input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="key" value="{{ key }}">
 <div><label for="when">Arrive from (Indian time)</label>
-<input id="when" name="window_start" type="datetime-local" required min="{{ (low|forminput)[:16] }}" max="{{ (high|forminput)[:16] }}" value="{{ (low|forminput)[:16] }}" aria-describedby="when-help"><p class="soft" id="when-help">You then have 30 minutes to arrive. Up to 24 hours ahead.</p></div>
+<input id="when" name="window_start" type="datetime-local" required min="{{ (low|forminput)[:16] }}" max="{{ (high|forminput)[:16] }}" value="{{ when }}" aria-describedby="when-help"><p class="soft" id="when-help">You then have 30 minutes to arrive. Up to 24 hours ahead.</p></div>
 <div>{{ stay_field(stay, stays, limits) }}</div>
 <button class="big-button">Send request</button></form>{% endif %}
 <p><a class="link" href="{{ url_for('phone', name=s.facility) }}">Back to {{ s.name }}</a></p></div>
-<aside class="plan-steps"><h2>What happens next</h2><ol class="steps"><li>You get a private code.</li><li>You arrive in your 30 minutes and open My booking.</li><li>We check the newest image. If a bay is empty, we hold it for you.</li></ol></aside></div>
+<aside class="plan-steps"><img src="{{ url_for('static', filename='img/aisle.webp') }}" width="2400" height="1600" alt="A garage aisle with warm light"><div class="plan-card"><h2>What happens next</h2><ol class="steps numbers"><li><span>You get a private code.</span></li><li><span>You arrive in your 30 minutes and open My booking.</span></li><li><span>We check the newest image. If a bay is empty, we hold it for you.</span></li></ol></div></aside></div>
 {% endblock %}

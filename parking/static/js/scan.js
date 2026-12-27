@@ -6,6 +6,7 @@ const box = document.querySelector("[data-scan]");
 const button = document.querySelector("[data-camera]");
 const text = document.querySelector("[data-camera-text]");
 const result = document.querySelector("[data-result]");
+const confirm = document.querySelector("[data-confirm]");
 const video = document.querySelector("[data-scan] video");
 let stream = null;
 let last = { code: null, at: 0 };
@@ -30,6 +31,8 @@ function show(r) {
   }
   parts.push(line("p", r.todo));
   result.replaceChildren(...parts);
+  confirm.hidden = !r.can_confirm;
+  confirm.elements.code.value = r.code || "";
 }
 
 function stop(message) {

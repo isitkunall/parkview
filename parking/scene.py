@@ -35,6 +35,7 @@ class Scene:
     marks: list[list[float]] = field(default_factory=list)  # lane arrows: x, y, angle
     words: list[dict] = field(default_factory=list)
     plain: bool = False
+    yard: str = ""  # the paved ground under the bays
 
     def centre(self, bay: str) -> Point:
         return self.bays[bay][0], self.bays[bay][1]
@@ -69,7 +70,7 @@ class Scene:
         """The driving line as an SVG path, with an end at the mouth of the bay if given."""
         points = self.points(path)
         if into:
-            points.append(self.spot(into, -self.size[0] / 2 - 1, 0))
+            points.append(self.spot(into, -self.size[0] / 2 - 3, 0))
         return smooth(points)
 
 
@@ -150,8 +151,8 @@ def draw(
         x, y, angle = scene.bays[name]
         status, note = statuses[name]
         # Text stays upright: the number sits near the lane, the sign or car near the nose.
-        label = scene.spot(name, -scene.size[0] * 0.28, 0)
-        sign = scene.spot(name, scene.size[0] * 0.16, 0)
+        label = scene.spot(name, -scene.size[0] * 0.35, 0)
+        sign = scene.spot(name, scene.size[0] * 0.08, 0)
         bays.append(
             {
                 "id": name,
@@ -173,12 +174,13 @@ def draw(
         "core": " ".join(f"{v:g}" for v in scene.core),
         "size": scene.size,
         "plain": scene.plain,
+        "yard": scene.yard,
         "roads": scene.roads,
         "islands": [" ".join(f"{x:g},{y:g}" for x, y in shape) for shape in scene.islands],
         "plants": scene.plants,
         "marks": scene.marks,
         "words": scene.words,
         "bays": bays,
-        "entrance": scene.nodes[site.entrance],
+        "begin": scene.nodes[route.path[0] if route else site.entrance],
         "route": scene.road(route.path, into) if route else "",
     }

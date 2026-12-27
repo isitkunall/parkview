@@ -1,19 +1,22 @@
-"""The public website: homepage, finding a car park, how it works, impact, help and about."""
+"""The public website: homepage, search, QR scan, how it works, technology, help and about."""
 
 from __future__ import annotations
 
 import json
 import math
+import re
 from datetime import date
 from functools import cache
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import urlsplit
 
-from flask import Flask, Response, redirect, request, url_for
+from flask import Flask, Response, g, jsonify, redirect, request, url_for
 
 from .availability import LABELS
-from .bookings import STAY
+from .bookings import AHEAD_MS, STAY
 from .common import ApiError, database
+from .operate import parse_time
 from .pages import STAYS, wanted_stay
 from .route import SiteMap, best_route
 from .scene import draw, load_scene
@@ -23,7 +26,7 @@ DATA = Path(__file__).parent / "data"
 LAYOUTS = Path(__file__).parents[1] / "layouts"
 DEMO = "demo-lot"
 SAID = {"vacant": "available", "occupied": "occupied", "uncertain": "uncertain"}
-STAGE = (1280, 720)  # the camera photo's size; the plan is scaled to fit it
+LATE_MS = 30 * 60_000  # a search page may stay open for a while before it is sent
 
 
 @cache
@@ -48,61 +51,15 @@ def demo_map() -> SiteMap:
 
 @cache
 def hero() -> dict:
-    """One real check: the photo's outlines, and the same bays on the plan."""
-    check, site, scene = stored("hero"), demo_map(), load_scene(DEMO)
+    """One real check, as outlines on its photo and as the drawn map."""
+    check = stored("hero")
     states = {b: (SAID[v["state"]], None) for b, v in check["bays"].items()}
-    free = [b for b, (status, _) in states.items() if status == "available"]
-    route = best_route(site, free)
-    k = STAGE[1] / scene.view[3]
-    dx = STAGE[0] / 2 - (scene.view[0] + scene.view[2] / 2) * k
-    dy = -scene.view[1] * k
-
-    def on_stage(point: tuple[float, float]) -> str:
-        return f"{point[0] * k + dx:.1f},{point[1] * k + dy:.1f}"
-
-    # Corners in the same order as in the photo: lane side first, so no shape turns inside out.
-    bays = []
-    for name, found in check["bays"].items():
-        photo = found["outline"]
-        plan = min(
-            (_turned(scene.corners(name), n, flip) for n in range(4) for flip in (False, True)),
-            key=lambda c, p=photo: _twist(p, c),
-        )
-        bays.append(
-            {
-                "id": name,
-                "status": states[name][0],
-                "photo": " ".join(f"{x},{y}" for x, y in photo),
-                "plan": " ".join(on_stage(p) for p in plan),
-            }
-        )
-    x, y = scene.centre(route.bay)
     return {
         "taken": check["taken"],
-        "bays": bays,
-        "drawing": draw(scene, site, states),
-        "place": f"translate({dx:.2f} {dy:.2f}) scale({k:.4f})",
-        "drive": f"{scene.road(route.path, route.bay)}L{x:g} {y:g}",
-        "target": route.bay,
-        "empty": len(free),
+        "bays": check["bays"],
+        "drawing": draw(load_scene(DEMO), demo_map(), states),
+        "empty": sum(status == "available" for status, _ in states.values()),
     }
-
-
-def _turned(corners: list, by: int, flip: bool) -> list:
-    line = corners[::-1] if flip else corners
-    return line[by:] + line[:by]
-
-
-def _twist(photo: list, plan: list) -> float:
-    """Small when each side keeps its direction while the shape moves."""
-    total = 0.0
-    for i in range(4):
-        a, b = photo[i], photo[(i + 1) % 4]
-        c, d = plan[i], plan[(i + 1) % 4]
-        one = math.atan2(b[1] - a[1], b[0] - a[0])
-        two = math.atan2(d[1] - c[1], d[0] - c[0])
-        total += 1 - math.cos(one - two)
-    return total
 
 
 def comparison(example: dict) -> dict:
@@ -158,21 +115,74 @@ def register(app: Flask, web: SimpleNamespace) -> None:
             if first and first.site
             else None,
             checking=worker_alive(database(), web.now()),
-            hero=hero(),
-            study=stored("study"),
             stays=STAYS,
         )
 
     @app.get("/start")
     def start() -> Response:
-        """The booking bar on the homepage. It only chooses the right page."""
-        name = request.args.get("site", "")
+        """The search strip and Book Now. It only chooses the right page."""
+        name = request.args.get("site") or DEMO
         web.facility(name)
-        where = "request_page" if request.args.get("when") == "later" else "phone"
-        return redirect(url_for(where, name=name, stay=wanted_stay(STAY)))
+        if not request.args.get("site"):
+            return redirect(url_for("phone", name=name))
+        g.page = find_page
+        where, when = "phone", None
+        if request.args.get("when") == "later":
+            where = "request_page"
+        elif day := request.args.get("date"):
+            moment = parse_time(f"{day}T{request.args.get('time') or '00:00'}")
+            now = web.clock.now(database())
+            if not now - LATE_MS <= moment <= now + AHEAD_MS[1]:
+                raise ApiError(400, "invalid_input", "Choose a time within the next 24 hours.")
+            if moment >= now + AHEAD_MS[0]:
+                where, when = "request_page", f"{day}T{request.args.get('time')}"[:16]
+        return redirect(url_for(where, name=name, stay=wanted_stay(STAY), when=when))
+
+    # ---- entrance QR -----------------------------------------------------
+
+    def read_entrance(text: str) -> str:
+        """The car park in a scanned or typed text. Only our own entrance codes are accepted."""
+        text = text.strip()
+        try:
+            link = urlsplit(text[:200]) if re.match(r"https?://", text, re.I) else None
+        except ValueError:
+            raise ApiError(422, "not_ours", "This is not a Khaali code.") from None
+        if link:
+            if (link.hostname or "") not in web.config.allowed_hosts:
+                raise ApiError(422, "not_ours", "This is not a Khaali code.")
+            if link.path.startswith("/pass/"):
+                raise ApiError(422, "is_pass", "This is a parking pass. Scan the entrance sign.")
+            text = m.group(1) if (m := re.fullmatch(r"/f/([^/]+)/?", link.path)) else ""
+        name = re.sub(r"\s+", "-", text).lower()
+        found = re.fullmatch(r"[a-z0-9-]{1,40}", name) and database().execute(
+            "SELECT id FROM facility WHERE id = ?", (name,)
+        ).fetchone()
+        if not found:
+            raise ApiError(404, "not_found", "No car park has this code.")
+        return found["id"]
+
+    def scan_page(problem: str | None) -> str:
+        return page("scan", problem=problem, typed=(request.args.get("code") or "")[:60])
+
+    @app.get("/scan")
+    def scan() -> Response | str:
+        if not (code := (request.args.get("code") or "").strip()):
+            return scan_page(None)
+        g.page = scan_page
+        return redirect(url_for("phone", name=read_entrance(code)))
+
+    @app.get("/api/scan")
+    def api_scan() -> Response:
+        name = read_entrance(request.args.get("code") or "")
+        return jsonify(
+            facility=name, name=web.facility(name)["name"], open=url_for("phone", name=name)
+        )
 
     @app.get("/find")
     def find() -> str:
+        return find_page(None)
+
+    def find_page(problem: str | None) -> str:
         words = (request.args.get("area") or "").strip()[:60]
         only_free = request.args.get("free") == "1"
         places = stored("places")["places"]
@@ -180,6 +190,9 @@ def register(app: Flask, web: SimpleNamespace) -> None:
         near = [p for p in places if any(low in t.casefold() for t in (p["name"], *p["areas"]))]
         return page(
             "find",
+            problem=problem,
+            stays=STAYS,
+            all_sites=sites(),
             area=words,
             only_free=only_free,
             sites=[s for s in sites() if not only_free or s.site_status == "available"],
@@ -191,29 +204,29 @@ def register(app: Flask, web: SimpleNamespace) -> None:
 
     @app.get("/how-it-works")
     def how() -> str:
-        sunny = stored("sunny")
+        return page("how")
+
+    @app.get("/technology")
+    def technology() -> str:
+        study, sunny = stored("study"), stored("sunny")
+        days = [date.fromisoformat(d["day"]) for d in study["days"]]
         wrong = sum(
             (b["truth"], b["said"]) == ("occupied", "vacant") for b in sunny["bays"].values()
         )
         return page(
-            "how",
+            "technology",
             hero=hero(),
-            hero_check=stored("hero")["bays"],
             sunny=sunny,
             sunny_wrong={1: "one", 2: "two", 3: "three"}.get(wrong, wrong),
-            study=stored("study"),
-        )
-
-    @app.get("/impact")
-    def impact() -> str:
-        study = stored("study")
-        days = [date.fromisoformat(d["day"]) for d in study["days"]]
-        return page(
-            "impact",
             study=study,
             dates=[f"{d.day} {d:%B %Y}" for d in days],
             drives=[e | comparison(e) for e in study["examples"]],
         )
+
+    @app.get("/impact")
+    def impact() -> Response:
+        """The old address of these results."""
+        return redirect(url_for("technology", _anchor="impact"))
 
     @app.get("/help")
     def help() -> str:  # noqa: A001 - the address is /help

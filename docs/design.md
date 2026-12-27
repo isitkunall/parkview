@@ -1,6 +1,17 @@
 # Design system
 
-> **D-015 replaced the look and the page order.** See [redesign/plan.md](redesign/plan.md). The rules here on colour with a word and an icon, text size, focus and honest wording still hold.
+> **D-019 replaced the look (version 3).** The rules below on colour with a word and an icon, text size, focus and honest wording still hold. The colours and the typeface are now these:
+
+|Use|Colour|
+|---|---|
+|Dark pages, main text on light|#191919|
+|Light pages, text on dark|#FFF9EA|
+|Main button, pass, signs|#F5BB42|
+|Bay status|Green, red, orange, blue, grey and purple, **only on the map and its legend**, always with a word or icon|
+
+- Headings: Archivo, wide and bold. Text: Overpass. Both are stored in the project.
+- Motion: one opening per page, and answers to what the visitor does. Nothing repeats without end. All of it stops when the device asks for reduced motion.
+- The values are in `parking/static/css/tokens.css`, and `tests/test_design.py` checks their contrast.
 
 Task 016 • snapshot `S-016` • approved in R1, 2026-12-26
 
