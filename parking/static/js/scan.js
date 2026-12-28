@@ -60,12 +60,14 @@ async function read() {
       headers: { "Content-Type": "image/jpeg", "X-CSRF-Token": box.dataset.token },
       body: await takePicture(),
     });
+    if (!stream) return; // stopped while this picture was being read
     if (reply.status === 401 || reply.status === 403) {
       stop("Log in again, then start the camera.");
       return;
     }
     if (reply.ok) {
       const r = await reply.json();
+      if (!stream) return;
       const again = r.code && r.code === last.code && Date.now() - last.at < QUIET_MS;
       if (r.code) last = { code: r.code, at: Date.now() };
       if (r.state !== "no_code" && !again) show(r);
@@ -74,6 +76,7 @@ async function read() {
       text.textContent = "Waiting a moment.";
     }
   } catch {
+    if (!stream) return;
     text.textContent = "The website does not answer. Trying again.";
   }
   if (stream) setTimeout(read, EVERY_MS);

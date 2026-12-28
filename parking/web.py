@@ -87,6 +87,16 @@ def create_app(config: Config, now: Callable[[], int] = wall_ms) -> Flask:
         forminput=lambda ms: datetime.fromtimestamp(ms / 1000, IST).strftime("%Y-%m-%dT%H:%M:%S"),
     )
 
+    def from_laptop() -> bool:
+        """D-018: both must say "this laptop". A false Host header alone does not help."""
+        host = request.host.rsplit(":", 1)[0] if ":" in request.host else request.host
+        return on_laptop(host) and on_laptop(request.remote_addr)
+
+    @app.context_processor
+    def for_every_page() -> dict:
+        """The menus offer the operator login only where it can open."""
+        return {"staff_here": from_laptop(), "main_lot": site.MAIN}
+
     # ---- every request -------------------------------------------------
 
     @app.before_request
@@ -96,8 +106,7 @@ def create_app(config: Config, now: Callable[[], int] = wall_ms) -> Flask:
         host = request.host.rsplit(":", 1)[0] if ":" in request.host else request.host
         if host.lower() not in config.allowed_hosts:
             raise ApiError(400, "invalid_input", "This address is not allowed.")
-        # D-018: both must say "this laptop". A false Host header alone does not help.
-        if STAFF.match(request.path) and not (on_laptop(host) and on_laptop(request.remote_addr)):
+        if STAFF.match(request.path) and not from_laptop():
             raise ApiError(
                 403, "laptop_only", "Staff pages open only on the laptop that runs the website."
             )

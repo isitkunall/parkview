@@ -175,3 +175,23 @@ def test_live_camera_reads_the_sign(app, tmp_path):
         page.get_by_role("button", name="Start camera").click()
         expect(page).to_have_url(f"{base}/f/b7-lot", timeout=15000)
         browser.close()
+
+
+def test_late_answer_does_not_undo_stop(app):
+    """A picture is still being read when staff stop the camera."""
+
+    def work(page):
+        waiting = []
+        page.route("**/api/operator/check", waiting.append)
+        page.get_by_role("button", name="Start camera").click()
+        for _ in range(100):
+            if waiting:
+                break
+            page.wait_for_timeout(50)
+        page.get_by_role("button", name="Stop camera").click()
+        with page.expect_response("**/api/operator/check"):
+            waiting[0].continue_()
+        page.wait_for_timeout(300)
+        expect(page.locator("[data-camera-text]")).to_have_text("The camera is off.")
+
+    browse(app, work, "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream")

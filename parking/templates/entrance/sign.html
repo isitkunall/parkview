@@ -9,7 +9,7 @@
 {% block attributes %}data-reload="30"{% if known %} data-valid-for="{{ s.valid_for_s }}"{% endif %}{% endblock %}
 {% block header %}{% endblock %}
 {% block main %}
-<header class="sign-top"><h1>{{ s.name }}</h1><button type="button" class="full second" data-full hidden>Full screen</button></header>
+<header class="sign-top"><h1>{{ s.name }}</h1><div class="row sign-tools"><a class="button second full" href="{{ url_for('home') }}">Main website</a><button type="button" class="full second" data-full hidden>Full screen</button></div></header>
 <section class="answer">
 {% if s.site_status == 'available' %}
 <div class="advice"><p class="count"><strong>{{ s.count }}</strong> <span>{{ 'space' if s.count == 1 else 'spaces' }} available</span></p>

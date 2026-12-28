@@ -2,6 +2,8 @@
 
 > **D-019 replaced the look and added screens (version 3).** The journeys, states and wording below still hold.
 
+Every page below is reached by links from the homepage (D-021). The operator login is linked only on the laptop that runs the website.
+
 |Page|Address|What is on it|
 |---|---|---|
 |Home|`/`|Garage photo, phone, ticket and sign; search strip; spaces now; three steps|
@@ -13,7 +15,7 @@
 |How It Works|`/how-it-works`|Four steps. The phone changes while you scroll|
 |Technology|`/technology`|One checked photo, test results, trips saved, what we do not claim|
 |Scan QR|`/scan`|Camera, light, picture, typed code|
-|Entrance sign|`/f/b7-lot/sign`|Count, zones, arrows, map, QR, image time|
+|Entrance sign|`/f/b7-lot/sign`|Count, zones, arrows, map, QR, image time. Main website button, hidden in full screen|
 |Scan a pass|`/operator/check`|Camera, picture or code, then **Confirm check-in**|
 
 ![Homepage](images/home.png)

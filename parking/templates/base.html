@@ -22,15 +22,18 @@
 {% block header %}{% set links = [('find', 'Find Parking'), ('how', 'How It Works'), ('mine', 'My Booking'), ('technology', 'Technology')] %}
 <header class="top"><div class="wrap">{{ logo(url_for('home')) }}
 <nav class="wide" aria-label="Main"><ul>{% for page, words in links %}<li><a href="{{ url_for(page) }}"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ words }}</a></li>{% endfor %}</ul></nav>
-<div class="end"><a class="button second scan-go" href="{{ url_for('scan') }}" aria-label="Scan QR"{% if request.endpoint == 'scan' %} aria-current="page"{% endif %}>{{ icon('scan') }}<span>Scan QR</span></a>
+<div class="end">{% if staff_here %}<a class="staff-go" href="{{ url_for('login_page') }}"{% if request.endpoint == 'login_page' %} aria-current="page"{% endif %}>Operator</a>{% endif %}<a class="button second scan-go" href="{{ url_for('scan') }}" aria-label="Scan QR"{% if request.endpoint == 'scan' %} aria-current="page"{% endif %}>{{ icon('scan') }}<span>Scan QR</span></a>
 <a class="button book-go" href="{{ url_for('start') }}">Book Now</a>
-<details class="menu"><summary class="button second" aria-label="Menu">{{ icon('menu') }}</summary><nav aria-label="Menu"><ul>{% for page, words in links + [('scan', 'Scan QR'), ('start', 'Book Now'), ('help', 'Help')] %}<li><a href="{{ url_for(page) }}"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ words }}</a></li>{% endfor %}</ul></nav></details></div></div></header>{% endblock %}
+<details class="menu"><summary class="button second" aria-label="Menu">{{ icon('menu') }}</summary><nav aria-label="Menu"><ul>{% for page, words in links + [('scan', 'Scan QR'), ('start', 'Book Now'), ('help', 'Help'), ('about', 'About')] %}<li><a href="{{ url_for(page) }}"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ words }}</a></li>{% endfor %}
+<li><a href="{{ url_for('sign', name=main_lot) }}">Entrance display</a></li>{% if staff_here %}<li><a href="{{ url_for('login_page') }}"{% if request.endpoint == 'login_page' %} aria-current="page"{% endif %}>Operator login</a></li>{% endif %}</ul></nav></details></div></div></header>{% endblock %}
 {% if mode == 'replay' %}<p class="mode"><span>Stored photos{% if now %}, simulated time {{ now|clock(now) }}{% endif %}</span></p>
 {% elif mode == 'test' %}<p class="mode"><span>Test data</span></p>{% endif %}
 <p id="offline" class="offline" role="status" hidden>Connection lost. This page may be out of date.</p>
 <main id="main" {% block attributes %}{% endblock %}>{% block main %}{% endblock %}</main>
 {% block footer %}<footer class="bottom"><div class="wrap"><div class="stack-s"><p><strong>Computer Vision Empty Parking Lot Slot Detection and Emissions Minimizer</strong></p>
 <p>College project by Group B7, BMS Institute of Technology and Management, Bengaluru. Availability comes from stored photos, not from a car park in use.</p></div>
-<ul><li><a href="{{ url_for('about') }}">About and credits</a></li><li><a href="{{ url_for('help') }}">Help</a></li><li><a href="{{ url_for('login_page') }}">Staff login</a></li></ul></div></footer>{% endblock %}
+<nav aria-label="All pages"><ul><li><a href="{{ url_for('home') }}">Home</a></li><li><a href="{{ url_for('find') }}">Find Parking</a></li><li><a href="{{ url_for('phone', name=main_lot) }}">Choose a bay</a></li><li><a href="{{ url_for('request_page', name=main_lot) }}">Plan a visit</a></li><li><a href="{{ url_for('mine') }}">My Booking</a></li></ul>
+<ul><li><a href="{{ url_for('scan') }}">Scan QR</a></li><li><a href="{{ url_for('sign', name=main_lot) }}">Entrance display</a></li><li><a href="{{ url_for('how') }}">How It Works</a></li><li><a href="{{ url_for('technology') }}">Technology</a></li></ul>
+<ul><li><a href="{{ url_for('help') }}">Help</a></li><li><a href="{{ url_for('about') }}">About and credits</a></li>{% if staff_here %}<li><a href="{{ url_for('login_page') }}">Operator login</a></li>{% endif %}</ul></nav></div></footer>{% endblock %}
 </body>
 </html>

@@ -6,7 +6,7 @@
 {% set tabs = [('operator_page', 'Overview'), ('vision_page', 'Vision'), ('bookings_page', 'Bookings'), ('check_page', 'Scan a pass'), ('phone_link_page', 'Phone link')] %}
 {% block header %}<header class="top"><div class="wrap">{{ logo(url_for('home')) }}
 <nav aria-label="Staff"><ul>{% for page, words in tabs %}<li><a href="{{ url_for(page) }}"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ words }}</a></li>{% endfor %}</ul></nav>
-<div class="end"><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="token" value="{{ token }}"><button class="second">Log out</button></form></div></div></header>{% endblock %}
+<div class="end"><a class="staff-go" href="{{ url_for('home') }}">Main website</a><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="token" value="{{ token }}"><button class="second">Log out</button></form></div></div></header>{% endblock %}
 {% block attributes %}{% if busy and alive %}data-reload="2" data-from="{{ url_for(request.endpoint if request.method == 'GET' else 'operator_page', **(request.args.to_dict() if request.method == 'GET' else {})) }}"{% endif %}{% endblock %}
 {% block main %}<div class="wrap desk">
 <div class="desk-top"><h1>{% block name %}{% endblock %}</h1>

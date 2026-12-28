@@ -174,6 +174,17 @@ D-001 and D-007 to D-010 were approved with design R1 on 2026-12-26. D-002 to D-
 - **Risk:** the name was checked with one web search, which found no parking product called BaySense. That is not a trademark check.
 - **Affects:** schema.md, api.md, manual.md, phone-setup.md, credits.md, 102.
 
+## D-021 • One website with one entry address
+- **Status:** Approved by the user on 2026-12-28 ("ONE complete website with multiple interconnected pages").
+- **Choice:**
+  1. Everything starts at `/`. The footer of every page lists all pages. The phone menu lists them too.
+  2. The entrance display is linked from the homepage, menu and footer. It has a **Main website** button, which disappears in full screen, so drivers at the gate see only the sign.
+  3. The operator login is offered only on the laptop that runs the website. Before, phones saw a "Staff login" link that could only be refused.
+  4. Staff pages have a **Main website** link.
+- **Not changed:** the rule of D-018 that staff pages open only on the laptop, the passphrase, the camera rules of browsers, all addresses and the design.
+- **Alternatives:** one long page with every feature (hard to use on a phone, and breaks printed QR codes).
+- **Affects:** screens.md, manual.md, 104.
+
 ## Questions for the team or guide
 
 |Question|Who answers|Needed by|

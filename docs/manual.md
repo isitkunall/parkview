@@ -113,10 +113,10 @@ Changes after the last backup are lost if the laptop fails. Copy one backup to a
 .venv\Scripts\python.exe scripts\package.py C:\b7out --wheels
 ```
 
-**Commands to go back from BaySense 3.1 to version 3.0:** press Ctrl+C in the window of BaySense. Then:
+**Commands to go back from BaySense 3.2 to version 3.1:** press Ctrl+C in the window of BaySense. Then:
 
 ```powershell
-Set-Location C:\b7\b7-parking-4598980ab166
+Set-Location C:\b7\baysense-1544b810921c
 ```
 
 ```powershell
@@ -161,3 +161,4 @@ All times are UTC in milliseconds. Screens show Indian time. Full definitions ar
 |2026-12-27|Version 2: new website, choice of bay, pass, route page, phone link, vision page (D-015 to D-018)|
 |2026-12-27|Version 3: new design, search strip, public scanner, nearest bay, check-in by staff, Technology page (D-019)|
 |2026-12-27|Version 3.1: the name BaySense. The car park is now B7 Car Park, code `b7-lot` (D-020)|
+|2026-12-28|Version 3.2: every page is reached from the homepage. Operator link only on the laptop (D-021)|

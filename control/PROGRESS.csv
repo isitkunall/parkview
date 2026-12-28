@@ -102,3 +102,4 @@ ID,Phase,Task,Requires,Lead,Status,Revision,Evidence,Blocker,Next action
 101,P11,Release 3.0,100,PM,PASS,S-101,evidence/101.md,,Next 074 with real devices
 102,P11,"BaySense, release 3.1",101,PM,PASS,S-102,evidence/102.md,,Next 074 with real devices
 103,P11,Review 2 presentation,102,PM,PASS,S-103,evidence/103.md,,Team fills in slide 15; next 074
+104,P11,"One connected website, release 3.2",103,PM,PASS,S-104,evidence/104.md,,Next 074 with real devices
